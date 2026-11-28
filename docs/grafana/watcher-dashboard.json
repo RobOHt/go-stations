@@ -1571,6 +1571,18 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "minute"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIsoNoDateIfToday"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "most_behind"
             },
             "properties": [
@@ -1681,6 +1693,18 @@
           }
         },
         "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "minute"
+            },
+            "properties": [
+              {
+                "id": "unit",
+                "value": "dateTimeAsIsoNoDateIfToday"
+              }
+            ]
+          },
           {
             "matcher": {
               "id": "byName",
