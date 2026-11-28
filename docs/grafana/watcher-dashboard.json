@@ -49,7 +49,7 @@
   ],
   "uid": "go-stations-watch",
   "title": "GO Stations: how close trains are drawn",
-  "description": "The watcher's scoreboard (worker/src/watch.js): each way of drawing a train, against where the train really was.",
+  "description": "How close each way of drawing a GO train comes to where the train really was (worker/src/watch.js). The text beside each chart says how to read it.",
   "tags": [
     "go-stations"
   ],
@@ -169,6 +169,66 @@
   },
   "panels": [
     {
+      "type": "text",
+      "title": "",
+      "id": 101,
+      "options": {
+        "mode": "markdown",
+        "content": "### What this is for\n\nGO tells us where each train was at its **last GPS report**. By the time a phone has that report, it's usually **10–15 seconds old**, and a train at speed covers a few hundred metres in that time. So the app has to choose: show where the train *was*, or guess where it *is*.\n\nA watcher on Cloudflare reads GO's live feed every 5 seconds, all day. For every train and every second, it replays where each way of drawing would have put the train, using only what the app knew at that moment. Once the train's next reports are in, it works out where the train **really** was, from a smooth curve through all of them. The gap between the two, measured along the track, is what this dashboard shows."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 8,
+        "h": 15
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 102,
+      "options": {
+        "mode": "markdown",
+        "content": "### The three ways of drawing a train\n\nEvery chart shows all three, always in these colours:\n\n- **Grey: Today.** What the app draws now (build 148): the train as it was **10 seconds ago**, gliding between reports. Smooth, and almost never ahead, but always behind.\n- **Blue: Option A.** The candidate. No delay: from each report it carries the train on from the report's own time at the train's speed, never past the next station it stops at, and glides to each new report in 2 seconds.\n- **Yellow: Newest fix only.** No guessing: the train sits on its newest report. It shows how old GO's data is. Both others should beat it."
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 0,
+        "w": 8,
+        "h": 15
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 103,
+      "options": {
+        "mode": "markdown",
+        "content": "### Words used here\n\n- **Metres off**: the gap along the track between the drawn train and the real one. Lower is better.\n- **Behind / ahead**: behind is drawn where the train already was. **Ahead** is drawn where it hasn't got to yet, which shows the train somewhere it isn't. Ahead is the one to keep near zero.\n- **Moves back**: the marker jumping backwards along the track, a correction anyone watching can see.\n\n### The controls\n\n- **Time range** (top right) sets what every panel covers. The data starts on **28 Nov 2026 at noon**.\n- **Line** and **Doing** (top) filter every panel.\n- Numbers arrive **1–2 minutes late**: a second is scored once two later reports are in."
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 0,
+        "w": 8,
+        "h": 15
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 100,
+      "options": {
+        "mode": "markdown",
+        "content": "**The four numbers** are averages over every train and every second in the time range.\n\n- **Today** and **Option A**: how far off each one draws a train.\n- **Time ahead**: the share of seconds Option A drew a train more than 1 m ahead of where it really was. That's the price of guessing.\n- **Newest fix only**: how far behind the raw GPS data is, the yardstick both should beat."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 15,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
       "type": "stat",
       "title": "Today: metres off",
       "description": "Build 148's drawing (10 s behind): how far, on average, from where the train really was.",
@@ -218,9 +278,9 @@
       },
       "id": 1,
       "gridPos": {
-        "x": 0,
-        "y": 0,
-        "w": 6,
+        "x": 8,
+        "y": 15,
+        "w": 8,
         "h": 4
       },
       "datasource": {
@@ -278,9 +338,9 @@
       },
       "id": 2,
       "gridPos": {
-        "x": 6,
-        "y": 0,
-        "w": 6,
+        "x": 16,
+        "y": 15,
+        "w": 8,
         "h": 4
       },
       "datasource": {
@@ -338,9 +398,9 @@
       },
       "id": 3,
       "gridPos": {
-        "x": 12,
-        "y": 0,
-        "w": 6,
+        "x": 8,
+        "y": 19,
+        "w": 8,
         "h": 4
       },
       "datasource": {
@@ -398,14 +458,29 @@
       },
       "id": 4,
       "gridPos": {
-        "x": 18,
-        "y": 0,
-        "w": 6,
+        "x": 16,
+        "y": 19,
+        "w": 8,
         "h": 4
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
         "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 105,
+      "options": {
+        "mode": "markdown",
+        "content": "**How far off each way is, minute by minute.**\n\nEach point is the average gap between the drawn and the real train over one minute, for all trains together. Grey well above blue means Option A is closer to the truth.\n\nSpikes usually come from one train: its GPS went quiet for a while, or it stopped somewhere it wasn't expected to."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 23,
+        "w": 8,
+        "h": 9
       }
     },
     {
@@ -517,9 +592,9 @@
       },
       "id": 5,
       "gridPos": {
-        "x": 0,
-        "y": 4,
-        "w": 12,
+        "x": 8,
+        "y": 23,
+        "w": 16,
         "h": 9
       },
       "datasource": {
@@ -527,6 +602,21 @@
         "uid": "${DS_GO_STATIONS}"
       },
       "interval": "1m"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 106,
+      "options": {
+        "mode": "markdown",
+        "content": "**Behind (below 0) or ahead (above 0).**\n\nThe same gap, keeping its direction. Grey sits well below 0: the 10-second delay keeps today's drawing behind the train. Blue should stay close to 0, a little below.\n\nAnything above 0 means trains were drawn ahead of where they really were."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 32,
+        "w": 8,
+        "h": 9
+      }
     },
     {
       "type": "timeseries",
@@ -636,9 +726,9 @@
       },
       "id": 6,
       "gridPos": {
-        "x": 12,
-        "y": 4,
-        "w": 12,
+        "x": 8,
+        "y": 32,
+        "w": 16,
         "h": 9
       },
       "datasource": {
@@ -646,6 +736,21 @@
         "uid": "${DS_GO_STATIONS}"
       },
       "interval": "1m"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 107,
+      "options": {
+        "mode": "markdown",
+        "content": "**Time ahead of the train.**\n\nThe share of seconds a train was drawn more than 1 m ahead of where it really was. Grey and yellow almost never are, as they only show where a train has already been.\n\nBlue is Option A guessing too far, usually when a train slowed or stopped sooner than it expected."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 41,
+        "w": 8,
+        "h": 8
+      }
     },
     {
       "type": "timeseries",
@@ -756,9 +861,9 @@
       },
       "id": 7,
       "gridPos": {
-        "x": 0,
-        "y": 13,
-        "w": 8,
+        "x": 8,
+        "y": 41,
+        "w": 16,
         "h": 8
       },
       "datasource": {
@@ -766,6 +871,21 @@
         "uid": "${DS_GO_STATIONS}"
       },
       "interval": "1m"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 108,
+      "options": {
+        "mode": "markdown",
+        "content": "**Time off by over 100 m.**\n\nThe share of seconds a train was drawn more than 100 m from where it really was, either way.\n\nZoomed in on the map, 100 m is easy to see, so this is roughly how often someone watching closely would notice the marker is wrong."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 49,
+        "w": 8,
+        "h": 8
+      }
     },
     {
       "type": "timeseries",
@@ -877,8 +997,8 @@
       "id": 8,
       "gridPos": {
         "x": 8,
-        "y": 13,
-        "w": 8,
+        "y": 49,
+        "w": 16,
         "h": 8
       },
       "datasource": {
@@ -888,8 +1008,23 @@
       "interval": "1m"
     },
     {
+      "type": "text",
+      "title": "",
+      "id": 109,
+      "options": {
+        "mode": "markdown",
+        "content": "**Moves back, per hour of watching one train.**\n\nHow often the marker jumped backwards along the track. A real train doesn't, so each one is a visible correction.\n\nGrey almost never does. Blue does when a new GPS report shows the train hasn't got as far as Option A guessed, and the marker glides back to it."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 57,
+        "w": 8,
+        "h": 8
+      }
+    },
+    {
       "type": "timeseries",
-      "title": "Moves back, per hour of a train in view",
+      "title": "Moves back, per hour of watching one train",
       "description": "How often a drawn train moves backwards (a correction a rider can see), per hour of train time.",
       "targets": [
         {
@@ -996,9 +1131,9 @@
       },
       "id": 9,
       "gridPos": {
-        "x": 16,
-        "y": 13,
-        "w": 8,
+        "x": 8,
+        "y": 57,
+        "w": 16,
         "h": 8
       },
       "datasource": {
@@ -1006,6 +1141,21 @@
         "uid": "${DS_GO_STATIONS}"
       },
       "interval": "1m"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 110,
+      "options": {
+        "mode": "markdown",
+        "content": "**By hour of the day (Toronto time).**\n\nAverage metres off for each hour, over the whole time range.\n\nRush hours bring more trains and more stops. Late evenings and weekends have fewer trains, so their bars rest on less data."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 65,
+        "w": 8,
+        "h": 9
+      }
     },
     {
       "type": "barchart",
@@ -1117,14 +1267,29 @@
       },
       "id": 10,
       "gridPos": {
-        "x": 0,
-        "y": 21,
-        "w": 12,
+        "x": 8,
+        "y": 65,
+        "w": 16,
         "h": 9
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
         "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 111,
+      "options": {
+        "mode": "markdown",
+        "content": "**By what the train is doing:**\n\n- **stand**: stopped (under 0.5 m/s), usually at a platform.\n- **in**: within 1.5 km before a station it stops at, braking.\n- **out**: within 1.5 km after one, speeding up.\n- **run**: between stations.\n\nGuessing is hardest coming **in** and going **out**, while the train's speed is changing."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 74,
+        "w": 8,
+        "h": 9
       }
     },
     {
@@ -1237,14 +1402,29 @@
       },
       "id": 11,
       "gridPos": {
-        "x": 12,
-        "y": 21,
-        "w": 12,
+        "x": 8,
+        "y": 74,
+        "w": 16,
         "h": 9
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
         "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 112,
+      "options": {
+        "mode": "markdown",
+        "content": "**By line.** One row per line and way of drawing:\n\n- **Off**: average metres off.\n- **±**: the average with its direction (minus is behind, plus is ahead).\n- **Ahead**: share of seconds drawn ahead.\n- **>100 m**: share of seconds over 100 m off.\n- **Back/h**: moves back per hour of watching one train.\n- **Hours**: train-hours of data behind the row. Trust rows with more."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 83,
+        "w": 8,
+        "h": 10
       }
     },
     {
@@ -1291,6 +1471,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Off"
               }
             ]
           },
@@ -1307,6 +1491,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "±"
               }
             ]
           },
@@ -1323,6 +1511,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Ahead"
               }
             ]
           },
@@ -1339,6 +1531,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": ">100 m"
               }
             ]
           },
@@ -1355,6 +1551,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Back/h"
               }
             ]
           },
@@ -1371,6 +1571,56 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Hours"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "line"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Line"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "model"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Drawing"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "today": {
+                        "text": "Today",
+                        "index": 0
+                      },
+                      "from_fix": {
+                        "text": "Option A",
+                        "index": 1
+                      },
+                      "newest": {
+                        "text": "Newest fix",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
               }
             ]
           }
@@ -1382,9 +1632,9 @@
       },
       "id": 12,
       "gridPos": {
-        "x": 0,
-        "y": 30,
-        "w": 12,
+        "x": 8,
+        "y": 83,
+        "w": 16,
         "h": 10
       },
       "datasource": {
@@ -1393,8 +1643,23 @@
       }
     },
     {
+      "type": "text",
+      "title": "",
+      "id": 113,
+      "options": {
+        "mode": "markdown",
+        "content": "**Stations where today's drawing is furthest off.**\n\nGrouped by the station each train was heading to, or standing at, for today's way of drawing. Only stations with at least 12 train-minutes of data are shown.\n\nCodes are GO's: UN is Union, OA is Oakville, and so on. The columns are as in **By line**."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 93,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
       "type": "table",
-      "title": "Stations where today's model is furthest off",
+      "title": "Stations where today's drawing is furthest off",
       "description": "By the station each train was heading for (or standing at), with at least 12 minutes of train time.",
       "targets": [
         {
@@ -1436,6 +1701,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Off"
               }
             ]
           },
@@ -1452,6 +1721,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "±"
               }
             ]
           },
@@ -1468,6 +1741,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Ahead"
               }
             ]
           },
@@ -1484,6 +1761,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": ">100 m"
               }
             ]
           },
@@ -1500,6 +1781,10 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Back/h"
               }
             ]
           },
@@ -1516,6 +1801,22 @@
               {
                 "id": "decimals",
                 "value": 1
+              },
+              {
+                "id": "displayName",
+                "value": "Hours"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "station"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Station"
               }
             ]
           }
@@ -1527,9 +1828,9 @@
       },
       "id": 13,
       "gridPos": {
-        "x": 12,
-        "y": 30,
-        "w": 12,
+        "x": 8,
+        "y": 93,
+        "w": 16,
         "h": 10
       },
       "datasource": {
@@ -1538,8 +1839,23 @@
       }
     },
     {
+      "type": "text",
+      "title": "",
+      "id": 114,
+      "options": {
+        "mode": "markdown",
+        "content": "**The worst minutes: furthest behind (today's drawing).**\n\nSingle train-minutes, worst first. **Most behind** is the furthest the marker trailed the real train in that minute, and **Off** its average gap then.\n\nThe **minute** (Toronto time), **trip** and **line** find the train. **Heading to** and **Doing** say where it was going and what it was doing."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 103,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
       "type": "table",
-      "title": "Worst minutes: furthest behind (today's model)",
+      "title": "Worst minutes: furthest behind (today's drawing)",
       "description": "The train-minutes where today's model fell furthest behind, by the minute scored.",
       "targets": [
         {
@@ -1577,6 +1893,10 @@
               {
                 "id": "unit",
                 "value": "dateTimeAsIsoNoDateIfToday"
+              },
+              {
+                "id": "displayName",
+                "value": "Minute"
               }
             ]
           },
@@ -1593,6 +1913,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Most behind"
               }
             ]
           },
@@ -1625,6 +1949,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Off"
               }
             ]
           },
@@ -1641,6 +1969,58 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Seconds"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "line"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Line"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "station"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Heading to"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trip"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Trip"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "phase"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Doing"
               }
             ]
           }
@@ -1652,9 +2032,9 @@
       },
       "id": 14,
       "gridPos": {
-        "x": 0,
-        "y": 40,
-        "w": 12,
+        "x": 8,
+        "y": 103,
+        "w": 16,
         "h": 10
       },
       "datasource": {
@@ -1663,8 +2043,23 @@
       }
     },
     {
+      "type": "text",
+      "title": "",
+      "id": 115,
+      "options": {
+        "mode": "markdown",
+        "content": "**The worst minutes: furthest ahead (any way of drawing).**\n\nThe moments a train was drawn furthest ahead of where it really was, worst first. These show a train somewhere it isn't yet, so they're the ones to look into.\n\nMost are Option A carrying a train on while the real one slowed or stopped sooner than it expected."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 113,
+        "w": 8,
+        "h": 10
+      }
+    },
+    {
       "type": "table",
-      "title": "Worst minutes: furthest ahead (any model)",
+      "title": "Worst minutes: furthest ahead (any way of drawing)",
       "description": "The train-minutes where a model drew a train furthest ahead of where it really was.",
       "targets": [
         {
@@ -1702,6 +2097,10 @@
               {
                 "id": "unit",
                 "value": "dateTimeAsIsoNoDateIfToday"
+              },
+              {
+                "id": "displayName",
+                "value": "Minute"
               }
             ]
           },
@@ -1734,6 +2133,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Most ahead"
               }
             ]
           },
@@ -1750,6 +2153,10 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Off"
               }
             ]
           },
@@ -1766,6 +2173,92 @@
               {
                 "id": "decimals",
                 "value": 0
+              },
+              {
+                "id": "displayName",
+                "value": "Seconds"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "line"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Line"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "model"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Drawing"
+              },
+              {
+                "id": "mappings",
+                "value": [
+                  {
+                    "type": "value",
+                    "options": {
+                      "today": {
+                        "text": "Today",
+                        "index": 0
+                      },
+                      "from_fix": {
+                        "text": "Option A",
+                        "index": 1
+                      },
+                      "newest": {
+                        "text": "Newest fix",
+                        "index": 2
+                      }
+                    }
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "station"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Heading to"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "trip"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Trip"
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "phase"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Doing"
               }
             ]
           }
@@ -1777,14 +2270,29 @@
       },
       "id": 15,
       "gridPos": {
-        "x": 12,
-        "y": 40,
-        "w": 12,
+        "x": 8,
+        "y": 113,
+        "w": 16,
         "h": 10
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
         "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 116,
+      "options": {
+        "mode": "markdown",
+        "content": "**How old the newest GPS report is when the app has it.**\n\nThe average, in seconds. It's GO's own delay plus our server's, and it's the head start every way of drawing has to make up.\n\nUsually around 10–15 seconds. If it climbs, GO's feed is running slow."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 123,
+        "w": 8,
+        "h": 8
       }
     },
     {
@@ -1833,16 +2341,31 @@
       },
       "id": 16,
       "gridPos": {
-        "x": 0,
-        "y": 50,
-        "w": 12,
-        "h": 7
+        "x": 8,
+        "y": 123,
+        "w": 16,
+        "h": 8
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
         "uid": "${DS_GO_STATIONS}"
       },
       "interval": "1m"
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 117,
+      "options": {
+        "mode": "markdown",
+        "content": "**Trains being scored.**\n\nHow many trains were being scored at once. Through the day it follows GO's service.\n\nIf it drops to zero while trains are running, the watcher or GO's feed has stopped. The last few minutes always fill in late, so a dip at the right edge is normal."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 131,
+        "w": 8,
+        "h": 8
+      }
     },
     {
       "type": "timeseries",
@@ -1890,10 +2413,10 @@
       },
       "id": 17,
       "gridPos": {
-        "x": 12,
-        "y": 50,
-        "w": 12,
-        "h": 7
+        "x": 8,
+        "y": 131,
+        "w": 16,
+        "h": 8
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
