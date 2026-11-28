@@ -180,7 +180,7 @@
         "x": 0,
         "y": 0,
         "w": 8,
-        "h": 15
+        "h": 16
       }
     },
     {
@@ -195,7 +195,7 @@
         "x": 8,
         "y": 0,
         "w": 8,
-        "h": 15
+        "h": 16
       }
     },
     {
@@ -210,7 +210,7 @@
         "x": 16,
         "y": 0,
         "w": 8,
-        "h": 15
+        "h": 16
       }
     },
     {
@@ -219,13 +219,13 @@
       "id": 100,
       "options": {
         "mode": "markdown",
-        "content": "**The four numbers** are averages over every train and every second in the time range.\n\n- **Today** and **Option A**: how far off each one draws a train.\n- **Time ahead**: the share of seconds Option A drew a train more than 1 m ahead of where it really was. That's the price of guessing.\n- **Newest fix only**: how far behind the raw GPS data is, the yardstick both should beat."
+        "content": "**The four numbers** are averages over every train and every second in the time range.\n\n- **Today** and **Option A**: how far off each one draws a train.\n- **Time ahead**: the share of seconds Option A drew a train more than 1 m ahead of where it really was. That's the price of guessing.\n- **Newest fix**: how far behind the raw GPS data is, the yardstick both should beat."
       },
       "gridPos": {
         "x": 0,
-        "y": 15,
+        "y": 16,
         "w": 8,
-        "h": 8
+        "h": 9
       }
     },
     {
@@ -279,7 +279,7 @@
       "id": 1,
       "gridPos": {
         "x": 8,
-        "y": 15,
+        "y": 16,
         "w": 8,
         "h": 4
       },
@@ -339,7 +339,7 @@
       "id": 2,
       "gridPos": {
         "x": 16,
-        "y": 15,
+        "y": 16,
         "w": 8,
         "h": 4
       },
@@ -350,7 +350,7 @@
     },
     {
       "type": "stat",
-      "title": "Option A: time ahead of the train",
+      "title": "Option A: time ahead",
       "description": "Share of seconds drawn more than 1 m ahead of the real train.",
       "targets": [
         {
@@ -399,9 +399,9 @@
       "id": 3,
       "gridPos": {
         "x": 8,
-        "y": 19,
+        "y": 20,
         "w": 8,
-        "h": 4
+        "h": 5
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
@@ -410,7 +410,7 @@
     },
     {
       "type": "stat",
-      "title": "Newest fix only: metres off",
+      "title": "Newest fix: metres off",
       "description": "Where the newest GPS fix has the train: how stale the raw data is.",
       "targets": [
         {
@@ -459,9 +459,9 @@
       "id": 4,
       "gridPos": {
         "x": 16,
-        "y": 19,
+        "y": 20,
         "w": 8,
-        "h": 4
+        "h": 5
       },
       "datasource": {
         "type": "vertamedia-clickhouse-datasource",
@@ -478,7 +478,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 23,
+        "y": 25,
         "w": 8,
         "h": 9
       }
@@ -593,7 +593,7 @@
       "id": 5,
       "gridPos": {
         "x": 8,
-        "y": 23,
+        "y": 25,
         "w": 16,
         "h": 9
       },
@@ -613,7 +613,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 32,
+        "y": 34,
         "w": 8,
         "h": 9
       }
@@ -727,7 +727,7 @@
       "id": 6,
       "gridPos": {
         "x": 8,
-        "y": 32,
+        "y": 34,
         "w": 16,
         "h": 9
       },
@@ -747,7 +747,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 41,
+        "y": 43,
         "w": 8,
         "h": 8
       }
@@ -862,7 +862,7 @@
       "id": 7,
       "gridPos": {
         "x": 8,
-        "y": 41,
+        "y": 43,
         "w": 16,
         "h": 8
       },
@@ -882,7 +882,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 51,
         "w": 8,
         "h": 8
       }
@@ -997,7 +997,7 @@
       "id": 8,
       "gridPos": {
         "x": 8,
-        "y": 49,
+        "y": 51,
         "w": 16,
         "h": 8
       },
@@ -1017,7 +1017,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 57,
+        "y": 59,
         "w": 8,
         "h": 8
       }
@@ -1132,7 +1132,7 @@
       "id": 9,
       "gridPos": {
         "x": 8,
-        "y": 57,
+        "y": 59,
         "w": 16,
         "h": 8
       },
@@ -1152,7 +1152,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 65,
+        "y": 67,
         "w": 8,
         "h": 9
       }
@@ -1268,7 +1268,7 @@
       "id": 10,
       "gridPos": {
         "x": 8,
-        "y": 65,
+        "y": 67,
         "w": 16,
         "h": 9
       },
@@ -1287,7 +1287,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 76,
         "w": 8,
         "h": 9
       }
@@ -1403,7 +1403,7 @@
       "id": 11,
       "gridPos": {
         "x": 8,
-        "y": 74,
+        "y": 76,
         "w": 16,
         "h": 9
       },
@@ -1422,7 +1422,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 83,
+        "y": 85,
         "w": 8,
         "h": 10
       }
@@ -1454,7 +1454,8 @@
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "align": "auto"
+            "align": "auto",
+            "minWidth": 58
           }
         },
         "overrides": [
@@ -1587,6 +1588,10 @@
               {
                 "id": "displayName",
                 "value": "Line"
+              },
+              {
+                "id": "custom.width",
+                "value": 48
               }
             ]
           },
@@ -1599,6 +1604,10 @@
               {
                 "id": "displayName",
                 "value": "Drawing"
+              },
+              {
+                "id": "custom.width",
+                "value": 88
               },
               {
                 "id": "mappings",
@@ -1633,7 +1642,7 @@
       "id": 12,
       "gridPos": {
         "x": 8,
-        "y": 83,
+        "y": 85,
         "w": 16,
         "h": 10
       },
@@ -1652,7 +1661,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 93,
+        "y": 95,
         "w": 8,
         "h": 10
       }
@@ -1684,7 +1693,8 @@
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "align": "auto"
+            "align": "auto",
+            "minWidth": 58
           }
         },
         "overrides": [
@@ -1817,6 +1827,10 @@
               {
                 "id": "displayName",
                 "value": "Station"
+              },
+              {
+                "id": "custom.width",
+                "value": 68
               }
             ]
           }
@@ -1829,7 +1843,7 @@
       "id": 13,
       "gridPos": {
         "x": 8,
-        "y": 93,
+        "y": 95,
         "w": 16,
         "h": 10
       },
@@ -1844,11 +1858,11 @@
       "id": 114,
       "options": {
         "mode": "markdown",
-        "content": "**The worst minutes: furthest behind (today's drawing).**\n\nSingle train-minutes, worst first. **Most behind** is the furthest the marker trailed the real train in that minute, and **Off** its average gap then.\n\nThe **minute** (Toronto time), **trip** and **line** find the train. **Heading to** and **Doing** say where it was going and what it was doing."
+        "content": "**The worst minutes: furthest behind (today's drawing).**\n\nSingle train-minutes, worst first. **Behind** is the furthest the marker trailed the real train in that minute, and **Off** its average gap then.\n\nThe **minute** (Toronto time), **trip** and **line** find the train. **Station** is where it was heading, or standing, **Doing** what it was doing, and **Secs** how much of the minute was scored."
       },
       "gridPos": {
         "x": 0,
-        "y": 103,
+        "y": 105,
         "w": 8,
         "h": 10
       }
@@ -1880,7 +1894,8 @@
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "align": "auto"
+            "align": "auto",
+            "minWidth": 58
           }
         },
         "overrides": [
@@ -1897,6 +1912,10 @@
               {
                 "id": "displayName",
                 "value": "Minute"
+              },
+              {
+                "id": "custom.width",
+                "value": 76
               }
             ]
           },
@@ -1916,7 +1935,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Most behind"
+                "value": "Behind"
               }
             ]
           },
@@ -1972,7 +1991,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Seconds"
+                "value": "Secs"
               }
             ]
           },
@@ -1985,6 +2004,10 @@
               {
                 "id": "displayName",
                 "value": "Line"
+              },
+              {
+                "id": "custom.width",
+                "value": 48
               }
             ]
           },
@@ -1996,7 +2019,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Heading to"
+                "value": "Station"
+              },
+              {
+                "id": "custom.width",
+                "value": 68
               }
             ]
           },
@@ -2009,6 +2036,10 @@
               {
                 "id": "displayName",
                 "value": "Trip"
+              },
+              {
+                "id": "custom.width",
+                "value": 56
               }
             ]
           },
@@ -2021,6 +2052,10 @@
               {
                 "id": "displayName",
                 "value": "Doing"
+              },
+              {
+                "id": "custom.width",
+                "value": 60
               }
             ]
           }
@@ -2033,7 +2068,7 @@
       "id": 14,
       "gridPos": {
         "x": 8,
-        "y": 103,
+        "y": 105,
         "w": 16,
         "h": 10
       },
@@ -2048,11 +2083,11 @@
       "id": 115,
       "options": {
         "mode": "markdown",
-        "content": "**The worst minutes: furthest ahead (any way of drawing).**\n\nThe moments a train was drawn furthest ahead of where it really was, worst first. These show a train somewhere it isn't yet, so they're the ones to look into.\n\nMost are Option A carrying a train on while the real one slowed or stopped sooner than it expected."
+        "content": "**The worst minutes: furthest ahead (any way of drawing).**\n\nThe moments a train was drawn furthest ahead of where it really was, worst first. **Ahead** is how far ahead the marker got in that minute. These show a train somewhere it isn't yet, so they're the ones to look into.\n\nMost are Option A carrying a train on while the real one slowed or stopped sooner than it expected."
       },
       "gridPos": {
         "x": 0,
-        "y": 113,
+        "y": 115,
         "w": 8,
         "h": 10
       }
@@ -2084,7 +2119,8 @@
       "fieldConfig": {
         "defaults": {
           "custom": {
-            "align": "auto"
+            "align": "auto",
+            "minWidth": 58
           }
         },
         "overrides": [
@@ -2101,6 +2137,10 @@
               {
                 "id": "displayName",
                 "value": "Minute"
+              },
+              {
+                "id": "custom.width",
+                "value": 76
               }
             ]
           },
@@ -2136,7 +2176,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Most ahead"
+                "value": "Ahead"
               }
             ]
           },
@@ -2176,7 +2216,7 @@
               },
               {
                 "id": "displayName",
-                "value": "Seconds"
+                "value": "Secs"
               }
             ]
           },
@@ -2189,6 +2229,10 @@
               {
                 "id": "displayName",
                 "value": "Line"
+              },
+              {
+                "id": "custom.width",
+                "value": 48
               }
             ]
           },
@@ -2201,6 +2245,10 @@
               {
                 "id": "displayName",
                 "value": "Drawing"
+              },
+              {
+                "id": "custom.width",
+                "value": 88
               },
               {
                 "id": "mappings",
@@ -2234,7 +2282,11 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Heading to"
+                "value": "Station"
+              },
+              {
+                "id": "custom.width",
+                "value": 68
               }
             ]
           },
@@ -2247,6 +2299,10 @@
               {
                 "id": "displayName",
                 "value": "Trip"
+              },
+              {
+                "id": "custom.width",
+                "value": 56
               }
             ]
           },
@@ -2259,6 +2315,10 @@
               {
                 "id": "displayName",
                 "value": "Doing"
+              },
+              {
+                "id": "custom.width",
+                "value": 60
               }
             ]
           }
@@ -2271,7 +2331,7 @@
       "id": 15,
       "gridPos": {
         "x": 8,
-        "y": 113,
+        "y": 115,
         "w": 16,
         "h": 10
       },
@@ -2290,7 +2350,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 123,
+        "y": 125,
         "w": 8,
         "h": 8
       }
@@ -2342,7 +2402,7 @@
       "id": 16,
       "gridPos": {
         "x": 8,
-        "y": 123,
+        "y": 125,
         "w": 16,
         "h": 8
       },
@@ -2362,7 +2422,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 131,
+        "y": 133,
         "w": 8,
         "h": 8
       }
@@ -2414,7 +2474,7 @@
       "id": 17,
       "gridPos": {
         "x": 8,
-        "y": 131,
+        "y": 133,
         "w": 16,
         "h": 8
       },
