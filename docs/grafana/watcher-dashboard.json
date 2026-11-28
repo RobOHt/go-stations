@@ -189,7 +189,7 @@
       "id": 102,
       "options": {
         "mode": "markdown",
-        "content": "### The three ways of drawing a train\n\nEvery chart shows all three, always in these colours:\n\n- **Grey: Today.** What the app draws now (build 148): the train as it was **10 seconds ago**, gliding between reports. Smooth, and almost never ahead, but always behind.\n- **Blue: Option A.** The candidate. No delay: from each report it carries the train on from the report's own time at the train's speed, never past the next station it stops at, and glides to each new report in 2 seconds.\n- **Yellow: Newest fix only.** No guessing: the train sits on its newest report. It shows how old GO's data is. Both others should beat it."
+        "content": "### The three ways of drawing a train\n\nEvery chart shows all three, always in these colours:\n\n- **Grey: Today.** What the app draws now (build 148): the train as it was **10 seconds ago**, gliding between reports. Smooth, and almost never ahead, but always behind.\n- **Blue: Option A.** The candidate. No delay: from each report it carries the train on from the report's own time at the train's speed, never past the next station it stops at, and glides to each new report in 2 seconds.\n- **Yellow: Newest fix only.** No guessing: the train sits on its newest report. It shows how old GO's data is. Both others should beat it.\n\nThe exact rules, with every number, are in the next three panels."
       },
       "gridPos": {
         "x": 8,
@@ -216,6 +216,51 @@
     {
       "type": "text",
       "title": "",
+      "id": 121,
+      "options": {
+        "mode": "markdown",
+        "content": "### Exactly: what every way knows\n\nEach way is replayed second by second, with only what the app had at that second:\n\n- **Reports**: a GPS report counts from **2 s** after the watcher first saw it (the app's measured lag). The app keeps a train's last **12** reports from the last **5 min**.\n- **No live position**: if the newest report is over **2 min** old, the app shows the timetable instead, and that second isn't scored.\n- **On the track**: each report is placed along the train's run (its stops in order, on the app's own track shapes), in metres. Reports over **250 m** from the track are left out, and none is placed behind an earlier one.\n- **Speed**: from the newest report and one **12 to 45 s** before it. Less than **15 m** apart means standing.\n\n### Exactly: where it really was\n\nThe same smooth curve as below, but through **all** of the train's reports, later ones included. A second is scored once **2 later reports** are in and **30 s** have passed. The first **5 min** after the watcher starts aren't scored: it has no history yet."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 16,
+        "w": 8,
+        "h": 22
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 122,
+      "options": {
+        "mode": "markdown",
+        "content": "### Exactly: Today (grey)\n\nWhat build 148 draws, ported line for line from the app:\n\n1. Takes the moment **10 s ago**.\n2. Between two reports, reads it off a **smooth curve** through them that never goes backwards or overshoots (a monotone cubic).\n3. Past the newest report, a moving train is **carried on** from that report, for at most **40 s**, at its speed then: slowing to stop **250 m short** of the next station's own spot, speeding up at **0.4 m/s²** (to 33 m/s) if it had just set off, and never less far than braking at **1 m/s²** would take it. A standing train stays on its newest report.\n4. **Map slack**: if that puts it less than **50 m** behind where it was last drawn, it waits there for the train instead of moving back."
+      },
+      "gridPos": {
+        "x": 8,
+        "y": 16,
+        "w": 8,
+        "h": 22
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 123,
+      "options": {
+        "mode": "markdown",
+        "content": "### Exactly: Option A (blue)\n\n1. The same curve and carrying on, but at **now**, with no 10 s delay: the train is carried on from the newest report's **own GPS time** to now.\n2. It may be carried right up to the next station's **own spot**, not 250 m short.\n3. When a new report comes in, the marker **glides** from where it was to its new place over **2 s**, instead of jumping.\n4. No map slack, so it can glide backwards: that's a **move back**.\n\n### Exactly: Newest fix only (yellow)\n\nThe newest report's place on the track. No curve, no carrying on, no gliding.\n\n### The error\n\nWhere it was drawn minus where it really was, in metres along the track: minus is behind, plus is ahead."
+      },
+      "gridPos": {
+        "x": 16,
+        "y": 16,
+        "w": 8,
+        "h": 22
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
       "id": 100,
       "options": {
         "mode": "markdown",
@@ -223,7 +268,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 16,
+        "y": 38,
         "w": 8,
         "h": 9
       }
@@ -279,7 +324,7 @@
       "id": 1,
       "gridPos": {
         "x": 8,
-        "y": 16,
+        "y": 38,
         "w": 8,
         "h": 4
       },
@@ -339,7 +384,7 @@
       "id": 2,
       "gridPos": {
         "x": 16,
-        "y": 16,
+        "y": 38,
         "w": 8,
         "h": 4
       },
@@ -399,7 +444,7 @@
       "id": 3,
       "gridPos": {
         "x": 8,
-        "y": 20,
+        "y": 42,
         "w": 8,
         "h": 5
       },
@@ -459,7 +504,7 @@
       "id": 4,
       "gridPos": {
         "x": 16,
-        "y": 20,
+        "y": 42,
         "w": 8,
         "h": 5
       },
@@ -478,7 +523,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 25,
+        "y": 47,
         "w": 8,
         "h": 9
       }
@@ -593,7 +638,7 @@
       "id": 5,
       "gridPos": {
         "x": 8,
-        "y": 25,
+        "y": 47,
         "w": 16,
         "h": 9
       },
@@ -613,7 +658,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 34,
+        "y": 56,
         "w": 8,
         "h": 9
       }
@@ -727,7 +772,7 @@
       "id": 6,
       "gridPos": {
         "x": 8,
-        "y": 34,
+        "y": 56,
         "w": 16,
         "h": 9
       },
@@ -747,7 +792,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 43,
+        "y": 65,
         "w": 8,
         "h": 8
       }
@@ -862,7 +907,7 @@
       "id": 7,
       "gridPos": {
         "x": 8,
-        "y": 43,
+        "y": 65,
         "w": 16,
         "h": 8
       },
@@ -882,7 +927,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 51,
+        "y": 73,
         "w": 8,
         "h": 8
       }
@@ -997,7 +1042,7 @@
       "id": 8,
       "gridPos": {
         "x": 8,
-        "y": 51,
+        "y": 73,
         "w": 16,
         "h": 8
       },
@@ -1017,7 +1062,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 59,
+        "y": 81,
         "w": 8,
         "h": 8
       }
@@ -1132,7 +1177,7 @@
       "id": 9,
       "gridPos": {
         "x": 8,
-        "y": 59,
+        "y": 81,
         "w": 16,
         "h": 8
       },
@@ -1152,7 +1197,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 67,
+        "y": 89,
         "w": 8,
         "h": 9
       }
@@ -1268,7 +1313,7 @@
       "id": 10,
       "gridPos": {
         "x": 8,
-        "y": 67,
+        "y": 89,
         "w": 16,
         "h": 9
       },
@@ -1287,7 +1332,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 76,
+        "y": 98,
         "w": 8,
         "h": 9
       }
@@ -1403,7 +1448,7 @@
       "id": 11,
       "gridPos": {
         "x": 8,
-        "y": 76,
+        "y": 98,
         "w": 16,
         "h": 9
       },
@@ -1422,7 +1467,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 85,
+        "y": 107,
         "w": 8,
         "h": 10
       }
@@ -1642,7 +1687,7 @@
       "id": 12,
       "gridPos": {
         "x": 8,
-        "y": 85,
+        "y": 107,
         "w": 16,
         "h": 10
       },
@@ -1661,7 +1706,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 95,
+        "y": 117,
         "w": 8,
         "h": 10
       }
@@ -1843,7 +1888,7 @@
       "id": 13,
       "gridPos": {
         "x": 8,
-        "y": 95,
+        "y": 117,
         "w": 16,
         "h": 10
       },
@@ -1862,7 +1907,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 105,
+        "y": 127,
         "w": 8,
         "h": 10
       }
@@ -2068,7 +2113,7 @@
       "id": 14,
       "gridPos": {
         "x": 8,
-        "y": 105,
+        "y": 127,
         "w": 16,
         "h": 10
       },
@@ -2087,7 +2132,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 115,
+        "y": 137,
         "w": 8,
         "h": 10
       }
@@ -2331,7 +2376,7 @@
       "id": 15,
       "gridPos": {
         "x": 8,
-        "y": 115,
+        "y": 137,
         "w": 16,
         "h": 10
       },
@@ -2350,7 +2395,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 125,
+        "y": 147,
         "w": 8,
         "h": 8
       }
@@ -2402,7 +2447,7 @@
       "id": 16,
       "gridPos": {
         "x": 8,
-        "y": 125,
+        "y": 147,
         "w": 16,
         "h": 8
       },
@@ -2422,7 +2467,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 133,
+        "y": 155,
         "w": 8,
         "h": 8
       }
@@ -2474,7 +2519,7 @@
       "id": 17,
       "gridPos": {
         "x": 8,
-        "y": 133,
+        "y": 155,
         "w": 16,
         "h": 8
       },
