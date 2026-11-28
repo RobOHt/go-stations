@@ -119,13 +119,17 @@ last R2 file, and each model's last hour. The deploy's health check prints it.
 3. Add a data source of that type:
    - URL: `https://api.cloudflare.com/client/v4/accounts/<account id>/analytics_engine/sql`
    - Auth: all off
-   - Custom HTTP header: `Authorization`, value `Bearer <the token>`
+   - Custom HTTP header: `Authorization`, value `Bearer <the token>`. Without the
+     `Bearer `, Cloudflare answers "Missing X-Auth-Key, X-Auth-Email or
+     Authorization headers".
 4. Import `docs/grafana/watcher-dashboard.json` and pick that data source.
 
 The dashboard shows each model's error over time, the time spent ahead of the train
 and more than 100 m off, moves backwards, error by hour of the day, by phase and by
 line, the stations where today's model is furthest off, and the worst minutes. The
-`Line` and `Doing` menus filter it.
+`Line` and `Doing` menus filter it. Its charts and the worst-minute tables go by the
+minute scored (`double16`), not by when the point was written, which is half a
+minute to several minutes later.
 
 ## Costs and limits
 
