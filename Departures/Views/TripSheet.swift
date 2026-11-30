@@ -275,7 +275,7 @@ struct TripSheet: View {
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .redacted(reason: origin.isKnown ? [] : .placeholder)
-                    if detail != nil {
+                    if detail != nil, mayBeLive(at: Date()) {
                         TrainSpeedLabel(number: row.tripNumber)
                     }
                 }
@@ -309,7 +309,7 @@ struct TripSheet: View {
         let state = trainState(detail, at: now)
         if case .arrived = state { return nil }
         let late: TimeInterval
-        if let delay = LiveTrains.shared.train(row.tripNumber, at: now)?.delay {
+        if let delay = liveTrain(at: now)?.delay {
             late = delay
         } else if let next = detail.stops.first(where: { !state.hasPassed($0.index, stopCount: detail.stops.count) }),
                   let time = next.time, let expected = next.expected {
@@ -333,7 +333,7 @@ struct TripSheet: View {
             late = tracked.liveDelay
             from = tracked.live?.index
         }
-        if let train = LiveTrains.shared.train(row.tripNumber, at: now), let fix = train.fix(in: codes) {
+        if let train = liveTrain(at: now), let fix = train.fix(in: codes) {
             late = train.delay ?? late
             from = fix.index
         }
@@ -405,6 +405,20 @@ struct TripSheet: View {
     /// last until it gets in, and iOS keeps one up about eight hours.
     static let trackAhead: TimeInterval = 4 * 3600
 
+    /// Whether the train GO reports live under this trip number can be this one:
+    /// leaving within the hours it can be tracked ahead, and not long gone. The
+    /// same number runs every day, so a trip days ahead (or past) is never the one
+    /// moving now, and nothing live is shown for it.
+    private func mayBeLive(at now: Date) -> Bool {
+        row.expected.timeIntervalSince(now) < Self.trackAhead
+            && now.timeIntervalSince(row.expected) < TripDetail.mostLate
+    }
+
+    /// Its latest live report, when it can be this train (see `mayBeLive`).
+    private func liveTrain(at now: Date) -> LiveTrain? {
+        mayBeLive(at: now) ? LiveTrains.shared.train(row.tripNumber, at: now) : nil
+    }
+
     /// Only a train with times that hasn't finished its run, leaving within a few hours.
     private func canTrack(_ detail: TripDetail, at now: Date) -> Bool {
         guard detail.source != nil, row.expected.timeIntervalSince(now) < Self.trackAhead else { return false }
@@ -422,7 +436,7 @@ struct TripSheet: View {
         if let tracked = tracker.trip, tracked.matches(row), tracked.stopCodes == codes {
             return tracked.state(at: now)
         }
-        return TrainState(stops: detail.stops, now: now, live: LiveTrains.shared.train(row.tripNumber)?.fix(in: codes))
+        return TrainState(stops: detail.stops, now: now, live: liveTrain(at: now)?.fix(in: codes))
     }
 
     /// Where the train's marker goes among its stops at `now`, by the map's rule.
@@ -436,7 +450,7 @@ struct TripSheet: View {
         #if DEBUG
         if debugJumped { return TrainPlace(stops: Double(min(3, detail.stops.count - 1)), isLive: true) }
         #endif
-        if let reports = LiveTrains.shared.reports(of: row.tripNumber, at: now) {
+        if mayBeLive(at: now), let reports = LiveTrains.shared.reports(of: row.tripNumber, at: now) {
             // (Once its stops' track is measured, a moment after they load.)
             guard let run, run.codes == detail.stops.map(\.code), let track = placed.track(of: reports, on: run)
             else { return nil }
