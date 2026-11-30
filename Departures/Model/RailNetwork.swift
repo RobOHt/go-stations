@@ -250,38 +250,53 @@ final class RailNetwork {
     }
 }
 
-/// On your home or work station's board: the trains that take you toward the other
-/// one, whether straight there or to where you change (Union, say).
+/// On your home or work station's board: the trains that take you to the other
+/// one, straight there when a line runs between them, or to where you change
+/// (Union, say) when none does.
 struct CommuteDirection: Sendable {
     /// The board's station.
     let from: String
     /// Your other station, where the trains shown head.
     let toward: String
     private let distances: [String: Double]
+    /// The stations on `toward`'s lines, where you could change for it; nil when a
+    /// line runs from `from` to `toward`, so only the trains that stop there count.
+    private let changes: Set<String>?
 
     init?(from: String, toward: String, network: RailNetwork = .shared) {
-        self.init(from: from, toward: toward, distances: network.distances(to: toward))
+        self.init(from: from, toward: toward, distances: network.distances(to: toward), network: network)
     }
 
     /// The same, with each station's distance from `toward` along the lines worked out already.
-    init?(from: String, toward: String, distances: [String: Double]) {
+    init?(from: String, toward: String, distances: [String: Double], network: RailNetwork = .shared) {
         guard from != toward, distances[from] != nil else { return nil }
         self.from = from
         self.toward = toward
         self.distances = distances
+        let towardLines = Set(network.station(toward)?.lineCodes ?? [])
+        let fromLines = Set(network.station(from)?.lineCodes ?? [])
+        if towardLines.isEmpty || !fromLines.isDisjoint(with: towardLines) {
+            changes = nil
+        } else {
+            changes = Set(network.stations.filter { !towardLines.isDisjoint(with: $0.lineCodes) }.map(\.code))
+        }
     }
 
-    /// Whether this train takes you that way: it stops there, or the first of its
-    /// stops the network knows is closer to it along the lines than this station.
-    /// A train whose stops aren't known is kept, so none is hidden on a guess.
+    /// Whether this train gets you there: it stops there; or, with no line running
+    /// straight there, it heads that way (the first of its stops the network knows
+    /// is closer to it along the lines than this station) and stops where you can
+    /// change for it. A train that only goes part of the way, or runs express past
+    /// it, isn't. A train whose stops aren't known is kept, so none is hidden on a guess.
     func includes(_ row: BoardRow) -> Bool {
         includes(stopCodes: row.stopCodes)
     }
 
     /// The same for a train's stops after this station, as codes.
     func includes(stopCodes codes: [String]?) -> Bool {
-        guard let codes, !codes.isEmpty else { return true }
+        guard let codes = codes?.filter({ $0 != from }), !codes.isEmpty else { return true }
         if codes.contains(toward) { return true }
+        guard let changes else { return false }
+        guard codes.contains(where: { changes.contains($0) }) else { return false }
         guard let here = distances[from], let next = codes.lazy.compactMap({ distances[$0] }).first
         else { return true }
         return next < here
@@ -312,8 +327,8 @@ struct BoardWays: Sendable {
         isWork = station == work
         // (Home and work the same station: no way to tell them apart.)
         let distinct = home != work
-        towardWork = distinct ? both(work, toWork).flatMap { CommuteDirection(from: station, toward: $0.0, distances: $0.1) } : nil
-        towardHome = distinct ? both(home, toHome).flatMap { CommuteDirection(from: station, toward: $0.0, distances: $0.1) } : nil
+        towardWork = distinct ? both(work, toWork).flatMap { CommuteDirection(from: station, toward: $0.0, distances: $0.1, network: network) } : nil
+        towardHome = distinct ? both(home, toHome).flatMap { CommuteDirection(from: station, toward: $0.0, distances: $0.1, network: network) } : nil
         if distinct, !isHome, !isWork, let work, let toWork, let toHome, let length = toHome[work],
            let fromHome = toHome[station], let fromWork = toWork[station] {
             isOnCommute = fromHome + fromWork <= length * 1.02 + 200

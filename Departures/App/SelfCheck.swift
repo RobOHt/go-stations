@@ -488,6 +488,16 @@ enum SelfCheck {
               toHome?.includes(west) == true && toHome?.includes(east) == false)
         check("ways: from Bramalea, toward work is toward Union",
               bramalea.direction(toward: .work)?.includes(stopCodes: ["MA", "ET", "WE", "BL", "UN"]) == true)
+        let fromUnion = union.direction(toward: .home)
+        check("ways: toward home, a train that stops there",
+              fromUnion?.includes(stopCodes: ["EX", "MI", "LO", "PO", "CL", "OA"]) == true)
+        check("ways: toward home, not a train that turns back before it",
+              fromUnion?.includes(stopCodes: ["EX", "MI", "LO", "PO"]) == false)
+        check("ways: toward home, not a train past it without stopping",
+              fromUnion?.includes(stopCodes: ["PO", "BO", "AL"]) == false)
+        check("ways: from Bramalea, toward home is to Union to change",
+              bramalea.direction(toward: .home)?.includes(stopCodes: ["MA", "ET", "WE", "BL", "UN"]) == true
+              && bramalea.direction(toward: .home)?.includes(stopCodes: ["BR", "MO", "GE"]) == false)
         check("ways: without home or work, nothing to pick",
               BoardWays.of(station: "PO", home: nil, work: nil) == nil)
         let homeOnly = BoardWays(station: "PO", home: home, work: nil)
