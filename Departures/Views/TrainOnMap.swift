@@ -462,9 +462,10 @@ struct TrainModel {
     }
 
     /// `points` (back to front) without the stretches where they turn back on
-    /// themselves: GO's track shapes zigzag here and there (just east of Kitchener,
-    /// for one), which a train's length laid along them would fold over. A point is
-    /// kept only while it carries on the way the train was going.
+    /// themselves, which a train's length laid along them would fold over. GO's
+    /// track shapes zigzag like that here and there; tools/build_network.py takes
+    /// out the ones it finds, and this keeps the pill straight if a new feed brings
+    /// more. A point is kept only while it carries on the way the train was going.
     static func forwardOnly(_ points: [TrackGeometry.Point]) -> [TrackGeometry.Point] {
         guard var last = points.first, let end = points.last else { return [] }
         var kept = [last]

@@ -63,7 +63,7 @@ struct TrainConsistTests {
     @Test("a track shape that zigzags back on itself doesn't fold the train's pill over")
     @MainActor
     func zigzag() {
-        // East 100 m, back west 60 m, then on east again (as GO's shape does just east of Kitchener).
+        // East 100 m, back west 60 m, then on east again (as GO's shapes did in places).
         var points: [Point] = []
         for x in stride(from: 0.0, through: 100, by: 8) { points.append(Point(x: x, y: 0)) }
         for x in stride(from: 92.0, through: 40, by: -8) { points.append(Point(x: x, y: 2)) }
