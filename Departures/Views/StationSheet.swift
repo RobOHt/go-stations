@@ -578,14 +578,11 @@ struct AlertCard: View {
 
 extension View {
     /// Classic frosted glass behind this view, rather than Liquid Glass: a blurred
-    /// material with a hairline edge. For service alert cards on every iOS.
-    func frostedPanel(in shape: some InsettableShape) -> some View {
+    /// material with no edge. For service alert cards on every iOS.
+    func frostedPanel(in shape: some Shape) -> some View {
         background {
             shape
                 .fill(.ultraThinMaterial)
-                .overlay {
-                    shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
-                }
                 .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
         }
     }
