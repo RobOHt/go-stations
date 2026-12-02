@@ -528,7 +528,8 @@ struct StationSheet: View {
     }
 }
 
-/// One of GO's alerts: its subject in English and French, a tap for the rest.
+/// One of GO's alerts: its subject in English and French, a tap for the rest. On
+/// frosted glass (blurred material), not Liquid Glass.
 struct AlertCard: View {
     let alert: StationAlert
     @State private var expanded = false
@@ -571,7 +572,22 @@ struct AlertCard: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .glass(.plain, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .frostedPanel(in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+    }
+}
+
+extension View {
+    /// Classic frosted glass behind this view, rather than Liquid Glass: a blurred
+    /// material with a hairline edge. For service alert cards on every iOS.
+    func frostedPanel(in shape: some InsettableShape) -> some View {
+        background {
+            shape
+                .fill(.ultraThinMaterial)
+                .overlay {
+                    shape.strokeBorder(.white.opacity(0.18), lineWidth: 0.5)
+                }
+                .shadow(color: .black.opacity(0.08), radius: 8, y: 2)
+        }
     }
 }
 
