@@ -34,14 +34,49 @@ model being learned from the archive, are in [explainers/](explainers/README.md)
 - **The error.** Drawn minus real, in metres along the track: negative is behind
   the train, positive ahead.
 
-| Model | What it is |
-| --- | --- |
-| `today` | What build 148 draws: 10 s behind, gliding through the reports, carried on past the newest one and braking for the station ahead, with the map's 50 m slack. `worker/src/replay.js` is `TrainReplay` ported line for line. Its tests use the app's own self-check numbers. |
-| `from_fix` | Option A: no delay, guessed on from each fix's own time (as far as the station's own spot), gliding to each new fix within 2 s |
-| `newest` | Where the newest fix has the train: how stale the raw data is |
+| Model | Name | What it is |
+| --- | --- | --- |
+| `today` | Delayed replay | What build 148 draws: 10 s behind, gliding through the reports, carried on past the newest one and braking for the station ahead, with the map's 50 m slack. `worker/src/replay.js` is `TrainReplay` ported line for line. Its tests use the app's own self-check numbers. |
+| `from_fix` | Dead reckoning | Option A until December: no delay, carried on from each fix's own time at its last speed (as far as the station's own spot), gliding to each new fix within 2 s |
+| `profile` | Speed profile | Learned from the archive (see below): rolled on from each fix's own time the way trains really move along that stretch, never past where they really stop, catching up to each new fix smoothly |
+| `newest` | Last report | Where the newest fix has the train: how stale the raw data is |
 
 The first 5 minutes after the watcher starts aren't scored: its trains have no
 history yet, which the app wouldn't have had either.
+
+## The speed profile
+
+`worker/src/profile.js`, with tables learned from the archive
+(`worker/data/speed-profile.json`, about 250 KB):
+
+- **Stopping points**: for each station and way through it, the median place
+  trains stood (moved under 15 m in 20 s or more), in metres from the station's
+  own spot along the track, and by train length where 5 or more were seen.
+- **Speed along each stretch** between two stops, every 25 m: the median over
+  trips of their speed while moving (a monotone cubic through each trip's fixes,
+  made never to go back by isotonic regression), leaning on a simple shape
+  (speed up, run, brake) where few trips were seen.
+- **Each line's** speeding up, braking and top speed, from those medians.
+
+From GO's newest fix, a moving train is rolled on half a second at a time at the
+lowest of: the usual speed there times its pace (its recent moving stretches
+against the usual), what it can speed up to, and what it can still stop from
+before the real stopping point. It never passes that point and goes at most 40 s
+past the fix. A standing train stays put until a fix shows it 15 m or more on,
+then goes on from that fix's own time at the speed trains usually have there.
+Each new fix is caught up to over 2 to 6 s, never moving back while the train
+moves.
+
+The **Speed profile** workflow (`.github/workflows/speed-profile.yml`, for now on
+the `model/speed-profile` branch only: a new workflow file on main sets off a
+TestFlight build; it runs on a push to a `model/` branch made from that one)
+fetches the archive (`tools/archive_fetch.mjs`),
+learns the tables (`tools/profile_train.mjs`), scores every model on the last two
+days with tables learned without them (`tools/archive_scores.mjs`, through the
+watcher's own code), reports the numbers as notices, and commits the tables
+learned from every day to the branch. The scoring also tries two parts of it on
+their own (`dr_stops`: dead reckoning stopping where trains really stop;
+`profile_nopace`) and other settings (`profile:lean=0.95+delay=1`).
 
 ## What's in Analytics Engine
 

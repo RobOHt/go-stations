@@ -10,19 +10,66 @@
 // Errors are summed up per train, per minute, per phase (standing, coming in,
 // leaving, running) and per model, and go out as data points for Analytics Engine.
 //
-// The models:
-//   today     what build 148 draws: 10 s behind, gliding through the reports
-//             (TrainReplay), with the map's slack (NetworkMapView.settled).
-//   from_fix  option A: guessed on from each fix's own time, no delay, carried
-//             on as far as the station's own spot, gliding to each new fix in 2 s.
-//   newest    the newest fix, as it is: how stale the raw data is.
+// The models (by their key in the data points):
+//   today     the delayed replay, what build 148 draws: 10 s behind, gliding
+//             through the reports (TrainReplay), with the map's slack
+//             (NetworkMapView.settled).
+//   from_fix  dead reckoning: carried on from each fix's own time at its last
+//             speed, no delay, as far as the station's own spot, gliding to each
+//             new fix in 2 s.
+//   newest    the last report, as it is: how stale the raw data is.
+//   profile   the speed profile (src/profile.js): rolled on from each fix's own
+//             time the way trains really move along that stretch, learned from
+//             the archive, never past where trains really stop; starting from
+//             the share of the usual speed the train is doing, leaning a little
+//             behind it; catching up to each new fix smoothly, and never moving
+//             back while the train moves (PROFILE below).
+// Two more, for tools/archive_scores.mjs to tell what each part of the speed
+// profile is worth:
+//   dr_stops        dead reckoning, stopping where trains really stop;
+//   profile_nopace  the speed profile at the usual speeds, whatever the train's pace.
+// And for trying the speed profile other ways, "profile:" and its options, say
+// "profile:lean=0.9+delay=1": `lean`, the share of the usual speeds it rolls on
+// at; `delay`, seconds it's drawn behind its roll; `pace=0`, without pace;
+// `instant=30`, from the share of the usual speed it's doing now, drifting to
+// its pace over 30 s.
 
 import { Run } from "./track.js";
 import { along, drawn, settle, slopes, track } from "./replay.js";
+import { catchUp, rolledAt, SpeedProfile } from "./profile.js";
 
 /** Changes to the scoring that make old numbers incomparable bump this. */
 export const VERSION = "w1";
-export const MODELS = ["today", "from_fix", "newest"];
+/** The models the watcher scores. */
+export const MODELS = ["today", "from_fix", "newest", "profile"];
+/** Every model there is (tools score any of them, and "profile:" with options). */
+export const ALL_MODELS = [...MODELS, "dr_stops", "profile_nopace"];
+/**
+ * How the watcher's speed profile is drawn: from the share of the usual speed
+ * the train is doing now, drifting to its pace over 2 minutes, at 97% of that,
+ * leaning a little behind the train (chosen on held-out days with the Speed
+ * profile workflow: the closest of the settings tried that was ahead of the
+ * train no more often than dead reckoning).
+ */
+export const PROFILE = { pace: true, lean: 0.97, delay: 0, instant: 120 };
+
+/** A model's speed-profile options, or null when it isn't one. */
+export function profileOptions(model) {
+  if (model === "profile") return PROFILE;
+  if (model === "profile_nopace") return { ...PROFILE, pace: false };
+  if (!model.startsWith("profile:")) return null;
+  const options = { ...PROFILE };
+  for (const part of model.slice(8).split("+")) {
+    const [name, value] = part.split("=");
+    const number = Number(value);
+    if (name === "pace") options.pace = number !== 0;
+    else if ((name === "lean" || name === "delay" || name === "instant") && Number.isFinite(number)) options[name] = number;
+    else return null;
+  }
+  return options;
+}
+/** The speed profile with no tables: the simple shape, and each line's defaults. */
+const EMPTY = new SpeedProfile(null);
 /**
  * How long after the watcher first sees a report the app has it, in seconds: it
  * asks every 5 s, and the answer it gets can be a few seconds old (the Worker's
@@ -158,15 +205,22 @@ function freshModels() {
   return {
     today: { last: null },
     from_fix: { last: null, newest: null, offset: 0, since: null },
+    dr_stops: { last: null, newest: null, offset: 0, since: null },
+    profile: { last: null, from: null, path: null, held: 0, offset: 0, since: 0, span: 2, moving: false },
+    profile_nopace: { last: null, from: null, path: null, held: 0, offset: 0, since: 0, span: 2, moving: false },
   };
 }
 
 class Watched {
-  constructor(key, train, day) {
+  constructor(key, train, day, { models = MODELS, profile = null } = {}) {
     this.key = key;
     this.trip = train.trip;
     this.line = train.line;
     this.day = day;
+    this.modelList = models;
+    this.profile = profile;
+    this.cars = Number.isInteger(train.cars) ? train.cars : null;
+    this.plan = null;
     /** The reports as the app has them, oldest first, each with when the app got it (`got`). */
     this.reports = [];
     /** Every fix of the train (for the truth), oldest first. */
@@ -201,6 +255,10 @@ class Watched {
     }
     this.previous = looked;
     this.lastSeen = now;
+    if (Number.isInteger(train.cars) && train.cars !== this.cars) {
+      this.cars = train.cars;
+      this.plan = null;
+    }
     // Kept as long as the app or the truth could need them.
     while (this.reports.length && this.reports[0].time < now - HISTORY - 120) this.reports.shift();
     while (this.fixes.length && this.fixes[0].time < now - KEEP_FIXES) {
@@ -214,6 +272,65 @@ class Watched {
     this.codes = codes;
     this.cache = { key: null, track: null };
     this.placed.clear();
+    this.plan = null;
+  }
+
+  /** The speed profile's plan for this train's run. */
+  planOf() {
+    if (!this.plan) this.plan = (this.profile ?? EMPTY).plan(this.run, this.line, this.cars);
+    return this.plan;
+  }
+
+  /**
+   * Where a dead-reckoning model draws the train at `time` (from_fix, or with
+   * `stops` dr_stops: no further than where trains really stop), gliding to each
+   * new fix within 2 s.
+   */
+  reckoned(state, t, newest, time, stops) {
+    let clear = 0;
+    if (stops) {
+      const plan = this.planOf();
+      const index = t.latest.stop;
+      if (index >= 0 && index < plan.stops.length) clear = this.run.starts[index] - plan.stops[index];
+    }
+    const target = drawn(t, this.run, time, { delay: 0, clear });
+    if (state.newest != null && newest.time !== state.newest && state.last != null) {
+      state.offset = state.last - target;
+      state.since = time;
+    }
+    const fade = state.since == null ? 0 : Math.max(0, 1 - (time - state.since) / GLIDE);
+    const value = target + state.offset * fade;
+    state.last = value;
+    state.newest = newest.time;
+    return value;
+  }
+
+  /**
+   * Where the speed profile draws the train at `time` (`options`: see
+   * profileOptions): rolled on from its newest fix, catching up to each new one
+   * smoothly, never moving back while the train moves.
+   */
+  profiled(state, t, time, options) {
+    const last = t.samples[t.samples.length - 1];
+    const targetAt = (when) => (state.path ? rolledAt(state.path, when - state.from - (options.delay ?? 0)) : state.held);
+    const drawnAt = (when) => targetAt(when) + state.offset * Math.max(0, 1 - (when - state.since) / state.span);
+    if (state.from !== last.time) {
+      // Where it would be drawn now by what it had: the new roll takes over from there.
+      const was = state.from == null ? null : drawnAt(time);
+      const plan = this.planOf();
+      const start = plan.start(t.samples, t.slopes, t.moving, options);
+      state.path = start.moving ? plan.roll(start) : null;
+      state.held = last.distance;
+      state.moving = start.moving;
+      state.from = last.time;
+      state.offset = was == null ? 0 : was - targetAt(time);
+      state.since = time;
+      state.span = catchUp(state.offset);
+    }
+    let value = drawnAt(time);
+    if (state.moving && state.last != null && value < state.last) value = state.last;
+    state.last = value;
+    return value;
   }
 
   /** The reports the app had at `time` (LiveTrains.reports(of:at:)), or null when none places the train. */
@@ -255,27 +372,32 @@ class Watched {
         continue;
       }
       const newest = reports[reports.length - 1];
-      const today = settle(drawn(t, this.run, time), this.models.today.last, t.latest.speed);
-      this.models.today.last = today;
-
-      const a = this.models.from_fix;
-      const target = drawn(t, this.run, time, { delay: 0, clear: 0 });
-      if (a.newest != null && newest.time !== a.newest && a.last != null) {
-        a.offset = a.last - target;
-        a.since = time;
+      const values = {};
+      for (const model of this.modelList) {
+        switch (model) {
+          case "today":
+            values.today = settle(drawn(t, this.run, time), this.models.today.last, t.latest.speed);
+            this.models.today.last = values.today;
+            break;
+          case "from_fix":
+            values.from_fix = this.reckoned(this.models.from_fix, t, newest, time, false);
+            break;
+          case "dr_stops":
+            values.dr_stops = this.reckoned(this.models.dr_stops, t, newest, time, true);
+            break;
+          case "newest":
+            values.newest = t.samples[t.samples.length - 1].distance;
+            break;
+          default: {
+            const options = profileOptions(model);
+            if (!options) break;
+            this.models[model] ??= { last: null, from: null, path: null, held: 0, offset: 0, since: 0, span: 2, moving: false };
+            values[model] = this.profiled(this.models[model], t, time, options);
+          }
+        }
       }
-      const fade = a.since == null ? 0 : Math.max(0, 1 - (time - a.since) / GLIDE);
-      const fromFix = target + a.offset * fade;
-      a.last = fromFix;
-      a.newest = newest.time;
 
-      if (time >= warm) {
-        this.pending.push({
-          time,
-          drawn: { today, from_fix: fromFix, newest: t.samples[t.samples.length - 1].distance },
-          age: time - newest.time,
-        });
-      }
+      if (time >= warm) this.pending.push({ time, drawn: values, age: time - newest.time });
     }
     this.cursor = last + 1;
   }
@@ -334,7 +456,7 @@ class Watched {
     const sincePrevious = next > 0 ? real - starts[next - 1] : Infinity;
     const phase = speed < STANDING ? "stand" : toNext <= NEAR ? "in" : sincePrevious <= NEAR ? "out" : "run";
     const minute = Math.floor(moment.time / 60) * 60;
-    for (const model of MODELS) {
+    for (const model of this.modelList) {
       const value = moment.drawn[model];
       if (!Number.isFinite(value)) continue;
       const error = value - real;
@@ -392,8 +514,14 @@ class Watched {
  * finished summaries as Analytics Engine data points from `points()`.
  */
 export class Scoreboard {
-  /** `observer({ model, error, phase, line, time, trip })`, when given, hears every second scored (tools use it). */
-  constructor({ lag = APP_LAG, startedAt = 0, warmUp = WARM_UP, observer = null } = {}) {
+  /**
+   * `observer({ model, error, phase, line, time, trip })`, when given, hears every
+   * second scored (tools use it); `models`: which to score; `profile`: the speed
+   * profile's tables (a SpeedProfile; without one it goes by the simple shape alone).
+   */
+  constructor({ lag = APP_LAG, startedAt = 0, warmUp = WARM_UP, observer = null, models = MODELS, profile = null } = {}) {
+    this.models = models.filter((model) => ALL_MODELS.includes(model) || profileOptions(model));
+    this.profile = profile;
     this.lag = lag;
     this.warm = startedAt + warmUp;
     this.observer = observer;
@@ -415,7 +543,7 @@ export class Scoreboard {
       if (!info) continue;
       let watched = this.trains.get(info.key);
       if (!watched) {
-        watched = new Watched(info.key, train, info.day);
+        watched = new Watched(info.key, train, info.day, { models: this.models, profile: this.profile });
         watched.observer = this.observer;
         this.trains.set(info.key, watched);
       }
@@ -458,7 +586,7 @@ export class Scoreboard {
   /** How each model has done over the last hour, and how old fixes are when the watcher sees them. */
   summary() {
     const models = {};
-    for (const model of MODELS) {
+    for (const model of this.models) {
       const rows = this.recent.filter((row) => row.model === model);
       const n = rows.reduce((sum, row) => sum + row.n, 0);
       if (!n) continue;

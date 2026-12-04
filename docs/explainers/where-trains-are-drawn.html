@@ -137,14 +137,14 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overp
 @media(max-width:560px){.row,.scale{grid-template-columns:6.5em minmax(0,1fr) 6em}.scale div span:nth-child(2),.scale div span:nth-child(3),.scale div span:nth-child(4){display:none}}
 </style>
 <section class="band week"><div class="wrap">
-  <h2>On the real network, dead reckoning is usually within 8 m; the delayed replay is 89 m behind</h2>
-  <p>Every GO train scored second by second by the watcher, Saturday 28 November to Thursday 3 December: about 2,300 train-hours. The bar runs to the distance 90% of seconds stay within; the mark is the typical (median) second.</p>
+  <h2>On two real days, the speed profile is usually within 6 m and dead reckoning 9 m; the delayed replay is 98 m behind</h2>
+  <p>Every GO train scored second by second through the watcher's own code on 2 and 3 December (UTC days), which the speed profile hadn't learned from: about 1,000 train-hours. The bar runs to the distance 90% of seconds stay within; the mark is the typical (median) second.</p>
   <div class="rows" id="rows"></div>
   <div class="scale"><span></span><div><span>0</span><span>100 m</span><span>200 m</span><span>300 m</span><span>400 m</span></div><span></span></div>
   <div class="facts">
-    <div class="fact" style="--c:var(--a)"><strong>16%</strong>of seconds dead reckoning is ahead of the train, against 0.5% for the delayed replay.</div>
-    <div class="fact" style="--c:var(--a)"><strong>33%</strong>of seconds ahead while braking into a station: dead reckoning's weak spot, and what the speed profile fixes first.</div>
-    <div class="fact" style="--c:var(--a)"><strong>45</strong>jumps back per hour of watching one train with dead reckoning, against 6 with the delayed replay.</div>
+    <div class="fact" style="--c:var(--model)"><strong>4.2%</strong>of seconds the speed profile drew a train 25 m or more ahead of where it really was, against 5.3% for dead reckoning.</div>
+    <div class="fact" style="--c:var(--model)"><strong>4.7%</strong>while braking into a station, dead reckoning's weak spot: 11.4% for it, which runs every train on to the dot.</div>
+    <div class="fact" style="--c:var(--model)"><strong>8</strong>jumps back per hour of watching one train with the speed profile, against 46 with dead reckoning and 5 with the delayed replay.</div>
   </div>
 </div></section>
 
@@ -356,12 +356,12 @@ requestAnimationFrame(frame);
 
 // The real week.
 const WEEK = [
-  { name: "Dead reckoning", c: "--a", med: 8, p90: 52 },
-  { name: "Delayed replay", c: "--today", med: 89, p90: 262 },
-  { name: "Last report", c: "--new", med: 107, p90: 384 },
+  { name: "Speed profile", c: "--model", med: 6, p90: 34 },
+  { name: "Dead reckoning", c: "--a", med: 9, p90: 52 },
+  { name: "Delayed replay", c: "--today", med: 98, p90: 260 },
+  { name: "Last report", c: "--new", med: 116, p90: 381 },
 ];
-document.getElementById("rows").innerHTML = WEEK.map((r) => `<div class="row" style="--c:var(${r.c})"><b>${r.name}</b><div class="track"><i style="width:${r.p90 / 400 * 100}%"></i><em style="left:${r.med / 400 * 100}%"></em></div><span>${r.med} m · ${r.p90} m</span></div>`).join("")
-  + `<div class="row" style="--c:var(--model)"><b>Speed profile</b><div class="track"></div><span>being measured</span></div>`;
+document.getElementById("rows").innerHTML = WEEK.map((r) => `<div class="row" style="--c:var(${r.c})"><b>${r.name}</b><div class="track"><i style="width:${r.p90 / 400 * 100}%"></i><em style="left:${r.med / 400 * 100}%"></em></div><span>${r.med} m · ${r.p90} m</span></div>`).join("");
 }
 </script>
 </body>
