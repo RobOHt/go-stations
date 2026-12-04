@@ -33,7 +33,7 @@ p{margin:.5em 0;max-width:68ch}
 </style>
 <header class="band top"><div class="wrap">
   <h1>Where the app draws your train</h1>
-  <p>One train, three stations, drawn four ways at once. Today's app shows where the train was 10 seconds ago. Option A guesses forward from GO's last report. A trained model would learn how trains really move.</p>
+  <p>One train, three stations, drawn four ways at once. The delayed replay, what the app draws today, shows where the train was 10 seconds ago. Dead reckoning carries it on from GO's last report at its last speed. The speed profile carries it on the way trains really move along that stretch, learned from the archive.</p>
 </div></header>
 
 <style>
@@ -79,7 +79,7 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overp
   <input id="scrub" type="range" min="0" max="360" step="0.25" value="0" aria-label="Time into the run">
   <p class="now" id="now"></p>
   <div class="gaps" id="gaps"></div>
-  <p class="note">A simulated train, not a real one: it speeds up at 0.5 m/s², runs at 97 km/h, brakes at 0.65 m/s² and stops 90 m short of each station's dot on the map. GO reports its position every 10 seconds or so, and each report reaches the app 7 to 11 seconds late. The four versions follow the app's own rules, a little simplified. The trained model doesn't exist yet: its lane shows what it's aiming for.</p>
+  <p class="note">A simulated train, not a real one: it speeds up at 0.5 m/s², runs at 97 km/h, brakes at 0.65 m/s² and stops 90 m short of each station's dot on the map. GO reports its position every 10 seconds or so, and each report reaches the app 7 to 11 seconds late. The four versions follow the app's own rules, a little simplified. The speed profile's lane shows what it aims for.</p>
 </div></section>
 
 <style>
@@ -88,7 +88,7 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overp
 .chart text{stroke:var(--bg)}
 </style>
 <section class="band err"><div class="wrap">
-  <h2>Today's app trails by 250 m while running; Option A runs ahead coming into a station</h2>
+  <h2>The delayed replay trails by 250 m while running; dead reckoning runs ahead coming into a station</h2>
   <p>How far each version draws the train from where it really is, over the whole run. Below the line is behind the train, above is ahead of it.</p>
   <div class="fig chart" id="chart"><svg id="chartSvg"></svg></div>
 </div></section>
@@ -106,18 +106,18 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overp
 <section class="band how"><div class="wrap">
   <h2>The four versions</h2>
   <div class="cards">
-    <article class="card" style="--c:var(--today)"><h3>Today's app</h3>
-      <p>Draws each train where it was 10 seconds ago, gliding between GO's real reports.</p>
+    <article class="card" style="--c:var(--today)"><h3>Delayed replay</h3>
+      <p>What the app draws today: each train where it was 10 seconds ago, gliding between GO's real reports.</p>
       <p class="rule">Almost never has to guess, so it's smooth and almost never ahead. The cost: a moving train always trails by 10 seconds of travel, about 270 m at 97 km/h. Coming into a station it stops 250 m short until a report brings it in.</p></article>
-    <article class="card" style="--c:var(--a)"><h3>Option A</h3>
+    <article class="card" style="--c:var(--a)"><h3>Dead reckoning</h3>
       <p>No delay. From GO's newest report, it carries the train on at its last speed from that report's own time to now.</p>
-      <p class="rule">It glides to each new report in 2 seconds. Its rules are hand-written: keep the last speed, brake gently for the next station, stop at the station's dot. Real trains speed up and brake harder than that, and stop short of the dot, so A falls behind leaving a station and runs ahead coming in, then glides back when a report shows where the train stopped.</p></article>
-    <article class="card" style="--c:var(--new)"><h3>Newest fix</h3>
+      <p class="rule">It glides to each new report in 2 seconds. Its rules are hand-written: keep the last speed, brake gently for the next station, stop at the station's dot. Real trains speed up and brake harder than that, and stop short of the dot, so it falls behind leaving a station and runs ahead coming in, then glides back when a report shows where the train stopped.</p></article>
+    <article class="card" style="--c:var(--new)"><h3>Last report</h3>
       <p>Puts the train exactly on GO's latest report, with no guessing.</p>
       <p class="rule">Not a candidate: it's the yardstick for how stale GO's data is by the time the app has it, so both others should beat it. It jumps forward every 10 seconds or so.</p></article>
-    <article class="card" style="--c:var(--model)"><h3>Trained model</h3>
-      <p>Option A with its hand-written rules replaced by ones learned from the recordings.</p>
-      <p class="rule">Where each train really stops at each station, how hard it brakes and when, how long it stands, how fast it picks up. The watcher's archive is its training data. It ships only if it beats Option A on the dashboard.</p></article>
+    <article class="card" style="--c:var(--model)"><h3>Speed profile</h3>
+      <p>Dead reckoning with its hand-written rules replaced by ones learned from the recordings.</p>
+      <p class="rule">Where trains really stop at each station, how fast they run along each stretch, how hard they brake and pick up. The watcher's archive is its training data. It ships only if it beats dead reckoning on the dashboard.</p></article>
   </div>
 </div></section>
 
@@ -137,14 +137,14 @@ svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overp
 @media(max-width:560px){.row,.scale{grid-template-columns:6.5em minmax(0,1fr) 6em}.scale div span:nth-child(2),.scale div span:nth-child(3),.scale div span:nth-child(4){display:none}}
 </style>
 <section class="band week"><div class="wrap">
-  <h2>On the real network, Option A is usually within 8 m; today's app is 89 m behind</h2>
+  <h2>On the real network, dead reckoning is usually within 8 m; the delayed replay is 89 m behind</h2>
   <p>Every GO train scored second by second by the watcher, Saturday 28 November to Thursday 3 December: about 2,300 train-hours. The bar runs to the distance 90% of seconds stay within; the mark is the typical (median) second.</p>
   <div class="rows" id="rows"></div>
   <div class="scale"><span></span><div><span>0</span><span>100 m</span><span>200 m</span><span>300 m</span><span>400 m</span></div><span></span></div>
   <div class="facts">
-    <div class="fact" style="--c:var(--a)"><strong>16%</strong>of seconds Option A is ahead of the train, against 0.5% for today's app.</div>
-    <div class="fact" style="--c:var(--a)"><strong>33%</strong>of seconds ahead while braking into a station: Option A's weak spot, and what a trained model would fix first.</div>
-    <div class="fact" style="--c:var(--a)"><strong>45</strong>jumps back per hour of watching one train with Option A, against 6 with today's app.</div>
+    <div class="fact" style="--c:var(--a)"><strong>16%</strong>of seconds dead reckoning is ahead of the train, against 0.5% for the delayed replay.</div>
+    <div class="fact" style="--c:var(--a)"><strong>33%</strong>of seconds ahead while braking into a station: dead reckoning's weak spot, and what the speed profile fixes first.</div>
+    <div class="fact" style="--c:var(--a)"><strong>45</strong>jumps back per hour of watching one train with dead reckoning, against 6 with the delayed replay.</div>
   </div>
 </div></section>
 
@@ -185,7 +185,7 @@ const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
 const FIX = [];
 for (let tf = 2; tf < T; tf += 8 + rand() * 4) FIX.push({ t: tf, x: at(RX, tf), v: at(RV, tf), recv: tf + 7 + rand() * 4 });
 
-// Carrying a train on from a report, the way Option A and today's app do (or, with learned rules, the model).
+// Carrying a train on from a report, the way dead reckoning and the delayed replay do (or, with learned rules, the speed profile).
 function carry(x0, v0, secs, clear, departing, learned) {
   let x = x0, v = v0;
   // The station it's heading for: the first whose stopping point it hasn't reached.
@@ -230,7 +230,7 @@ const OUT = Object.fromEntries(KEYS.map((k) => [k, new Float64Array(N)]));
     else d = moving ? carry(nw.x, v, tau - nw.t, 250, departing, false) : nw.x;
     if (lastToday != null && d < lastToday && lastToday - d < 50 && moving) d = lastToday;
     OUT.today[i] = lastToday = d;
-    // Option A and the model: from the newest report to now, gliding 2 s to each new one.
+    // Dead reckoning and the speed profile: from the newest report to now, gliding 2 s to each new one.
     const tA = moving ? carry(nw.x, v, t - nw.t, 0, departing, false) : nw.x;
     if (nw.t !== seenA) { glideA = { off: lastA == null ? 0 : lastA - tA, from: t }; seenA = nw.t; }
     const fa = Math.max(0, 1 - (t - glideA.from) / 2);
@@ -243,10 +243,10 @@ const OUT = Object.fromEntries(KEYS.map((k) => [k, new Float64Array(N)]));
 }
 
 const VERS = [
-  { k: "today", name: "Today's app", short: "Today", c: "--today" },
-  { k: "a", name: "Option A", short: "Option A", c: "--a" },
-  { k: "new", name: "Newest fix", short: "Newest fix", c: "--new" },
-  { k: "model", name: "Trained model (goal)", short: "Model (goal)", c: "--model" },
+  { k: "today", name: "Delayed replay", short: "Delayed replay", c: "--today" },
+  { k: "a", name: "Dead reckoning", short: "Dead reckoning", c: "--a" },
+  { k: "new", name: "Last report", short: "Last report", c: "--new" },
+  { k: "model", name: "Speed profile (goal)", short: "Speed profile", c: "--model" },
 ];
 const gapsEl = document.getElementById("gaps");
 gapsEl.innerHTML = VERS.map((v) => `<div class="gap" style="--c:var(${v.c})"><b>${v.name}</b><span id="g-${v.k}">–</span><small id="s-${v.k}"></small></div>`).join("");
@@ -356,12 +356,12 @@ requestAnimationFrame(frame);
 
 // The real week.
 const WEEK = [
-  { name: "Option A", c: "--a", med: 8, p90: 52 },
-  { name: "Today's app", c: "--today", med: 89, p90: 262 },
-  { name: "Newest fix", c: "--new", med: 107, p90: 384 },
+  { name: "Dead reckoning", c: "--a", med: 8, p90: 52 },
+  { name: "Delayed replay", c: "--today", med: 89, p90: 262 },
+  { name: "Last report", c: "--new", med: 107, p90: 384 },
 ];
 document.getElementById("rows").innerHTML = WEEK.map((r) => `<div class="row" style="--c:var(${r.c})"><b>${r.name}</b><div class="track"><i style="width:${r.p90 / 400 * 100}%"></i><em style="left:${r.med / 400 * 100}%"></em></div><span>${r.med} m · ${r.p90} m</span></div>`).join("")
-  + `<div class="row" style="--c:var(--model)"><b>Trained model</b><div class="track"></div><span>not built yet</span></div>`;
+  + `<div class="row" style="--c:var(--model)"><b>Speed profile</b><div class="track"></div><span>being measured</span></div>`;
 }
 </script>
 </body>
