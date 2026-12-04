@@ -8,6 +8,9 @@
 //
 // Usage: node tools/archive_scores.mjs --out day.json 00.ndjson.gz 01.ndjson.gz ...
 //        (oldest first; give consecutive hours to play them as one stretch)
+//        --profile tables.json: the speed profile's tables (else the Worker's own,
+//        worker/data/speed-profile.json); --models a,b,c: the models to score (else
+//        the watcher's; any of ALL_MODELS in worker/src/watch.js)
 //        node tools/archive_scores.mjs --merge --out all.json day1.json day2.json ...
 
 import { readFileSync, writeFileSync } from "node:fs";
@@ -16,16 +19,21 @@ import { parseArgs } from "node:util";
 
 const { values, positionals } = parseArgs({
   allowPositionals: true,
-  options: { out: { type: "string", default: "scores.json" }, merge: { type: "boolean", default: false } },
+  options: {
+    out: { type: "string", default: "scores.json" },
+    merge: { type: "boolean", default: false },
+    profile: { type: "string" },
+    models: { type: "string" },
+  },
 });
 
 const BINS = 3001; // 0 to 2999 m, then everything further
 const groups = {};
 function group(key) {
-  return (groups[key] ??= { n: 0, abs: 0, signed: 0, ahead: 0, over100: 0, age: 0, back: 0, pointSeconds: 0, hist: new Array(BINS).fill(0) });
+  return (groups[key] ??= { n: 0, abs: 0, signed: 0, ahead: 0, ahead25: 0, over100: 0, age: 0, back: 0, lurch: 0, pointSeconds: 0, hist: new Array(BINS).fill(0) });
 }
 function add(into, from) {
-  for (const field of ["n", "abs", "signed", "ahead", "over100", "age", "back", "pointSeconds"]) into[field] += from[field];
+  for (const field of ["n", "abs", "signed", "ahead", "ahead25", "over100", "age", "back", "lurch", "pointSeconds"]) into[field] += from[field] ?? 0;
   from.hist.forEach((count, i) => (into.hist[i] += count));
 }
 
@@ -38,7 +46,11 @@ if (values.merge) {
   process.exit(0);
 }
 
-const { watcher, record } = await import("./watch_code.mjs");
+const { watcher, watch, record } = await import("./watch_code.mjs");
+const { SpeedProfile } = await import("../worker/src/profile.js");
+const profile = new SpeedProfile(JSON.parse(readFileSync(values.profile ?? new URL("../worker/data/speed-profile.json", import.meta.url), "utf8")));
+const models = values.models ? values.models.split(",").map((model) => model.trim()).filter(Boolean) : watch.MODELS;
+for (const model of models) if (!watch.ALL_MODELS.includes(model)) throw new Error(`no model ${model}`);
 
 // Toronto is five hours behind UTC from November to March.
 const torontoHour = (t) => (Math.floor(t / 3600) - 5 + 24 * 1e6) % 24;
@@ -88,6 +100,7 @@ const observer = ({ model, error, phase, line, time, age }) => {
     g.abs += size;
     g.signed += error;
     if (error > 1) g.ahead++;
+    if (error > 25) g.ahead25++;
     if (size > 100) g.over100++;
     g.age += Number.isFinite(age) ? age : 0;
     g.hist[Math.min(Math.floor(size), BINS - 1)]++;
@@ -99,6 +112,7 @@ const takePoints = (points) => {
     for (const key of [`${model}|all`, `${model}|phase|${phase}`, `${model}|line|${line}`, `${model}|when|${when(point.doubles[15])}`]) {
       const g = group(key);
       g.back += point.doubles[8];
+      g.lurch += point.doubles[10];
       g.pointSeconds += point.doubles[0];
     }
   }
@@ -112,7 +126,7 @@ let pending = [];
 const step = async (group) => {
   for (const line of group) player.apply(line);
   clock = group[0].t;
-  replay ??= new watcher.Watch({ upstream, clock: () => clock, startedAt: clock, board: { warmUp: 0, observer } });
+  replay ??= new watcher.Watch({ upstream, clock: () => clock, startedAt: clock, board: { warmUp: 0, observer, models, profile } });
   await replay.look({ full: false });
   takePoints(replay.board.points());
   looks++;

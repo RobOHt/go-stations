@@ -18,8 +18,10 @@
 
 import { DurableObject } from "cloudflare:workers";
 import networkFile from "../../Departures/Resources/network.json" with { type: "json" };
+import speedProfileFile from "../data/speed-profile.json" with { type: "json" };
 import { mergeTrains, torontoDay } from "./live.js";
 import { Recorder, tripParts, vehicleId } from "./record.js";
+import { SpeedProfile } from "./profile.js";
 import { Network, Run } from "./track.js";
 import { Scoreboard, tripCodes, VERSION } from "./watch.js";
 
@@ -38,6 +40,8 @@ const PART = 96 * 1024;
 const BACKLOG = 24;
 
 export const network = new Network(networkFile);
+/** The speed profile's tables, learned from the archive by tools/profile_train.mjs. */
+export const speedProfile = new SpeedProfile(speedProfileFile);
 
 /** The stations the network knows. */
 const known = (code) => network.station(code) != null;
@@ -210,6 +214,7 @@ export class Watcher extends DurableObject {
       upstream: (path) => upstreamJSON(env.METROLINX_API_KEY ?? "", path),
       cache: { get: (key) => ctx.storage.get(key), put: (key, value) => ctx.storage.put(key, value) },
       startedAt: this.started,
+      board: { profile: speedProfile },
     });
     this.hour = null;
     this.oldest = undefined;
@@ -346,6 +351,7 @@ export class Watcher extends DurableObject {
       scoring: Boolean(this.env.SCORES),
       written: stats.written,
       dropped: stats.dropped,
+      speedProfile: speedProfile.tables.trained ?? null,
       ...this.watch.board.summary(),
     };
   }

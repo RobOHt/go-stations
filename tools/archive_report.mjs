@@ -29,7 +29,18 @@ notice("Archive", [
   missing.length ? `missing hours: ${missing.join(", ")}` : "no hours missing",
 ]);
 
-const MODELS = { today: "Today", from_fix: "Option A", newest: "Newest fix" };
+const NAMES = {
+  today: "Delayed replay",
+  from_fix: "Dead reckoning",
+  newest: "Last report",
+  dr_stops: "Dead reckoning + real stops",
+  profile_nopace: "Speed profile, no pace",
+  profile: "Speed profile",
+};
+// The models in these totals, in that order.
+const MODELS = Object.fromEntries(Object.entries(NAMES).filter(([model]) => groups[`${model}|all`]?.n));
+// Compared by time of week, phase and line: all but the last report.
+const COMPARED = Object.keys(MODELS).filter((model) => model !== "newest");
 const quantile = (hist, n, p) => {
   let seen = 0;
   for (let i = 0; i < hist.length; i++) {
@@ -40,10 +51,10 @@ const quantile = (hist, n, p) => {
 };
 const describe = (g) => {
   if (!g || !g.n) return "no data";
-  const back = g.pointSeconds ? ((g.back / g.pointSeconds) * 3600).toFixed(0) : "?";
+  const perHour = (count) => (g.pointSeconds ? ((count / g.pointSeconds) * 3600).toFixed(0) : "?");
   return `${(g.abs / g.n).toFixed(0)} m off (median ${quantile(g.hist, g.n, 0.5)}, 90% ${quantile(g.hist, g.n, 0.9)}), ` +
-    `${(g.signed / g.n).toFixed(0)} m signed, ahead ${((100 * g.ahead) / g.n).toFixed(1)}%, >100 m ${((100 * g.over100) / g.n).toFixed(1)}%, ` +
-    `${back} moves back/h, ${(g.n / 3600).toFixed(0)} train-hours`;
+    `${(g.signed / g.n).toFixed(0)} m signed, ahead ${((100 * g.ahead) / g.n).toFixed(1)}% (by 25 m+ ${((100 * (g.ahead25 ?? 0)) / g.n).toFixed(1)}%), ` +
+    `>100 m ${((100 * g.over100) / g.n).toFixed(1)}%, ${perHour(g.back)} moves back/h, ${perHour(g.lurch ?? 0)} lurches/h, ${(g.n / 3600).toFixed(0)} train-hours`;
 };
 
 notice("Overall", Object.entries(MODELS).map(([model, name]) => `${name}: ${describe(groups[`${model}|all`])}`));
@@ -57,7 +68,7 @@ for (const [title, kind, keys] of [
 ]) {
   const lines = [];
   for (const key of keys) {
-    for (const model of ["today", "from_fix"]) {
+    for (const model of COMPARED) {
       const g = groups[`${model}|${kind}|${key}`];
       if (g?.n) lines.push(`${key} / ${MODELS[model]}: ${describe(g)}`);
     }
@@ -67,8 +78,9 @@ for (const [title, kind, keys] of [
 
 const hours = [];
 for (let hour = 0; hour < 24; hour++) {
-  const t = groups[`today|hour|${hour}`];
-  const a = groups[`from_fix|hour|${hour}`];
-  if (t?.n && a?.n) hours.push(`${String(hour).padStart(2, "0")}h: Today ${(t.abs / t.n).toFixed(0)} m, A ${(a.abs / a.n).toFixed(0)} m (ahead ${((100 * a.ahead) / a.n).toFixed(0)}%), ${(t.n / 3600).toFixed(0)} train-h`);
+  const parts = COMPARED.map((model) => [model, groups[`${model}|hour|${hour}`]]).filter(([, g]) => g?.n);
+  if (!parts.length) continue;
+  hours.push(`${String(hour).padStart(2, "0")}h: ` + parts.map(([model, g]) => `${MODELS[model]} ${(g.abs / g.n).toFixed(0)} m (ahead ${((100 * g.ahead) / g.n).toFixed(0)}%)`).join(", ") +
+    `, ${(parts[0][1].n / 3600).toFixed(0)} train-h`);
 }
 notice("By hour (Toronto)", hours);
