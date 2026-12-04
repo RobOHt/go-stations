@@ -44,6 +44,11 @@ const CREEP = 1.5;
 const MEASURED = 1.15;
 /** A train just set off from a stop is going the usual speed there within this many metres of it. */
 const SET_OFF = 500;
+/** Its share of the usual speed now is told by its speed now only where the usual is at least this (m/s)... */
+const NOW_FROM = 3;
+/** ...and taken to be between these. */
+const NOW_MIN = 0.3;
+const NOW_MAX = 1.5;
 
 const DEFAULT_LINE = { accel: 0.45, brake: 0.6, top: 26, stop: -50 };
 
@@ -191,26 +196,36 @@ export class Plan {
    * them): { s, v, next, pace, setOff }, with `moving` false when it isn't
    * measurably moving (it's then held where it is). `pace: false`: at the usual
    * speeds, whatever its pace; `lean`: at that share of them (under 1: leaning
-   * behind the train).
+   * behind the train); `instant` (seconds): starting from the share of the usual
+   * speed it's doing now, by its newest reports, and drifting from that to its
+   * pace over that long (0: from its pace alone).
    */
-  start(samples, slopes, moving, { pace: usePace = true, lean = 1 } = {}) {
+  start(samples, slopes, moving, { pace: usePace = true, lean = 1, instant = 0 } = {}) {
     const last = samples[samples.length - 1];
     const s = last.distance;
     const next = this.heading(s, samples);
-    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, lean, moving: false };
+    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, lean, now: 1, instant: 0, moving: false };
     const k = next - 1;
     const usual = this.usual(k, s);
     // Just set off from the stop before: going the speed trains have this far out (its reports, from a
     // standstill, would make it a crawl).
     if (s - this.stops[k] < SET_OFF && stoodAt(samples, this.stops[k])) {
-      return { s, v: lean * usual, next, pace: 1, lean, moving: true, setOff: true };
+      return { s, v: lean * usual, next, pace: 1, lean, now: 1, instant: 0, moving: true, setOff: true };
     }
     const pace = usePace ? this.pace(samples) : 1;
     const before = samples[samples.length - 2];
     const lastStretch = before && last.time > before.time ? (last.distance - before.distance) / (last.time - before.time) : 0;
+    if (instant > 0) {
+      // Its speed now, by the curve through its newest reports where they show it moving, and that as a share of the usual.
+      const earlier = samples[samples.length - 3];
+      const steady = earlier && before.distance - earlier.distance >= WOBBLE && last.distance - before.distance >= WOBBLE;
+      const measured = steady ? Math.max(slopes[slopes.length - 1] ?? 0, 0) : lastStretch;
+      const now = usual >= NOW_FROM ? clamp(measured / usual, NOW_MIN, NOW_MAX) : pace;
+      return { s, v: Math.max(lean * now * usual, 0), next, pace, lean, now, instant, moving: true };
+    }
     const measured = Math.max(slopes[slopes.length - 1] ?? 0, lastStretch);
     const v = lean * Math.min(pace * usual, MEASURED * measured);
-    return { s, v: Math.max(v, 0), next, pace, lean, moving: true };
+    return { s, v: Math.max(v, 0), next, pace, lean, now: pace, instant: 0, moving: true };
   }
 
   /**
@@ -266,7 +281,10 @@ export class Plan {
         out.fill(s, i);
         break;
       }
-      const r = 1 + (r0 - 1) * Math.exp(-(i * STEP) / PACE_FADE);
+      // Its share of the usual speed: from what it's doing now, drifting to its pace; that drifting back to 1.
+      const r = from.instant > 0
+        ? r0 + ((from.now ?? r0) - r0) * Math.exp(-(i * STEP) / from.instant)
+        : 1 + (r0 - 1) * Math.exp(-(i * STEP) / PACE_FADE);
       const usual = Math.max(lean * r * this.usual(k, s), CREEP);
       const next = Math.max(0, Math.min(usual, v + this.accel * STEP, Math.sqrt(2 * this.brake * room)));
       s = Math.min(stop, s + ((v + next) / 2) * STEP);

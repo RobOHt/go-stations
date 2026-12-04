@@ -27,8 +27,10 @@
 //   dr_stops        dead reckoning, stopping where trains really stop;
 //   profile_nopace  the speed profile at the usual speeds, whatever the train's pace.
 // And for trying the speed profile other ways, "profile:" and its options, say
-// "profile:lean=0.9,delay=1": `lean`, the share of the usual speeds it rolls on
-// at; `delay`, seconds it's drawn behind its roll; `pace=0`, without pace.
+// "profile:lean=0.9+delay=1": `lean`, the share of the usual speeds it rolls on
+// at; `delay`, seconds it's drawn behind its roll; `pace=0`, without pace;
+// `instant=30`, from the share of the usual speed it's doing now, drifting to
+// its pace over 30 s.
 
 import { Run } from "./track.js";
 import { along, drawn, settle, slopes, track } from "./replay.js";
@@ -41,7 +43,7 @@ export const MODELS = ["today", "from_fix", "newest", "profile"];
 /** Every model there is (tools score any of them, and "profile:" with options). */
 export const ALL_MODELS = [...MODELS, "dr_stops", "profile_nopace"];
 /** How the watcher's speed profile is drawn. */
-export const PROFILE = { pace: true, lean: 1, delay: 0 };
+export const PROFILE = { pace: true, lean: 1, delay: 0, instant: 0 };
 
 /** A model's speed-profile options, or null when it isn't one. */
 export function profileOptions(model) {
@@ -49,11 +51,11 @@ export function profileOptions(model) {
   if (model === "profile_nopace") return { ...PROFILE, pace: false };
   if (!model.startsWith("profile:")) return null;
   const options = { ...PROFILE };
-  for (const part of model.slice(8).split(",")) {
+  for (const part of model.slice(8).split("+")) {
     const [name, value] = part.split("=");
     const number = Number(value);
     if (name === "pace") options.pace = number !== 0;
-    else if ((name === "lean" || name === "delay") && Number.isFinite(number)) options[name] = number;
+    else if ((name === "lean" || name === "delay" || name === "instant") && Number.isFinite(number)) options[name] = number;
     else return null;
   }
   return options;

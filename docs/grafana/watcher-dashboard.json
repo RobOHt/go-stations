@@ -189,7 +189,7 @@
       "id": 102,
       "options": {
         "mode": "markdown",
-        "content": "### The three ways of drawing a train\n\nEvery chart shows all three, always in these colours:\n\n- **Grey: Today.** What the app draws now (build 148): the train as it was **10 seconds ago**, gliding between reports. Smooth, and almost never ahead, but always behind.\n- **Blue: Option A.** The candidate. No delay: from each report it carries the train on from the report's own time at the train's speed, never past the next station it stops at, and glides to each new report in 2 seconds.\n- **Yellow: Newest fix only.** No guessing: the train sits on its newest report. It shows how old GO's data is. Both others should beat it.\n\nThe exact rules, with every number, are in the next three panels."
+        "content": "### The four ways of drawing a train\n\nEvery chart shows all four, always in these colours:\n\n- **Grey: Delayed replay.** What the app draws now (build 148): the train as it was **10 seconds ago**, gliding between reports. Smooth, and almost never ahead, but always behind.\n- **Blue: Dead reckoning** (Option A until now). No delay: from each report it carries the train on from the report's own time at its last speed, never past the next station's dot, and glides to each new report in 2 seconds.\n- **Violet: Speed profile.** Dead reckoning's hand-written rules replaced by ones learned from the archive: where trains really stop, and how fast they go along each stretch. The candidate.\n- **Yellow: Last report.** No guessing: the train sits on its newest report. It shows how old GO's data is. The others should beat it.\n\nThe exact rules, with every number, are in the next panels."
       },
       "gridPos": {
         "x": 8,
@@ -234,7 +234,7 @@
       "id": 122,
       "options": {
         "mode": "markdown",
-        "content": "### Exactly: Today (grey)\n\nWhat build 148 draws, ported line for line from the app:\n\n1. Takes the moment **10 s ago**.\n2. Between two reports, reads it off a **smooth curve** through them that never goes backwards or overshoots (a monotone cubic).\n3. Past the newest report, a moving train is **carried on** from that report, for at most **40 s**, at its speed then: slowing to stop **250 m short** of the next station's own spot, speeding up at **0.4 m/s²** (to 33 m/s) if it had just set off, and never less far than braking at **1 m/s²** would take it. A standing train stays on its newest report.\n4. **Map slack**: if that puts it less than **50 m** behind where it was last drawn, it waits there for the train instead of moving back."
+        "content": "### Exactly: Delayed replay (grey)\n\nWhat build 148 draws, ported line for line from the app:\n\n1. Takes the moment **10 s ago**.\n2. Between two reports, reads it off a **smooth curve** through them that never goes backwards or overshoots (a monotone cubic).\n3. Past the newest report, a moving train is **carried on** from that report, for at most **40 s**, at its speed then: slowing to stop **250 m short** of the next station's own spot, speeding up at **0.4 m/s²** (to 33 m/s) if it had just set off, and never less far than braking at **1 m/s²** would take it. A standing train stays on its newest report.\n4. **Map slack**: if that puts it less than **50 m** behind where it was last drawn, it waits there for the train instead of moving back."
       },
       "gridPos": {
         "x": 8,
@@ -249,7 +249,7 @@
       "id": 123,
       "options": {
         "mode": "markdown",
-        "content": "### Exactly: Option A (blue)\n\n1. The same curve and carrying on, but at **now**, with no 10 s delay: the train is carried on from the newest report's **own GPS time** to now.\n2. It may be carried right up to the next station's **own spot**, not 250 m short.\n3. When a new report comes in, the marker **glides** from where it was to its new place over **2 s**, instead of jumping.\n4. No map slack, so it can glide backwards: that's a **move back**.\n\n### Exactly: Newest fix only (yellow)\n\nThe newest report's place on the track. No curve, no carrying on, no gliding.\n\n### The error\n\nWhere it was drawn minus where it really was, in metres along the track: minus is behind, plus is ahead."
+        "content": "### Exactly: Dead reckoning (blue)\n\n1. The same curve and carrying on, but at **now**, with no 10 s delay: the train is carried on from the newest report's **own GPS time** to now.\n2. It may be carried right up to the next station's **own spot**, not 250 m short.\n3. When a new report comes in, the marker **glides** from where it was to its new place over **2 s**, instead of jumping.\n4. No map slack, so it can glide backwards: that's a **move back**.\n\n### Exactly: Last report (yellow)\n\nThe newest report's place on the track. No curve, no carrying on, no gliding.\n\n### The error\n\nWhere it was drawn minus where it really was, in metres along the track: minus is behind, plus is ahead."
       },
       "gridPos": {
         "x": 16,
@@ -261,21 +261,51 @@
     {
       "type": "text",
       "title": "",
-      "id": 100,
+      "id": 124,
       "options": {
         "mode": "markdown",
-        "content": "**The four numbers** are averages over every train and every second in the time range.\n\n- **Today** and **Option A**: how far off each one draws a train.\n- **Time ahead**: the share of seconds Option A drew a train more than 1 m ahead of where it really was. That's the price of guessing.\n- **Newest fix**: how far behind the raw GPS data is, the yardstick both should beat."
+        "content": "### Exactly: Speed profile (violet)\n\nLearned from the watcher's archive by the **Speed profile** workflow (`tools/profile_train.mjs`), and placed on the track exactly as the others:\n\n1. **Where trains stop**: for each station and way through it, the median place trains stood (moved under **15 m** in **20 s** or more), measured from the station's dot. By train length where enough were seen.\n2. **How fast along each stretch**: every **25 m** between two stops, the median speed of every trip while moving, leaning on a simple speed-up, run, brake shape where few trips were seen. Each line's speeding up and braking come from those.\n3. **Rolled on** from the newest report's own time, half a second at a time, at the lowest of: the usual speed there times the train's **pace** (its recent moving stretches against the usual), what it can speed up to, and what it can still stop from before the real stopping point. Never past it, and never more than **40 s** past the report.\n4. **Standing** trains stay put until a report shows them **15 m** or more on. Then it goes on from that report's own time, at the speed trains usually have that far out.\n5. **Catching up** to each new report over **2 to 6 s** (faster for a bigger gap), and never moving back while the train is moving."
       },
       "gridPos": {
         "x": 0,
         "y": 31,
+        "w": 12,
+        "h": 13
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 125,
+      "options": {
+        "mode": "markdown",
+        "content": "### How the speed profile is checked\n\n- **Before it goes live**: the workflow learns the tables from all but the last two days, then plays those two days back through the watcher's own code and scores every way on them, days the tables never saw.\n- **Live**: the watcher scores it beside the others, with tables learned from every day so far, so every panel here shows it too.\n- **What it has to beat**: dead reckoning, on metres off and on time **ahead**, above all coming **in** to stations, without more moves back.\n- **Its tables** are learned again whenever the workflow runs; the watcher's health check (`/health?check=watch`) says which days they came from.\n\nTwo more versions are scored only by the workflow, to tell what each part is worth: dead reckoning with the real stopping points, and the speed profile without pace."
+      },
+      "gridPos": {
+        "x": 12,
+        "y": 31,
+        "w": 12,
+        "h": 13
+      }
+    },
+    {
+      "type": "text",
+      "title": "",
+      "id": 100,
+      "options": {
+        "mode": "markdown",
+        "content": "**The eight numbers** are averages over every train and every second in the time range.\n\n- **Metres off**: how far off each way draws a train. **Last report** is how far behind the raw GPS data is, the yardstick to beat.\n- **Time ahead**: the share of seconds dead reckoning and the speed profile drew a train more than 1 m ahead of where it really was. That's the price of guessing.\n- **Moves back**: how often each one's marker jumped backwards, per hour of watching one train."
+      },
+      "gridPos": {
+        "x": 0,
+        "y": 44,
         "w": 8,
         "h": 9
       }
     },
     {
       "type": "stat",
-      "title": "Today: metres off",
+      "title": "Delayed replay: metres off",
       "description": "Build 148's drawing (10 s behind): how far, on average, from where the train really was.",
       "targets": [
         {
@@ -324,8 +354,8 @@
       "id": 1,
       "gridPos": {
         "x": 8,
-        "y": 31,
-        "w": 8,
+        "y": 44,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -335,7 +365,7 @@
     },
     {
       "type": "stat",
-      "title": "Option A: metres off",
+      "title": "Dead reckoning: metres off",
       "description": "Guessed on from each GPS fix's own time, gliding to each new fix in 2 s.",
       "targets": [
         {
@@ -383,9 +413,9 @@
       },
       "id": 2,
       "gridPos": {
-        "x": 16,
-        "y": 31,
-        "w": 8,
+        "x": 12,
+        "y": 44,
+        "w": 4,
         "h": 4
       },
       "datasource": {
@@ -395,7 +425,127 @@
     },
     {
       "type": "stat",
-      "title": "Option A: time ahead",
+      "title": "Speed profile: metres off",
+      "description": "Guessed on from each GPS fix's own time, gliding to each new fix in 2 s.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${DS_GO_STATIONS}"
+          },
+          "query": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'profile' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "rawQuery": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'from_fix' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "format": "table",
+          "dateTimeColDataType": "timestamp",
+          "dateTimeType": "DATETIME",
+          "round": "0s",
+          "intervalFactor": 1,
+          "extrapolate": false,
+          "skip_comments": true,
+          "database": "",
+          "table": "go_stations_scores"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthm",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8f3bb8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 18,
+      "gridPos": {
+        "x": 16,
+        "y": 44,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Last report: metres off",
+      "description": "Where the newest GPS fix has the train: how stale the raw data is.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${DS_GO_STATIONS}"
+          },
+          "query": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'newest' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "rawQuery": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'newest' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "format": "table",
+          "dateTimeColDataType": "timestamp",
+          "dateTimeType": "DATETIME",
+          "round": "0s",
+          "intervalFactor": 1,
+          "extrapolate": false,
+          "skip_comments": true,
+          "database": "",
+          "table": "go_stations_scores"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "lengthm",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#e0b400"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 4,
+      "gridPos": {
+        "x": 20,
+        "y": 44,
+        "w": 4,
+        "h": 4
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Dead reckoning: time ahead",
       "description": "Share of seconds drawn more than 1 m ahead of the real train.",
       "targets": [
         {
@@ -444,8 +594,8 @@
       "id": 3,
       "gridPos": {
         "x": 8,
-        "y": 35,
-        "w": 8,
+        "y": 48,
+        "w": 4,
         "h": 5
       },
       "datasource": {
@@ -455,8 +605,8 @@
     },
     {
       "type": "stat",
-      "title": "Newest fix: metres off",
-      "description": "Where the newest GPS fix has the train: how stale the raw data is.",
+      "title": "Speed profile: time ahead",
+      "description": "Share of seconds drawn more than 1 m ahead of the real train.",
       "targets": [
         {
           "refId": "A",
@@ -464,8 +614,8 @@
             "type": "vertamedia-clickhouse-datasource",
             "uid": "${DS_GO_STATIONS}"
           },
-          "query": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'newest' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
-          "rawQuery": "SELECT SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'newest' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "query": "SELECT 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'profile' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "rawQuery": "SELECT 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'from_fix' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
           "format": "table",
           "dateTimeColDataType": "timestamp",
           "dateTimeType": "DATETIME",
@@ -479,11 +629,11 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "unit": "lengthm",
-          "decimals": 0,
+          "unit": "percent",
+          "decimals": 1,
           "color": {
             "mode": "fixed",
-            "fixedColor": "#e0b400"
+            "fixedColor": "#8f3bb8"
           }
         },
         "overrides": []
@@ -501,11 +651,131 @@
         "textMode": "value",
         "justifyMode": "center"
       },
-      "id": 4,
+      "id": 19,
+      "gridPos": {
+        "x": 12,
+        "y": 48,
+        "w": 4,
+        "h": 5
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Dead reckoning: moves back an hour",
+      "description": "Share of seconds drawn more than 1 m ahead of the real train.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${DS_GO_STATIONS}"
+          },
+          "query": "SELECT 3600 * SUM(_sample_interval * double9) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'from_fix' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "rawQuery": "SELECT 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'from_fix' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "format": "table",
+          "dateTimeColDataType": "timestamp",
+          "dateTimeType": "DATETIME",
+          "round": "0s",
+          "intervalFactor": 1,
+          "extrapolate": false,
+          "skip_comments": true,
+          "database": "",
+          "table": "go_stations_scores"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#3274d9"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 20,
       "gridPos": {
         "x": 16,
-        "y": 35,
-        "w": 8,
+        "y": 48,
+        "w": 4,
+        "h": 5
+      },
+      "datasource": {
+        "type": "vertamedia-clickhouse-datasource",
+        "uid": "${DS_GO_STATIONS}"
+      }
+    },
+    {
+      "type": "stat",
+      "title": "Speed profile: moves back an hour",
+      "description": "Share of seconds drawn more than 1 m ahead of the real train.",
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "vertamedia-clickhouse-datasource",
+            "uid": "${DS_GO_STATIONS}"
+          },
+          "query": "SELECT 3600 * SUM(_sample_interval * double9) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'profile' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "rawQuery": "SELECT 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS value FROM go_stations_scores WHERE $timeFilter AND blob1 = 'from_fix' AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}'",
+          "format": "table",
+          "dateTimeColDataType": "timestamp",
+          "dateTimeType": "DATETIME",
+          "round": "0s",
+          "intervalFactor": 1,
+          "extrapolate": false,
+          "skip_comments": true,
+          "database": "",
+          "table": "go_stations_scores"
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#8f3bb8"
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "/^value$/",
+          "values": false
+        },
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center"
+      },
+      "id": 21,
+      "gridPos": {
+        "x": 20,
+        "y": 48,
+        "w": 4,
         "h": 5
       },
       "datasource": {
@@ -519,11 +789,11 @@
       "id": 105,
       "options": {
         "mode": "markdown",
-        "content": "**How far off each way is, minute by minute.**\n\nEach point is the average gap between the drawn and the real train over one minute, for all trains together. Grey well above blue means Option A is closer to the truth.\n\nSpikes usually come from one train: its GPS went quiet for a while, or it stopped somewhere it wasn't expected to."
+        "content": "**How far off each way is, minute by minute.**\n\nEach point is the average gap between the drawn and the real train over one minute, for all trains together. The lower the line, the closer that way draws trains.\n\nSpikes usually come from one train: its GPS went quiet for a while, or it stopped somewhere it wasn't expected to."
       },
       "gridPos": {
         "x": 0,
-        "y": 40,
+        "y": 53,
         "w": 8,
         "h": 9
       }
@@ -573,7 +843,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -592,7 +862,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -606,12 +876,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -638,7 +927,7 @@
       "id": 5,
       "gridPos": {
         "x": 8,
-        "y": 40,
+        "y": 53,
         "w": 16,
         "h": 9
       },
@@ -654,11 +943,11 @@
       "id": 106,
       "options": {
         "mode": "markdown",
-        "content": "**Behind (below 0) or ahead (above 0).**\n\nThe same gap, keeping its direction. Grey sits well below 0: the 10-second delay keeps today's drawing behind the train. Blue should stay close to 0, a little below.\n\nAnything above 0 means trains were drawn ahead of where they really were."
+        "content": "**Behind (below 0) or ahead (above 0).**\n\nThe same gap, keeping its direction. Grey sits well below 0: the 10-second delay keeps the delayed replay behind the train. Blue and violet should stay close to 0, a little below.\n\nAnything above 0 means trains were drawn ahead of where they really were."
       },
       "gridPos": {
         "x": 0,
-        "y": 49,
+        "y": 62,
         "w": 8,
         "h": 9
       }
@@ -707,7 +996,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -726,7 +1015,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -740,12 +1029,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -772,7 +1080,7 @@
       "id": 6,
       "gridPos": {
         "x": 8,
-        "y": 49,
+        "y": 62,
         "w": 16,
         "h": 9
       },
@@ -788,11 +1096,11 @@
       "id": 107,
       "options": {
         "mode": "markdown",
-        "content": "**Time ahead of the train.**\n\nThe share of seconds a train was drawn more than 1 m ahead of where it really was. Grey and yellow almost never are, as they only show where a train has already been.\n\nBlue is Option A guessing too far, usually when a train slowed or stopped sooner than it expected."
+        "content": "**Time ahead of the train.**\n\nThe share of seconds a train was drawn more than 1 m ahead of where it really was. Grey and yellow almost never are, as they only show where a train has already been.\n\nBlue and violet are guessing too far, usually when a train slowed or stopped sooner than expected. Violet knows where trains really stop, so coming into stations it should be ahead far less than blue."
       },
       "gridPos": {
         "x": 0,
-        "y": 58,
+        "y": 71,
         "w": 8,
         "h": 8
       }
@@ -842,7 +1150,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -861,7 +1169,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -875,12 +1183,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -907,7 +1234,7 @@
       "id": 7,
       "gridPos": {
         "x": 8,
-        "y": 58,
+        "y": 71,
         "w": 16,
         "h": 8
       },
@@ -927,7 +1254,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 66,
+        "y": 79,
         "w": 8,
         "h": 8
       }
@@ -977,7 +1304,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -996,7 +1323,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -1010,12 +1337,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -1042,7 +1388,7 @@
       "id": 8,
       "gridPos": {
         "x": 8,
-        "y": 66,
+        "y": 79,
         "w": 16,
         "h": 8
       },
@@ -1058,11 +1404,11 @@
       "id": 109,
       "options": {
         "mode": "markdown",
-        "content": "**Moves back, per hour of watching one train.**\n\nHow often the marker jumped backwards along the track. A real train doesn't, so each one is a visible correction.\n\nGrey almost never does. Blue does when a new GPS report shows the train hasn't got as far as Option A guessed, and the marker glides back to it."
+        "content": "**Moves back, per hour of watching one train.**\n\nHow often the marker jumped backwards along the track. A real train doesn't, so each one is a visible correction.\n\nGrey almost never does. Blue does when a new GPS report shows the train hasn't got as far as it guessed, and the marker glides back. Violet waits instead while the train is moving, and moves back only to a train standing short of where it was drawn."
       },
       "gridPos": {
         "x": 0,
-        "y": 74,
+        "y": 87,
         "w": 8,
         "h": 8
       }
@@ -1112,7 +1458,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -1131,7 +1477,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -1145,12 +1491,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -1177,7 +1542,7 @@
       "id": 9,
       "gridPos": {
         "x": 8,
-        "y": 74,
+        "y": 87,
         "w": 16,
         "h": 8
       },
@@ -1197,7 +1562,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 82,
+        "y": 95,
         "w": 8,
         "h": 9
       }
@@ -1213,7 +1578,7 @@
             "type": "vertamedia-clickhouse-datasource",
             "uid": "${DS_GO_STATIONS}"
           },
-          "query": "SELECT blob7 AS hour, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' GROUP BY hour ORDER BY hour",
+          "query": "SELECT blob7 AS hour, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest, sumIf(_sample_interval * double2, blob1 = 'profile') / sumIf(_sample_interval * double1, blob1 = 'profile') AS profile FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' GROUP BY hour ORDER BY hour",
           "rawQuery": "SELECT blob7 AS hour, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' GROUP BY hour ORDER BY hour",
           "format": "table",
           "dateTimeColDataType": "timestamp",
@@ -1244,7 +1609,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -1263,7 +1628,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -1277,12 +1642,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -1313,7 +1697,7 @@
       "id": 10,
       "gridPos": {
         "x": 8,
-        "y": 82,
+        "y": 95,
         "w": 16,
         "h": 9
       },
@@ -1332,7 +1716,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 91,
+        "y": 104,
         "w": 8,
         "h": 9
       }
@@ -1348,7 +1732,7 @@
             "type": "vertamedia-clickhouse-datasource",
             "uid": "${DS_GO_STATIONS}"
           },
-          "query": "SELECT blob3 AS phase, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' GROUP BY phase ORDER BY phase",
+          "query": "SELECT blob3 AS phase, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest, sumIf(_sample_interval * double2, blob1 = 'profile') / sumIf(_sample_interval * double1, blob1 = 'profile') AS profile FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' GROUP BY phase ORDER BY phase",
           "rawQuery": "SELECT blob3 AS phase, sumIf(_sample_interval * double2, blob1 = 'today') / sumIf(_sample_interval * double1, blob1 = 'today') AS today, sumIf(_sample_interval * double2, blob1 = 'from_fix') / sumIf(_sample_interval * double1, blob1 = 'from_fix') AS from_fix, sumIf(_sample_interval * double2, blob1 = 'newest') / sumIf(_sample_interval * double1, blob1 = 'newest') AS newest FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' GROUP BY phase ORDER BY phase",
           "format": "table",
           "dateTimeColDataType": "timestamp",
@@ -1379,7 +1763,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Today: 10 s behind (build 148)"
+                "value": "Delayed replay (build 148)"
               },
               {
                 "id": "color",
@@ -1398,7 +1782,7 @@
             "properties": [
               {
                 "id": "displayName",
-                "value": "Option A: from each fix's time"
+                "value": "Dead reckoning"
               },
               {
                 "id": "color",
@@ -1412,12 +1796,31 @@
           {
             "matcher": {
               "id": "byName",
+              "options": "profile"
+            },
+            "properties": [
+              {
+                "id": "displayName",
+                "value": "Speed profile"
+              },
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#8f3bb8"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
               "options": "newest"
             },
             "properties": [
               {
                 "id": "displayName",
-                "value": "Newest fix only"
+                "value": "Last report"
               },
               {
                 "id": "color",
@@ -1448,7 +1851,7 @@
       "id": 11,
       "gridPos": {
         "x": 8,
-        "y": 91,
+        "y": 104,
         "w": 16,
         "h": 9
       },
@@ -1463,11 +1866,11 @@
       "id": 112,
       "options": {
         "mode": "markdown",
-        "content": "**By line.** One row per line and way of drawing:\n\n- **Off**: average metres off.\n- **±**: the average with its direction (minus is behind, plus is ahead).\n- **Ahead**: share of seconds drawn ahead.\n- **>100 m**: share of seconds over 100 m off.\n- **Back/h**: moves back per hour of watching one train.\n- **Hours**: train-hours of data behind the row. Trust rows with more."
+        "content": "**By line.** One row per line and way of drawing (grey, blue, violet, yellow as above):\n\n- **Off**: average metres off.\n- **±**: the average with its direction (minus is behind, plus is ahead).\n- **Ahead**: share of seconds drawn ahead.\n- **>100 m**: share of seconds over 100 m off.\n- **Back/h**: moves back per hour of watching one train.\n- **Hours**: train-hours of data behind the row. Trust rows with more."
       },
       "gridPos": {
         "x": 0,
-        "y": 100,
+        "y": 113,
         "w": 8,
         "h": 10
       }
@@ -1652,7 +2055,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 88
+                "value": 112
               },
               {
                 "id": "mappings",
@@ -1661,16 +2064,20 @@
                     "type": "value",
                     "options": {
                       "today": {
-                        "text": "Today",
+                        "text": "Delayed replay",
                         "index": 0
                       },
                       "from_fix": {
-                        "text": "Option A",
+                        "text": "Dead reckoning",
                         "index": 1
                       },
-                      "newest": {
-                        "text": "Newest fix",
+                      "profile": {
+                        "text": "Speed profile",
                         "index": 2
+                      },
+                      "newest": {
+                        "text": "Last report",
+                        "index": 3
                       }
                     }
                   }
@@ -1687,7 +2094,7 @@
       "id": 12,
       "gridPos": {
         "x": 8,
-        "y": 100,
+        "y": 113,
         "w": 16,
         "h": 10
       },
@@ -1702,18 +2109,18 @@
       "id": 113,
       "options": {
         "mode": "markdown",
-        "content": "**Stations where today's drawing is furthest off.**\n\nGrouped by the station each train was heading to, or standing at, for today's way of drawing. Only stations with at least 12 train-minutes of data are shown.\n\nCodes are GO's: UN is Union, OA is Oakville, and so on. The columns are as in **By line**."
+        "content": "**Stations where the speed profile is furthest off.**\n\nGrouped by the station each train was heading to, or standing at. Only stations with at least 12 train-minutes of data are shown.\n\nCodes are GO's: UN is Union, OA is Oakville, and so on. The columns are as in **By line**."
       },
       "gridPos": {
         "x": 0,
-        "y": 110,
+        "y": 123,
         "w": 8,
         "h": 10
       }
     },
     {
       "type": "table",
-      "title": "Stations where today's drawing is furthest off",
+      "title": "Stations where the speed profile is furthest off",
       "description": "By the station each train was heading for (or standing at), with at least 12 minutes of train time.",
       "targets": [
         {
@@ -1722,7 +2129,7 @@
             "type": "vertamedia-clickhouse-datasource",
             "uid": "${DS_GO_STATIONS}"
           },
-          "query": "SELECT blob4 AS station, SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS metres_off, SUM(_sample_interval * double3) / SUM(_sample_interval * double1) AS signed, 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS ahead_pct, 100 * SUM(_sample_interval * double13) / SUM(_sample_interval * double1) AS over_100m_pct, 3600 * SUM(_sample_interval * double9) / SUM(_sample_interval * double1) AS back_per_hour, SUM(_sample_interval * double1) / 3600 AS train_hours FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'today' GROUP BY station HAVING train_hours > 0.2 ORDER BY metres_off DESC LIMIT 15",
+          "query": "SELECT blob4 AS station, SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS metres_off, SUM(_sample_interval * double3) / SUM(_sample_interval * double1) AS signed, 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS ahead_pct, 100 * SUM(_sample_interval * double13) / SUM(_sample_interval * double1) AS over_100m_pct, 3600 * SUM(_sample_interval * double9) / SUM(_sample_interval * double1) AS back_per_hour, SUM(_sample_interval * double1) / 3600 AS train_hours FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'profile' GROUP BY station HAVING train_hours > 0.2 ORDER BY metres_off DESC LIMIT 15",
           "rawQuery": "SELECT blob4 AS station, SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS metres_off, SUM(_sample_interval * double3) / SUM(_sample_interval * double1) AS signed, 100 * SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS ahead_pct, 100 * SUM(_sample_interval * double13) / SUM(_sample_interval * double1) AS over_100m_pct, 3600 * SUM(_sample_interval * double9) / SUM(_sample_interval * double1) AS back_per_hour, SUM(_sample_interval * double1) / 3600 AS train_hours FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'today' GROUP BY station HAVING train_hours > 0.2 ORDER BY metres_off DESC LIMIT 15",
           "format": "table",
           "dateTimeColDataType": "timestamp",
@@ -1888,7 +2295,7 @@
       "id": 13,
       "gridPos": {
         "x": 8,
-        "y": 110,
+        "y": 123,
         "w": 16,
         "h": 10
       },
@@ -1903,18 +2310,18 @@
       "id": 114,
       "options": {
         "mode": "markdown",
-        "content": "**The worst minutes: furthest behind (today's drawing).**\n\nSingle train-minutes, worst first. **Behind** is the furthest the marker trailed the real train in that minute, and **Off** its average gap then.\n\nThe **minute** (Toronto time), **trip** and **line** find the train. **Station** is where it was heading, or standing, **Doing** what it was doing, and **Secs** how much of the minute was scored."
+        "content": "**The worst minutes: furthest behind (speed profile).**\n\nSingle train-minutes, worst first. **Behind** is the furthest the marker trailed the real train in that minute, and **Off** its average gap then.\n\nThe **minute** (Toronto time), **trip** and **line** find the train. **Station** is where it was heading, or standing, **Doing** what it was doing, and **Secs** how much of the minute was scored."
       },
       "gridPos": {
         "x": 0,
-        "y": 120,
+        "y": 133,
         "w": 8,
         "h": 10
       }
     },
     {
       "type": "table",
-      "title": "Worst minutes: furthest behind (today's drawing)",
+      "title": "Worst minutes: furthest behind (speed profile)",
       "description": "The train-minutes where today's model fell furthest behind, by the minute scored.",
       "targets": [
         {
@@ -1923,7 +2330,7 @@
             "type": "vertamedia-clickhouse-datasource",
             "uid": "${DS_GO_STATIONS}"
           },
-          "query": "SELECT toUInt32(double16) * 1000 AS minute, blob5 AS trip, blob2 AS line, blob4 AS station, blob3 AS phase, double8 AS most_behind, double2 / double1 AS metres_off, double1 AS seconds FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'today' ORDER BY most_behind DESC LIMIT 20",
+          "query": "SELECT toUInt32(double16) * 1000 AS minute, blob5 AS trip, blob2 AS line, blob4 AS station, blob3 AS phase, double8 AS most_behind, double2 / double1 AS metres_off, double1 AS seconds FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'profile' ORDER BY most_behind DESC LIMIT 20",
           "rawQuery": "SELECT toUInt32(double16) * 1000 AS minute, blob5 AS trip, blob2 AS line, blob4 AS station, blob3 AS phase, double8 AS most_behind, double2 / double1 AS metres_off, double1 AS seconds FROM go_stations_scores WHERE $timeFilter AND blob2 LIKE '${line}' AND blob3 LIKE '${phase}' AND blob1 = 'today' ORDER BY most_behind DESC LIMIT 20",
           "format": "table",
           "dateTimeColDataType": "timestamp",
@@ -2113,7 +2520,7 @@
       "id": 14,
       "gridPos": {
         "x": 8,
-        "y": 120,
+        "y": 133,
         "w": 16,
         "h": 10
       },
@@ -2128,11 +2535,11 @@
       "id": 115,
       "options": {
         "mode": "markdown",
-        "content": "**The worst minutes: furthest ahead (any way of drawing).**\n\nThe moments a train was drawn furthest ahead of where it really was, worst first. **Ahead** is how far ahead the marker got in that minute. These show a train somewhere it isn't yet, so they're the ones to look into.\n\nMost are Option A carrying a train on while the real one slowed or stopped sooner than it expected."
+        "content": "**The worst minutes: furthest ahead (any way of drawing).**\n\nThe moments a train was drawn furthest ahead of where it really was, worst first. **Ahead** is how far ahead the marker got in that minute. These show a train somewhere it isn't yet, so they're the ones to look into.\n\nMost are dead reckoning carrying a train on while the real one slowed or stopped sooner than it expected; the speed profile's are the ones to watch."
       },
       "gridPos": {
         "x": 0,
-        "y": 130,
+        "y": 143,
         "w": 8,
         "h": 10
       }
@@ -2293,7 +2700,7 @@
               },
               {
                 "id": "custom.width",
-                "value": 88
+                "value": 112
               },
               {
                 "id": "mappings",
@@ -2302,16 +2709,20 @@
                     "type": "value",
                     "options": {
                       "today": {
-                        "text": "Today",
+                        "text": "Delayed replay",
                         "index": 0
                       },
                       "from_fix": {
-                        "text": "Option A",
+                        "text": "Dead reckoning",
                         "index": 1
                       },
-                      "newest": {
-                        "text": "Newest fix",
+                      "profile": {
+                        "text": "Speed profile",
                         "index": 2
+                      },
+                      "newest": {
+                        "text": "Last report",
+                        "index": 3
                       }
                     }
                   }
@@ -2376,7 +2787,7 @@
       "id": 15,
       "gridPos": {
         "x": 8,
-        "y": 130,
+        "y": 143,
         "w": 16,
         "h": 10
       },
@@ -2395,7 +2806,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 140,
+        "y": 153,
         "w": 8,
         "h": 8
       }
@@ -2447,7 +2858,7 @@
       "id": 16,
       "gridPos": {
         "x": 8,
-        "y": 140,
+        "y": 153,
         "w": 16,
         "h": 8
       },
@@ -2467,7 +2878,7 @@
       },
       "gridPos": {
         "x": 0,
-        "y": 148,
+        "y": 161,
         "w": 8,
         "h": 8
       }
@@ -2519,7 +2930,7 @@
       "id": 17,
       "gridPos": {
         "x": 8,
-        "y": 148,
+        "y": 161,
         "w": 16,
         "h": 8
       },
