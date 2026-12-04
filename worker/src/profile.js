@@ -190,26 +190,27 @@ export class Plan {
    * first, never further back; `slopes`: its speed at each, by the curve through
    * them): { s, v, next, pace, setOff }, with `moving` false when it isn't
    * measurably moving (it's then held where it is). `pace: false`: at the usual
-   * speeds, whatever its pace.
+   * speeds, whatever its pace; `lean`: at that share of them (under 1: leaning
+   * behind the train).
    */
-  start(samples, slopes, moving, { pace: usePace = true } = {}) {
+  start(samples, slopes, moving, { pace: usePace = true, lean = 1 } = {}) {
     const last = samples[samples.length - 1];
     const s = last.distance;
     const next = this.heading(s, samples);
-    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, moving: false };
+    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, lean, moving: false };
     const k = next - 1;
     const usual = this.usual(k, s);
     // Just set off from the stop before: going the speed trains have this far out (its reports, from a
     // standstill, would make it a crawl).
     if (s - this.stops[k] < SET_OFF && stoodAt(samples, this.stops[k])) {
-      return { s, v: usual, next, pace: 1, moving: true, setOff: true };
+      return { s, v: lean * usual, next, pace: 1, lean, moving: true, setOff: true };
     }
     const pace = usePace ? this.pace(samples) : 1;
     const before = samples[samples.length - 2];
     const lastStretch = before && last.time > before.time ? (last.distance - before.distance) / (last.time - before.time) : 0;
     const measured = Math.max(slopes[slopes.length - 1] ?? 0, lastStretch);
-    const v = Math.min(pace * usual, MEASURED * measured);
-    return { s, v: Math.max(v, 0), next, pace, moving: true };
+    const v = lean * Math.min(pace * usual, MEASURED * measured);
+    return { s, v: Math.max(v, 0), next, pace, lean, moving: true };
   }
 
   /**
@@ -258,6 +259,7 @@ export class Plan {
     const k = from.next - 1;
     const stop = this.stops[from.next];
     const r0 = from.pace ?? 1;
+    const lean = from.lean ?? 1;
     for (let i = 1; i < out.length; i++) {
       const room = stop - s;
       if (room <= 0.05) {
@@ -265,7 +267,7 @@ export class Plan {
         break;
       }
       const r = 1 + (r0 - 1) * Math.exp(-(i * STEP) / PACE_FADE);
-      const usual = Math.max(r * this.usual(k, s), CREEP);
+      const usual = Math.max(lean * r * this.usual(k, s), CREEP);
       const next = Math.max(0, Math.min(usual, v + this.accel * STEP, Math.sqrt(2 * this.brake * room)));
       s = Math.min(stop, s + ((v + next) / 2) * STEP);
       v = next;

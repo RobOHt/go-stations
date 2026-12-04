@@ -26,6 +26,9 @@
 // profile is worth:
 //   dr_stops        dead reckoning, stopping where trains really stop;
 //   profile_nopace  the speed profile at the usual speeds, whatever the train's pace.
+// And for trying the speed profile other ways, "profile:" and its options, say
+// "profile:lean=0.9,delay=1": `lean`, the share of the usual speeds it rolls on
+// at; `delay`, seconds it's drawn behind its roll; `pace=0`, without pace.
 
 import { Run } from "./track.js";
 import { along, drawn, settle, slopes, track } from "./replay.js";
@@ -35,8 +38,26 @@ import { catchUp, rolledAt, SpeedProfile } from "./profile.js";
 export const VERSION = "w1";
 /** The models the watcher scores. */
 export const MODELS = ["today", "from_fix", "newest", "profile"];
-/** Every model there is (tools score any of them). */
+/** Every model there is (tools score any of them, and "profile:" with options). */
 export const ALL_MODELS = [...MODELS, "dr_stops", "profile_nopace"];
+/** How the watcher's speed profile is drawn. */
+export const PROFILE = { pace: true, lean: 1, delay: 0 };
+
+/** A model's speed-profile options, or null when it isn't one. */
+export function profileOptions(model) {
+  if (model === "profile") return PROFILE;
+  if (model === "profile_nopace") return { ...PROFILE, pace: false };
+  if (!model.startsWith("profile:")) return null;
+  const options = { ...PROFILE };
+  for (const part of model.slice(8).split(",")) {
+    const [name, value] = part.split("=");
+    const number = Number(value);
+    if (name === "pace") options.pace = number !== 0;
+    else if ((name === "lean" || name === "delay") && Number.isFinite(number)) options[name] = number;
+    else return null;
+  }
+  return options;
+}
 /** The speed profile with no tables: the simple shape, and each line's defaults. */
 const EMPTY = new SpeedProfile(null);
 /**
@@ -275,19 +296,19 @@ class Watched {
   }
 
   /**
-   * Where the speed profile draws the train at `time` (`pace` false:
-   * profile_nopace): rolled on from its newest fix, catching up to each new one
+   * Where the speed profile draws the train at `time` (`options`: see
+   * profileOptions): rolled on from its newest fix, catching up to each new one
    * smoothly, never moving back while the train moves.
    */
-  profiled(state, t, time, pace) {
+  profiled(state, t, time, options) {
     const last = t.samples[t.samples.length - 1];
-    const targetAt = (when) => (state.path ? rolledAt(state.path, when - state.from) : state.held);
+    const targetAt = (when) => (state.path ? rolledAt(state.path, when - state.from - (options.delay ?? 0)) : state.held);
     const drawnAt = (when) => targetAt(when) + state.offset * Math.max(0, 1 - (when - state.since) / state.span);
     if (state.from !== last.time) {
       // Where it would be drawn now by what it had: the new roll takes over from there.
       const was = state.from == null ? null : drawnAt(time);
       const plan = this.planOf();
-      const start = plan.start(t.samples, t.slopes, t.moving, { pace });
+      const start = plan.start(t.samples, t.slopes, t.moving, options);
       state.path = start.moving ? plan.roll(start) : null;
       state.held = last.distance;
       state.moving = start.moving;
@@ -357,12 +378,12 @@ class Watched {
           case "newest":
             values.newest = t.samples[t.samples.length - 1].distance;
             break;
-          case "profile":
-            values.profile = this.profiled(this.models.profile, t, time, true);
-            break;
-          case "profile_nopace":
-            values.profile_nopace = this.profiled(this.models.profile_nopace, t, time, false);
-            break;
+          default: {
+            const options = profileOptions(model);
+            if (!options) break;
+            this.models[model] ??= { last: null, from: null, path: null, held: 0, offset: 0, since: 0, span: 2, moving: false };
+            values[model] = this.profiled(this.models[model], t, time, options);
+          }
         }
       }
 
@@ -489,7 +510,7 @@ export class Scoreboard {
    * profile's tables (a SpeedProfile; without one it goes by the simple shape alone).
    */
   constructor({ lag = APP_LAG, startedAt = 0, warmUp = WARM_UP, observer = null, models = MODELS, profile = null } = {}) {
-    this.models = models.filter((model) => ALL_MODELS.includes(model));
+    this.models = models.filter((model) => ALL_MODELS.includes(model) || profileOptions(model));
     this.profile = profile;
     this.lag = lag;
     this.warm = startedAt + warmUp;

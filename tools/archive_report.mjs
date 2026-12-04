@@ -37,8 +37,10 @@ const NAMES = {
   profile_nopace: "Speed profile, no pace",
   profile: "Speed profile",
 };
-// The models in these totals, in that order.
-const MODELS = Object.fromEntries(Object.entries(NAMES).filter(([model]) => groups[`${model}|all`]?.n));
+// The models in these totals, in that order (the speed profile tried other ways after it, by their own names).
+const tried = [...new Set(Object.keys(groups).map((key) => key.split("|")[0]))].filter((model) => model.startsWith("profile:")).sort();
+const MODELS = Object.fromEntries([...Object.entries(NAMES), ...tried.map((model) => [model, model.replace("profile:", "Speed profile, ")])]
+  .filter(([model]) => groups[`${model}|all`]?.n));
 // Compared by time of week, phase and line: all but the last report.
 const COMPARED = Object.keys(MODELS).filter((model) => model !== "newest");
 const quantile = (hist, n, p) => {

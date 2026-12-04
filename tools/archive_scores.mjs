@@ -50,7 +50,7 @@ const { watcher, watch, record } = await import("./watch_code.mjs");
 const { SpeedProfile } = await import("../worker/src/profile.js");
 const profile = new SpeedProfile(JSON.parse(readFileSync(values.profile ?? new URL("../worker/data/speed-profile.json", import.meta.url), "utf8")));
 const models = values.models ? values.models.split(",").map((model) => model.trim()).filter(Boolean) : watch.MODELS;
-for (const model of models) if (!watch.ALL_MODELS.includes(model)) throw new Error(`no model ${model}`);
+for (const model of models) if (!watch.ALL_MODELS.includes(model) && !watch.profileOptions(model)) throw new Error(`no model ${model}`);
 
 // Toronto is five hours behind UTC from November to March.
 const torontoHour = (t) => (Math.floor(t / 3600) - 5 + 24 * 1e6) % 24;

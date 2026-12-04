@@ -27,7 +27,7 @@ concurrency:
 
 env:
   FIRST_HOUR: "2026-11-28T17"
-  MODELS: today,from_fix,newest,dr_stops,profile_nopace,profile
+  MODELS: "today,from_fix,newest,dr_stops,profile_nopace,profile,profile:lean=0.98,profile:lean=0.96,profile:lean=0.94,profile:delay=0.5,profile:delay=1"
 
 jobs:
   train:
