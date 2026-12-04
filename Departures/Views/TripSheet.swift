@@ -516,7 +516,9 @@ struct TripSheet: View {
                                         || cancellation?.all == true,
                                     lineColor: lineColor,
                                     tag: stop.index == offIndex ? offTag : nil,
-                                    isSkipped: cancellation?.skips.contains(stop.code) == true
+                                    isSkipped: cancellation?.skips.contains(stop.code) == true,
+                                    isFirstInCard: stop.index == 0,
+                                    isLastInCard: stop.index == detail.stops.count - 1
                                 )
                             }
                             .buttonStyle(StopRowButtonStyle())
@@ -529,8 +531,12 @@ struct TripSheet: View {
                                          place: trainPlace(detail, state: state, at: moment.date), color: lineColor)
                     }
                 }
-                .padding(.vertical, 6)
-                .background(.background.secondary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+                // (A highlighted home or work row at either end runs right to the card's
+                // edge, its corners concentric with the card's, so no rim of card shows past it.)
+                .padding(.top, (detail.stops.first.map { role(for: $0.code) } ?? .plain) == .plain ? 6 : 0)
+                .padding(.bottom, (detail.stops.last.map { role(for: $0.code) } ?? .plain) == .plain ? 6 : 0)
+                .background(.background.secondary,
+                            in: RoundedRectangle(cornerRadius: StopRow.cardRadius, style: .continuous))
             }
         }
     }
@@ -973,6 +979,23 @@ private struct StopRow: View {
     var tag: String? = nil
     /// GO says the train won't stop here.
     var isSkipped = false
+    /// The card's top or bottom row: a highlight there meets the card's edge, so
+    /// its corners on that side follow the card's.
+    var isFirstInCard = false
+    var isLastInCard = false
+
+    /// The corner radius of the cards the stop lists sit in.
+    static let cardRadius: CGFloat = 20
+    /// A highlight's corners away from the card's edge.
+    private static let highlightRadius: CGFloat = 12
+
+    private var highlight: UnevenRoundedRectangle {
+        let top = isFirstInCard ? Self.cardRadius : Self.highlightRadius
+        let bottom = isLastInCard ? Self.cardRadius : Self.highlightRadius
+        return UnevenRoundedRectangle(topLeadingRadius: top, bottomLeadingRadius: bottom,
+                                      bottomTrailingRadius: bottom, topTrailingRadius: top,
+                                      style: .continuous)
+    }
 
     private var isDelayed: Bool {
         guard !isSkipped, let time = stop.time, let expected = stop.expected else { return false }
@@ -1046,7 +1069,7 @@ private struct StopRow: View {
         .foregroundStyle(isDimmed ? .tertiary : .primary)
         .padding(.horizontal, 12)
         .frame(height: TripSheet.rowHeight)
-        .background(role != .plain ? Color.primary.opacity(0.06) : Color.clear)
+        .background(role != .plain ? Color.primary.opacity(0.06) : Color.clear, in: highlight)
         .contentShape(Rectangle())
     }
 
@@ -1165,8 +1188,9 @@ private struct OnwardLegCard: View {
             .padding(.bottom, 4)
             stopList(color: color)
         }
-        .padding(.bottom, 6)
-        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        // (No rim under a highlighted last stop: it runs to the card's edge, as on the main list.)
+        .padding(.bottom, (stops.last.map { role($0.code) } ?? .plain) == .plain ? 6 : 0)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: StopRow.cardRadius, style: .continuous))
     }
 
     private func stopList(color: Color) -> some View {
@@ -1188,7 +1212,8 @@ private struct OnwardLegCard: View {
                             isDimmed: leg.cancelled != nil,
                             lineColor: color,
                             tag: position == stops.count - 1 ? (isLast ? "Your stop" : "Change") : nil,
-                            isSkipped: leg.cancelled.map { $0.code == nil || $0.code == stop.code } ?? false
+                            isSkipped: leg.cancelled.map { $0.code == nil || $0.code == stop.code } ?? false,
+                            isLastInCard: position == stops.count - 1
                         )
                     }
                     .buttonStyle(StopRowButtonStyle())
