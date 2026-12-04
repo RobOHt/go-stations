@@ -20,8 +20,10 @@
 //   newest    the last report, as it is: how stale the raw data is.
 //   profile   the speed profile (src/profile.js): rolled on from each fix's own
 //             time the way trains really move along that stretch, learned from
-//             the archive, never past where trains really stop; catching up to
-//             each new fix smoothly, and never moving back while the train moves.
+//             the archive, never past where trains really stop; starting from
+//             the share of the usual speed the train is doing, leaning a little
+//             behind it; catching up to each new fix smoothly, and never moving
+//             back while the train moves (PROFILE below).
 // Two more, for tools/archive_scores.mjs to tell what each part of the speed
 // profile is worth:
 //   dr_stops        dead reckoning, stopping where trains really stop;
@@ -42,8 +44,14 @@ export const VERSION = "w1";
 export const MODELS = ["today", "from_fix", "newest", "profile"];
 /** Every model there is (tools score any of them, and "profile:" with options). */
 export const ALL_MODELS = [...MODELS, "dr_stops", "profile_nopace"];
-/** How the watcher's speed profile is drawn. */
-export const PROFILE = { pace: true, lean: 1, delay: 0, instant: 0 };
+/**
+ * How the watcher's speed profile is drawn: from the share of the usual speed
+ * the train is doing now, drifting to its pace over 2 minutes, at 97% of that,
+ * leaning a little behind the train (chosen on held-out days with the Speed
+ * profile workflow: the closest of the settings tried that was ahead of the
+ * train no more often than dead reckoning).
+ */
+export const PROFILE = { pace: true, lean: 0.97, delay: 0, instant: 120 };
 
 /** A model's speed-profile options, or null when it isn't one. */
 export function profileOptions(model) {

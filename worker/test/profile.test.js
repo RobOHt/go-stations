@@ -165,8 +165,10 @@ test("the scoreboard: a standing train isn't drawn leaving until a report shows 
   const at = (t) => (t <= 120 ? stand : t <= 170 ? stand + 0.25 * (t - 120) ** 2 : stand + 625 + 25 * (t - 170));
   const { scored } = scoreRun({ at, seconds: 240 });
   const profiled = scored.filter((row) => row.model === "profile");
-  // Never ahead of the train while it stands, or as it sets off.
-  assert.ok(profiled.every((row) => row.error < 5), `most ahead ${Math.max(...profiled.map((row) => row.error))}`);
+  // Never ahead of the train while it stands, and never far ahead once it's off.
+  const standing = profiled.filter((row) => row.time <= 1_800_000_000 + 120);
+  assert.ok(standing.length > 50 && standing.every((row) => row.error < 1), `ahead while it stood: ${Math.max(...standing.map((row) => row.error))}`);
+  assert.ok(profiled.every((row) => row.error < 15), `most ahead ${Math.max(...profiled.map((row) => row.error))}`);
   // Behind by the first moving report's lag at most, then caught up: within 25 m from 45 s after it left.
   const late = profiled.filter((row) => row.time >= 1_800_000_000 + 165);
   assert.ok(late.length && late.every((row) => Math.abs(row.error) < 25), `after the catch-up ${Math.max(...late.map((row) => Math.abs(row.error)))}`);
