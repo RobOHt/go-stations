@@ -27,7 +27,7 @@ concurrency:
 
 env:
   FIRST_HOUR: "2026-11-28T17"
-  MODELS: "today,from_fix,newest,dr_stops,profile,profile:instant=20,profile:instant=60,profile:instant=180,profile:instant=60+lean=0.97,profile:instant=60+delay=0.5"
+  MODELS: "today,from_fix,newest,dr_stops,profile,profile:instant=60+lean=0.97,profile:instant=120+lean=0.97,profile:instant=300+lean=0.97,profile:instant=120+lean=0.98,profile:instant=120+lean=0.96,profile:instant=120+lean=0.97+delay=0.3"
 
 jobs:
   train:
@@ -124,15 +124,16 @@ jobs:
       - name: Report
         run: |
           node tools/archive_scores.mjs --merge --out merged.json results/scores-*/scores.json
-          node tools/archive_report.mjs merged.json results/scores-*/inventory.json
+          node tools/archive_report.mjs --json summary.json merged.json results/scores-*/inventory.json
           echo "::notice title=Tables (every day)::$(sed ':a;N;$!ba;s/\n/%0A/g' results/tables/summary.txt)"
-      - name: Keep the tables
+      - name: Keep the tables, and how this way of learning them scored
         if: github.ref != 'refs/heads/main'
         run: |
           cp results/tables/speed-profile.json worker/data/speed-profile.json
-          if git diff --quiet -- worker/data/speed-profile.json; then echo "No change"; exit 0; fi
+          cp summary.json worker/data/speed-profile-scores.json
+          if git diff --quiet -- worker/data; then echo "No change"; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add worker/data/speed-profile.json
-          git commit -m "Speed profile: tables learned from the archive (run ${{ github.run_id }})"
+          git add worker/data/speed-profile.json worker/data/speed-profile-scores.json
+          git commit -m "Speed profile: tables learned from the archive, and their scores on held-out days (run ${{ github.run_id }})"
           git push origin "HEAD:${{ github.ref }}"

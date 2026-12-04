@@ -3,11 +3,15 @@
 // GitHub Actions notices (and plain text): how much is archived, and how each way
 // of drawing a train did, overall, by time of the week, by phase and by line.
 //
-// Usage: node tools/archive_report.mjs merged.json inventory-*.json
+// Usage: node tools/archive_report.mjs [--json summary.json] merged.json inventory-*.json
+//        (--json: every total's figures, without the histograms, as JSON too)
 
-import { readFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 
-const [mergedPath, ...inventoryPaths] = process.argv.slice(2);
+const args = process.argv.slice(2);
+const jsonAt = args.indexOf("--json");
+const jsonPath = jsonAt >= 0 ? args.splice(jsonAt, 2)[1] : null;
+const [mergedPath, ...inventoryPaths] = args;
 const { groups } = JSON.parse(readFileSync(mergedPath, "utf8"));
 const inventories = inventoryPaths.map((path) => JSON.parse(readFileSync(path, "utf8")));
 
@@ -86,3 +90,22 @@ for (let hour = 0; hour < 24; hour++) {
     `, ${(parts[0][1].n / 3600).toFixed(0)} train-h`);
 }
 notice("By hour (Toronto)", hours);
+
+// Every total's figures, for keeping beside the tables.
+if (jsonPath) {
+  const figures = {};
+  for (const [key, g] of Object.entries(groups)) {
+    if (!g.n) continue;
+    const perHour = (count) => (g.pointSeconds ? round((count / g.pointSeconds) * 3600) : null);
+    figures[key] = {
+      seconds: g.n, mean: round(g.abs / g.n), median: quantile(g.hist, g.n, 0.5), p90: quantile(g.hist, g.n, 0.9),
+      signed: round(g.signed / g.n), ahead: round((100 * g.ahead) / g.n), ahead25: round((100 * (g.ahead25 ?? 0)) / g.n),
+      over100: round((100 * g.over100) / g.n), backPerHour: perHour(g.back), lurchesPerHour: perHour(g.lurch ?? 0),
+    };
+  }
+  writeFileSync(jsonPath, JSON.stringify({ names: MODELS, days: inventories.flatMap((day) => day.present).sort(), figures }, null, 1));
+}
+
+function round(value) {
+  return Math.round(value * 10) / 10;
+}
