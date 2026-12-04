@@ -1,0 +1,135 @@
+# How the watcher's been doing: its health now, how complete its R2 archive is,
+# and the archive played back through its own scoring (tools/archive_scores.mjs),
+# a UTC day per job, summed up as notices (tools/archive_report.mjs). Runs on a
+# push to a status/ branch, or by hand.
+
+name: Watcher status
+
+on:
+  push:
+    branches: ["status/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  WORKER_URL: https://go-stations.robinzhongsh2.workers.dev
+  BUCKET: go-stations-positions
+  FIRST_HOUR: "2026-11-28T17"
+
+jobs:
+  health:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    outputs:
+      days: ${{ steps.days.outputs.days }}
+    steps:
+      - name: Health
+        run: |
+          body=$(curl -fsS "$WORKER_URL/health?check=watch" || echo "no answer")
+          echo "$body"
+          echo "::notice title=Health::$body"
+      - name: Analytics Engine (if this token may read it)
+        run: |
+          answer=$(curl -sS -X POST -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/analytics_engine/sql" \
+            --data "SELECT blob1 AS model, SUM(_sample_interval * double1) AS seconds, SUM(_sample_interval * double2) / SUM(_sample_interval * double1) AS mean_off, SUM(_sample_interval * double5) / SUM(_sample_interval * double1) AS ahead FROM go_stations_scores WHERE timestamp > NOW() - INTERVAL '7' DAY GROUP BY model FORMAT JSON" | tr -d '\n' | head -c 3000)
+          echo "$answer"
+          echo "::notice title=Analytics Engine::$answer"
+      - name: Days
+        id: days
+        run: |
+          days=$(python3 - <<'EOF'
+          import datetime, json, os
+          first = datetime.datetime.fromisoformat(os.environ["FIRST_HOUR"] + ":00:00").date()
+          today = datetime.datetime.now(datetime.timezone.utc).date()
+          print(json.dumps([str(first + datetime.timedelta(days=i)) for i in range((today - first).days + 1)]))
+          EOF
+          )
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+          echo "$days"
+
+  day:
+    needs: health
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJSON(needs.health.outputs.days) }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fetch the day's hours
+        run: |
+          mkdir -p hours
+          present=(); missing=(); bytes=0; raw=0
+          now=$(date -u +%Y-%m-%dT%H)
+          for hour in $(seq -w 0 23); do
+            stamp="${{ matrix.day }}T$hour"
+            # Only finished hours since the watcher started.
+            if [[ "$stamp" < "$FIRST_HOUR" || ! "$stamp" < "$now" ]]; then continue; fi
+            key="positions/${{ matrix.day }}"; key="${key//-//}/$hour.ndjson.gz"
+            out="hours/$hour.ndjson.gz"
+            encoded=$(python3 -c "import sys, urllib.parse; print(urllib.parse.quote(sys.argv[1], safe=''))" "$key")
+            if curl -fsS -o "$out" -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+                 "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/r2/buckets/$BUCKET/objects/$encoded" 2>/dev/null \
+               && gzip -t "$out" 2>/dev/null; then
+              :
+            elif npx --yes wrangler@4 r2 object get "$BUCKET/$key" --file "$out" --remote >/dev/null 2>&1 && gzip -t "$out" 2>/dev/null; then
+              :
+            else
+              rm -f "$out"; missing+=("$stamp"); continue
+            fi
+            present+=("$stamp")
+            bytes=$((bytes + $(stat -c %s "$out")))
+            raw=$((raw + $(gzip -dc "$out" | wc -c)))
+          done
+          python3 - "$bytes" "$raw" "${present[*]}" "${missing[*]}" <<'EOF'
+          import json, sys
+          bytes_, raw, present, missing = sys.argv[1:]
+          json.dump({"bytes": int(bytes_), "raw": int(raw), "present": present.split(), "missing": missing.split()}, open("inventory.json", "w"))
+          EOF
+          cat inventory.json
+      - name: Play them back
+        run: |
+          files=$(ls hours/*.ndjson.gz 2>/dev/null | sort)
+          if [ -z "$files" ]; then echo '{"groups":{}}' > scores.json; exit 0; fi
+          node --max-old-space-size=6000 tools/archive_scores.mjs --out scores.json $files
+          python3 - <<'EOF'
+          import json
+          inventory = json.load(open("inventory.json")); scores = json.load(open("scores.json"))
+          inventory["looks"] = scores.get("looks", 0)
+          json.dump(inventory, open("inventory.json", "w"))
+          EOF
+      - uses: actions/upload-artifact@v4
+        with:
+          name: day-${{ matrix.day }}
+          path: |
+            inventory.json
+            scores.json
+          retention-days: 3
+
+  report:
+    needs: day
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: days
+      - name: Report
+        run: |
+          node tools/archive_scores.mjs --merge --out merged.json days/*/scores.json
+          node tools/archive_report.mjs merged.json days/*/inventory.json
