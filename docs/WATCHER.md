@@ -15,6 +15,9 @@ the app open. It does three things with what it sees:
 
 Nothing in the app depends on it: if it stops, the app carries on as before.
 
+Animated explainers of how the app draws trains between reports, and of the
+model being learned from the archive, are in [explainers/](explainers/README.md).
+
 ## How a guess is scored
 
 - **Where the train really was.** A monotone cubic curve (as the app's own replay

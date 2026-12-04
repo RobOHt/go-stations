@@ -131,7 +131,7 @@ DeparturesTests/       unit tests (GO's feeds played by FakeNetwork)
 DeparturesUITests/     UI tests (made-up feeds the app serves itself)
 worker/                the Cloudflare Worker and its tests
 tools/                 GTFS → network and timetable; the planner's Python reference
-docs/                  features, architecture, setup, README media
+docs/                  features, architecture, setup, the watcher, explainers, README media
 ```
 
 ## Contributing

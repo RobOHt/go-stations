@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where Trains Are Drawn</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer, calm and exact, like a transit agency's own diagrams
+   IDEA a GO line strip: green band, white station ticks, trains as the app's pills
+   PICTURE one simulated train run between three stations, drawn five ways in parallel lanes
+   COLOUR white ground, GO green band, grey / blue / gold / violet for the versions
+   TYPE Overpass 800 for titles and figures, Overpass for text
+   LAYOUT green title band, then the moving lanes full width with live gaps under them; phone: same order, stacked */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1712);--ink:light-dark(#10231a,#e6efe9);--muted:light-dark(#56665d,#9db0a5);--go:light-dark(#00853e,#22a660);--band:light-dark(#00853e,#0f4f2c);--rail:light-dark(#cfd9d3,#2f4137);--panel:light-dark(#f1f6f3,#13231a);--today:light-dark(#7a7a7a,#a9a9a9);--a:light-dark(#2f6fd6,#5f9dff);--new:light-dark(#b88a00,#e6bf3a);--model:light-dark(#7349d1,#a787f2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+p{margin:.5em 0;max-width:68ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,36px)}
+.top h1{font-size:clamp(32px,4.4vw,50px)}
+.top p{color:#e3f3e9;margin-top:10px}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Where the app draws your train</h1>
+  <p>One train, three stations, drawn four ways at once. Today's app shows where the train was 10 seconds ago. Option A guesses forward from GO's last report. A trained model would learn how trains really move.</p>
+</div></header>
+
+<style>
+.sim{padding-top:clamp(18px,3vw,32px)}
+.fig{position:relative;height:360px;border-radius:14px;background:var(--panel);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overpass,sans-serif;fill:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 6px}
+.bar button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 16px;border-radius:22px;border:1.5px solid var(--rail);background:var(--bg);color:var(--ink);cursor:pointer}
+.bar button:hover{border-color:var(--go)}
+.bar button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.bar button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+#play{background:var(--ink);color:var(--bg);border-color:var(--ink);min-width:96px}
+.group{display:flex;gap:6px;flex-wrap:wrap}
+.clock{font:800 20px Overpass,sans-serif;font-variant-numeric:tabular-nums;margin-left:auto;white-space:nowrap}
+#scrub{width:100%;accent-color:var(--go);height:28px}
+.now{color:var(--muted);margin:2px 0 0;min-height:1.5em}
+.gaps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.gap{border-top:5px solid var(--c);padding:10px 2px 0}
+.gap b{display:block;font-size:15px}
+.gap span{display:block;font:800 clamp(26px,3.4vw,38px) Overpass,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.1}
+.gap small{color:var(--muted);font-size:14px}
+@media(max-width:700px){.gaps{grid-template-columns:repeat(2,minmax(0,1fr))}.fig{height:330px}.clock{margin-left:0}}
+.note{font-size:14px;color:var(--muted)}
+</style>
+<section class="band sim"><div class="wrap">
+  <div class="fig" id="lanes" role="img" aria-label="A train moving between three stations, with four markers showing where each version of the app would draw it"><svg id="lanesSvg"></svg></div>
+  <div class="bar">
+    <button id="play" type="button">Pause</button>
+    <div class="group" role="group" aria-label="Jump to">
+      <button type="button" data-t="6">Leaving</button>
+      <button type="button" data-t="92">Running</button>
+      <button type="button" data-t="118">Braking in</button>
+      <button type="button" data-t="184">Standing</button>
+    </div>
+    <div class="group" role="group" aria-label="Speed">
+      <button type="button" data-s="1" aria-pressed="false">1×</button>
+      <button type="button" data-s="2" aria-pressed="true">2×</button>
+      <button type="button" data-s="4" aria-pressed="false">4×</button>
+    </div>
+    <span class="clock" id="clock">0:00</span>
+  </div>
+  <input id="scrub" type="range" min="0" max="360" step="0.25" value="0" aria-label="Time into the run">
+  <p class="now" id="now"></p>
+  <div class="gaps" id="gaps"></div>
+  <p class="note">A simulated train, not a real one: it speeds up at 0.5 m/s², runs at 97 km/h, brakes at 0.65 m/s² and stops 90 m short of each station's dot on the map. GO reports its position every 10 seconds or so, and each report reaches the app 7 to 11 seconds late. The four versions follow the app's own rules, a little simplified. The trained model doesn't exist yet: its lane shows what it's aiming for.</p>
+</div></section>
+
+<style>
+.err h2,.week h2,.how h2{font-size:clamp(26px,3vw,34px);margin-bottom:8px}
+.chart{height:300px;background:transparent}
+.chart text{stroke:var(--bg)}
+</style>
+<section class="band err"><div class="wrap">
+  <h2>Today's app trails by 250 m while running; Option A runs ahead coming into a station</h2>
+  <p>How far each version draws the train from where it really is, over the whole run. Below the line is behind the train, above is ahead of it.</p>
+  <div class="fig chart" id="chart"><svg id="chartSvg"></svg></div>
+</div></section>
+
+<style>
+.how{background:var(--panel)}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin-top:18px}
+.card{background:var(--bg);border-radius:12px;padding:18px;border-top:6px solid var(--c)}
+.card h3{font-size:21px;margin-bottom:8px}
+.card p{font-size:15.5px;margin:.4em 0}
+.card .rule{color:var(--muted)}
+@media(max-width:980px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band how"><div class="wrap">
+  <h2>The four versions</h2>
+  <div class="cards">
+    <article class="card" style="--c:var(--today)"><h3>Today's app</h3>
+      <p>Draws each train where it was 10 seconds ago, gliding between GO's real reports.</p>
+      <p class="rule">Almost never has to guess, so it's smooth and almost never ahead. The cost: a moving train always trails by 10 seconds of travel, about 270 m at 97 km/h. Coming into a station it stops 250 m short until a report brings it in.</p></article>
+    <article class="card" style="--c:var(--a)"><h3>Option A</h3>
+      <p>No delay. From GO's newest report, it carries the train on at its last speed from that report's own time to now.</p>
+      <p class="rule">It glides to each new report in 2 seconds. Its rules are hand-written: keep the last speed, brake gently for the next station, stop at the station's dot. Real trains speed up and brake harder than that, and stop short of the dot, so A falls behind leaving a station and runs ahead coming in, then glides back when a report shows where the train stopped.</p></article>
+    <article class="card" style="--c:var(--new)"><h3>Newest fix</h3>
+      <p>Puts the train exactly on GO's latest report, with no guessing.</p>
+      <p class="rule">Not a candidate: it's the yardstick for how stale GO's data is by the time the app has it, so both others should beat it. It jumps forward every 10 seconds or so.</p></article>
+    <article class="card" style="--c:var(--model)"><h3>Trained model</h3>
+      <p>Option A with its hand-written rules replaced by ones learned from the recordings.</p>
+      <p class="rule">Where each train really stops at each station, how hard it brakes and when, how long it stands, how fast it picks up. The watcher's archive is its training data. It ships only if it beats Option A on the dashboard.</p></article>
+  </div>
+</div></section>
+
+<style>
+.rows{margin-top:18px;display:grid;gap:14px}
+.row{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:12px;align-items:center}
+.row b{font-size:15.5px}
+.track{position:relative;height:22px;background:var(--panel);border-radius:11px}
+.track i{position:absolute;left:0;top:0;bottom:0;border-radius:11px;background:var(--c);opacity:.35}
+.track em{position:absolute;top:-3px;bottom:-3px;width:6px;margin-left:-3px;border-radius:3px;background:var(--c)}
+.row span{font-variant-numeric:tabular-nums;white-space:nowrap;font-size:15px;text-align:right}
+.scale{display:grid;grid-template-columns:9.5em minmax(0,1fr) 7.5em;gap:12px;color:var(--muted);font-size:13px}
+.scale div{display:flex;justify-content:space-between}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(15em,1fr));gap:18px;margin-top:26px}
+.fact{border-left:4px solid var(--c);padding-left:12px}
+.fact strong{display:block;font:800 30px Overpass,sans-serif;line-height:1.1}
+@media(max-width:560px){.row,.scale{grid-template-columns:6.5em minmax(0,1fr) 6em}.scale div span:nth-child(2),.scale div span:nth-child(3),.scale div span:nth-child(4){display:none}}
+</style>
+<section class="band week"><div class="wrap">
+  <h2>On the real network, Option A is usually within 8 m; today's app is 89 m behind</h2>
+  <p>Every GO train scored second by second by the watcher, Saturday 28 November to Thursday 3 December: about 2,300 train-hours. The bar runs to the distance 90% of seconds stay within; the mark is the typical (median) second.</p>
+  <div class="rows" id="rows"></div>
+  <div class="scale"><span></span><div><span>0</span><span>100 m</span><span>200 m</span><span>300 m</span><span>400 m</span></div><span></span></div>
+  <div class="facts">
+    <div class="fact" style="--c:var(--a)"><strong>16%</strong>of seconds Option A is ahead of the train, against 0.5% for today's app.</div>
+    <div class="fact" style="--c:var(--a)"><strong>33%</strong>of seconds ahead while braking into a station: Option A's weak spot, and what a trained model would fix first.</div>
+    <div class="fact" style="--c:var(--a)"><strong>45</strong>jumps back per hour of watching one train with Option A, against 6 with today's app.</div>
+  </div>
+</div></section>
+
+<script>
+{
+const DT = 0.25, T = 360, SPOTS = [0, 2600, 5600], NAMES = ["Station A", "Station B", "Station C"];
+const SHORT = 90, CRUISE = 27, ACC = 0.5, BRAKE = 0.65, PILL = 110;
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const N = Math.round(T / DT) + 1;
+
+// The real train.
+const RX = new Float64Array(N), RV = new Float64Array(N), PH = [];
+{
+  let x = -SHORT, v = 0, next = 1, dwell = 6, mode = "dwell";
+  for (let i = 0; i < N; i++) {
+    const t = i * DT;
+    if (mode === "dwell") { v = 0; if (t >= dwell && next < SPOTS.length) mode = "go"; }
+    else {
+      const stop = SPOTS[next] - SHORT, room = stop - x;
+      if (room <= v * v / (2 * BRAKE) + 0.3) {
+        v = Math.max(0, v - (v * v / (2 * Math.max(room, 0.2))) * DT);
+        if (room < 0.4 || v < 0.05) { x = stop; v = 0; mode = "dwell"; dwell = t + 45; next++; }
+      } else if (v < CRUISE) v = Math.min(CRUISE, v + ACC * DT);
+      x += v * DT;
+    }
+    RX[i] = x; RV[i] = v;
+    const ahead = SPOTS.find((s) => s - SHORT - 5 > x) ?? SPOTS[SPOTS.length - 1];
+    PH.push(v < 0.3 ? `Standing at ${NAMES[SPOTS.findIndex((s) => Math.abs(s - SHORT - x) < 5)] || "the station"}`
+      : v < CRUISE - 0.2 && (RV[i - 1] ?? 0) <= v ? `Speeding up toward ${NAMES[SPOTS.indexOf(ahead)]}`
+      : v < CRUISE - 0.2 ? `Braking into ${NAMES[SPOTS.indexOf(ahead)] || NAMES[SPOTS.length - 1]}` : `Running toward ${NAMES[SPOTS.indexOf(ahead)]}`);
+  }
+}
+const at = (arr, t) => { const f = Math.max(0, Math.min(N - 1, t / DT)), i = Math.floor(f), j = Math.min(N - 1, i + 1); return arr[i] + (arr[j] - arr[i]) * (f - i); };
+
+// GO's reports: about every 10 s, reaching the app 7 to 11 s late.
+let seed = 7;
+const rand = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const FIX = [];
+for (let tf = 2; tf < T; tf += 8 + rand() * 4) FIX.push({ t: tf, x: at(RX, tf), v: at(RV, tf), recv: tf + 7 + rand() * 4 });
+
+// Carrying a train on from a report, the way Option A and today's app do (or, with learned rules, the model).
+function carry(x0, v0, secs, clear, departing, learned) {
+  let x = x0, v = v0;
+  // The station it's heading for: the first whose stopping point it hasn't reached.
+  const spot = SPOTS.find((s) => s - SHORT - 5 > x0) ?? SPOTS[SPOTS.length - 1] + 1e6;
+  const goal = learned ? spot - SHORT : spot - clear;
+  for (let s = 0; s < Math.min(secs, 40); s += 0.5) {
+    const room = goal - x;
+    if (room <= 0.3) break;
+    if (learned) {
+      if (room <= v * v / (2 * BRAKE) + 0.3) v = Math.max(0, v - (v * v / (2 * room)) * 0.5);
+      else if (v < CRUISE) v = Math.min(CRUISE, v + ACC * 0.5);
+    } else {
+      const need = v * v / (2 * room);
+      if (need >= 0.3) v = Math.max(0, v - need * 0.5);
+      else if (departing) v = Math.min(33, v + 0.4 * 0.5);
+    }
+    x += v * 0.5;
+  }
+  return Math.min(x, goal);
+}
+
+const KEYS = ["today", "a", "new", "model"];
+const OUT = Object.fromEntries(KEYS.map((k) => [k, new Float64Array(N)]));
+{
+  let lastToday = null, glideA = null, glideM = null, seenA = -1, seenM = -1, lastA = null, lastM = null;
+  for (let i = 0; i < N; i++) {
+    const t = i * DT;
+    const have = FIX.filter((f) => f.recv <= t).slice(-12);
+    if (!have.length) { for (const k of KEYS) OUT[k][i] = NaN; continue; }
+    const nw = have[have.length - 1], pv = have[have.length - 2], pp = have[have.length - 3];
+    // Its speed at the newest report: the last stretch's, carried on by how it was changing (the curve's slope at its end).
+    const seg = pv ? (nw.x - pv.x) / (nw.t - pv.t) : 0, segBefore = pp ? (pv.x - pp.x) / (pv.t - pp.t) : seg;
+    const v = Math.max(0, seg + (seg - segBefore) / 2);
+    const moving = pv && nw.x - pv.x >= 15;
+    const departing = moving && pp && pv.x - pp.x < 15;
+    OUT.new[i] = nw.x;
+    // Today: 10 s back, between reports, else carried on (250 m short of the station).
+    const tau = t - 10;
+    let d;
+    if (tau <= have[0].t) d = have[0].x;
+    else if (tau <= nw.t) { const k = have.findIndex((f) => f.t >= tau); const a = have[k - 1], b = have[k]; d = a.x + (b.x - a.x) * (tau - a.t) / (b.t - a.t); }
+    else d = moving ? carry(nw.x, v, tau - nw.t, 250, departing, false) : nw.x;
+    if (lastToday != null && d < lastToday && lastToday - d < 50 && moving) d = lastToday;
+    OUT.today[i] = lastToday = d;
+    // Option A and the model: from the newest report to now, gliding 2 s to each new one.
+    const tA = moving ? carry(nw.x, v, t - nw.t, 0, departing, false) : nw.x;
+    if (nw.t !== seenA) { glideA = { off: lastA == null ? 0 : lastA - tA, from: t }; seenA = nw.t; }
+    const fa = Math.max(0, 1 - (t - glideA.from) / 2);
+    OUT.a[i] = lastA = tA + glideA.off * fa;
+    const tM = nw.v > 0.3 ? carry(nw.x, nw.v, t - nw.t, 0, false, true) : nw.x;
+    if (nw.t !== seenM) { glideM = { off: lastM == null ? 0 : lastM - tM, from: t }; seenM = nw.t; }
+    const fm = Math.max(0, 1 - (t - glideM.from) / 2);
+    OUT.model[i] = lastM = tM + glideM.off * fm;
+  }
+}
+
+const VERS = [
+  { k: "today", name: "Today's app", short: "Today", c: "--today" },
+  { k: "a", name: "Option A", short: "Option A", c: "--a" },
+  { k: "new", name: "Newest fix", short: "Newest fix", c: "--new" },
+  { k: "model", name: "Trained model (goal)", short: "Model (goal)", c: "--model" },
+];
+const gapsEl = document.getElementById("gaps");
+gapsEl.innerHTML = VERS.map((v) => `<div class="gap" style="--c:var(${v.c})"><b>${v.name}</b><span id="g-${v.k}">–</span><small id="s-${v.k}"></small></div>`).join("");
+const say = (e) => Math.abs(e) < 3 ? ["on the train", ""] : [`${Math.round(Math.abs(e))} m`, e < 0 ? "behind the train" : "ahead of the train"];
+
+// The lanes.
+const svg = document.getElementById("lanesSvg"), box = document.getElementById("lanes");
+let t = 0, speed = 2, playing = !matchMedia("(prefers-reduced-motion: reduce)").matches, cam = null;
+if (!playing) t = 118;
+function drawLanes() {
+  const W = box.clientWidth, H = box.clientHeight;
+  if (!W) return;
+  const span = W < 560 ? 700 : 1150, rx = at(RX, t);
+  cam = cam == null ? rx : cam + (rx - cam) * 0.25;
+  const left = cam - span * 0.62, sx = (x) => (x - left) / span * W;
+  const lanes = [{ name: "Real train", c: "--go", x: rx, real: true }, ...VERS.map((v) => ({ name: v.name, c: v.c, x: at(OUT[v.k], t) }))];
+  const top = 34, lh = (H - top - 10) / lanes.length;
+  let s = "";
+  for (const [i, spot] of SPOTS.entries()) {
+    const x = sx(spot);
+    if (x < -60 || x > W + 60) continue;
+    s += `<line x1="${x}" x2="${x}" y1="${top - 6}" y2="${H - 8}" stroke="${css("--rail")}" stroke-width="2" stroke-dasharray="3 5"/>`;
+    s += `<circle cx="${x}" cy="${top - 14}" r="6" fill="var(--bg)" stroke="${css("--go")}" stroke-width="3"/><text x="${x + 10}" y="${top - 9}" font-weight="600">${NAMES[i]}</text>`;
+  }
+  lanes.forEach((l, i) => {
+    const y = top + lh * i + lh * 0.62, col = css(l.c);
+    s += `<line x1="0" x2="${W}" y1="${y}" y2="${y}" stroke="${css("--rail")}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<text x="10" y="${y - lh * 0.34}" fill="${col}" font-weight="600">${l.name}</text>`;
+    if (!Number.isFinite(l.x)) return;
+    const f = sx(l.x), b = sx(l.x - PILL), h = Math.min(16, lh * 0.36);
+    s += `<rect x="${b}" y="${y - h / 2}" width="${f - b}" height="${h}" rx="${h / 2}" fill="${col}" stroke="var(--panel)" stroke-width="2"/>`;
+    s += `<path d="M${f + 3} ${y - h * 0.55} L${f + h * 0.9} ${y} L${f + 3} ${y + h * 0.55}Z" fill="${col}"/>`;
+    if (l.real) {
+      for (const fx of FIX.filter((q) => q.t <= t && q.t > t - 40)) {
+        const got = fx.recv <= t, cx = sx(fx.x);
+        s += `<circle cx="${cx}" cy="${y - h - 6}" r="5" fill="${got ? css("--new") : "var(--panel)"}" stroke="${css("--new")}" stroke-width="2"/>`;
+      }
+    } else {
+      const e = l.x - rx, [n, w] = say(e);
+      s += `<text x="${W - 10}" y="${y - lh * 0.34}" text-anchor="end" font-weight="600">${n}${w ? (e < 0 ? " behind" : " ahead") : ""}</text>`;
+    }
+  });
+  const rxs = sx(rx);
+  s += `<line x1="${rxs}" x2="${rxs}" y1="${top}" y2="${H - 6}" stroke="${css("--go")}" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+  svg.innerHTML = s;
+  for (const v of VERS) {
+    const e = at(OUT[v.k], t) - rx, [n, w] = Number.isFinite(e) ? say(e) : ["–", "waiting for a report"];
+    document.getElementById("g-" + v.k).textContent = n;
+    document.getElementById("s-" + v.k).textContent = w;
+  }
+  const m = Math.floor(t / 60), sec = Math.floor(t % 60);
+  document.getElementById("clock").textContent = `${m}:${String(sec).padStart(2, "0")}`;
+  document.getElementById("now").textContent = `${PH[Math.min(N - 1, Math.round(t / DT))]}, ${Math.round(at(RV, t) * 3.6)} km/h. Yellow dots: GO's reports, hollow until the app has them.`;
+  document.getElementById("scrub").value = t;
+  drawCursor();
+}
+
+// The error over the run.
+const csvg = document.getElementById("chartSvg"), cbox = document.getElementById("chart");
+let cursor = null;
+function drawChart() {
+  const W = cbox.clientWidth, H = cbox.clientHeight;
+  if (!W) return;
+  const L = W < 520 ? 44 : 56, R = W < 520 ? 12 : 120, Tp = 14, B = 30, lo = -340, hi = 140;
+  const X = (tt) => L + tt / T * (W - L - R), Y = (e) => Tp + (hi - e) / (hi - lo) * (H - Tp - B);
+  let s = "";
+  for (let e = -300; e <= 100; e += 100) {
+    s += `<line x1="${L}" x2="${W - R}" y1="${Y(e)}" y2="${Y(e)}" stroke="${css("--rail")}" stroke-width="${e === 0 ? 2 : 1}"/>`;
+    s += `<text x="${L - 6}" y="${Y(e) + 4}" text-anchor="end" fill="${css("--muted")}">${e === 0 ? "0" : e + " m"}</text>`;
+  }
+  for (let tt = 0; tt <= T; tt += W < 520 ? 120 : 60) s += `<text x="${X(tt)}" y="${H - 8}" text-anchor="middle" fill="${css("--muted")}">${Math.floor(tt / 60)}:00</text>`;
+  for (const v of VERS) {
+    let p = "";
+    for (let i = 0; i < N; i += 2) { const e = OUT[v.k][i] - RX[i]; if (Number.isFinite(e)) p += `${p ? "L" : "M"}${X(i * DT).toFixed(1)} ${Y(Math.max(lo, Math.min(hi, e))).toFixed(1)}`; }
+    s += `<path d="${p}" fill="none" stroke="${css(v.c)}" stroke-width="${v.k === "a" ? 3 : 2}" stroke-linejoin="round"/>`;
+    if (R > 40) { const e = OUT[v.k][N - 1] - RX[N - 1]; s += `<text x="${W - R + 6}" y="${Y(e) + 4 + (v.k === "model" ? -10 : v.k === "a" ? 6 : 0)}" fill="${css(v.c)}" font-weight="600">${v.short}</text>`; }
+  }
+  s += `<text x="${L + 6}" y="${Y(hi) + 14}" fill="${css("--muted")}">ahead of the train</text><text x="${L + 6}" y="${Y(lo) - 6}" fill="${css("--muted")}">behind the train</text>`;
+  s += `<line id="cur" x1="0" x2="0" y1="${Tp}" y2="${H - B}" stroke="${css("--ink")}" stroke-width="1.5"/>`;
+  csvg.innerHTML = s;
+  cursor = { el: csvg.querySelector("#cur"), X };
+  drawCursor();
+}
+function drawCursor() { if (cursor) { const x = cursor.X(t); cursor.el.setAttribute("x1", x); cursor.el.setAttribute("x2", x); } }
+
+const playBtn = document.getElementById("play");
+const setPlaying = (p) => { playing = p; playBtn.textContent = p ? "Pause" : "Play"; };
+setPlaying(playing);
+playBtn.addEventListener("click", () => { if (t >= T) t = 0; setPlaying(!playing); });
+for (const b of document.querySelectorAll("[data-t]")) b.addEventListener("click", () => { t = +b.dataset.t; cam = null; drawLanes(); });
+for (const b of document.querySelectorAll("[data-s]")) b.addEventListener("click", () => {
+  speed = +b.dataset.s;
+  for (const o of document.querySelectorAll("[data-s]")) o.setAttribute("aria-pressed", String(o === b));
+});
+document.getElementById("scrub").addEventListener("input", (e) => { t = +e.target.value; cam = null; drawLanes(); });
+let last = null;
+function frame(now) {
+  if (playing && last != null) { t += (now - last) / 1000 * speed; if (t >= T) { t = T; setPlaying(false); } drawLanes(); }
+  last = now;
+  requestAnimationFrame(frame);
+}
+const laneObs = new ResizeObserver(() => { cam = null; drawLanes(); }); laneObs.observe(box);
+const chartObs = new ResizeObserver(drawChart); chartObs.observe(cbox);
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => { drawChart(); drawLanes(); });
+new MutationObserver(() => { drawChart(); drawLanes(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+requestAnimationFrame(frame);
+
+// The real week.
+const WEEK = [
+  { name: "Option A", c: "--a", med: 8, p90: 52 },
+  { name: "Today's app", c: "--today", med: 89, p90: 262 },
+  { name: "Newest fix", c: "--new", med: 107, p90: 384 },
+];
+document.getElementById("rows").innerHTML = WEEK.map((r) => `<div class="row" style="--c:var(${r.c})"><b>${r.name}</b><div class="track"><i style="width:${r.p90 / 400 * 100}%"></i><em style="left:${r.med / 400 * 100}%"></em></div><span>${r.med} m · ${r.p90} m</span></div>`).join("")
+  + `<div class="row" style="--c:var(--model)"><b>Trained model</b><div class="track"></div><span>not built yet</span></div>`;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Layer One Explained</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday explainer for an engineer: calm, exact, each step shown working
+   IDEA a GO line strip and a railway running-time sheet: speed against position, braking curves
+   PICTURE the roll-forward: three speed limits on one chart, the train following the lowest, live
+   COLOUR white ground, GO green bands; violet for the prediction, blue Option A, gold reports, teal and red for the limits
+   TYPE Overpass 800 for titles and figures, Overpass for text
+   LAYOUT green band, then one section per step: text beside its figure on a laptop, stacked on a phone */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1712);--ink:light-dark(#10231a,#e6efe9);--muted:light-dark(#56665d,#9db0a5);--go:light-dark(#00853e,#22a660);--band:light-dark(#00853e,#0f4f2c);--rail:light-dark(#d3ddd7,#2f4137);--panel:light-dark(#f1f6f3,#13231a);--a:light-dark(#2f6fd6,#5f9dff);--new:light-dark(#b88a00,#e6bf3a);--model:light-dark(#7349d1,#a787f2);--acc:light-dark(#0e7c86,#3fb7c2);--brk:light-dark(#cf3b2f,#ff6f61);--typ:light-dark(#7a7a7a,#a9a9a9)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Overpass,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+p{margin:.55em 0;max-width:66ch}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--band);color:#fff;padding-block:clamp(20px,3vw,36px)}
+.top h1{font-size:clamp(32px,4.4vw,50px)}.top p{color:#e3f3e9}
+.steps{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:14px;font-weight:600}
+.steps a{color:#fff;text-decoration:none;border-bottom:2px solid #ffffff66;padding-bottom:2px}
+.steps a:hover{border-color:#fff}
+</style>
+<header class="band top"><div class="wrap">
+  <h1>Layer 1: how GO trains normally move, learned from the archive</h1>
+  <p>Three tables learned with plain statistics, then one rule to roll a train forward from GO's newest report. No machine learning yet. Each figure below shows one step working, on a made-up stretch of track.</p>
+  <nav class="steps" aria-label="Sections"><a href="#trips">1. Trips</a><a href="#stops">2. Stopping points</a><a href="#speeds">3. Speed by position</a><a href="#dwell">4. Standing times</a><a href="#roll">5. The roll-forward</a><a href="#check">6. Checking it</a></nav>
+</div></header>
+
+<style>
+.sec{border-bottom:1px solid var(--rail)}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(18px,3vw,40px);align-items:start}
+.sec h2{font-size:clamp(25px,2.8vw,32px);margin-bottom:8px}
+.fig{position:relative;height:340px;border-radius:14px;background:var(--panel);overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{paint-order:stroke;stroke:var(--panel);stroke-width:4px;font:13px Overpass,sans-serif;fill:var(--ink)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 0;align-items:center}
+.ctl button{font:600 15px Overpass,sans-serif;min-height:44px;padding:0 15px;border-radius:22px;border:1.5px solid var(--rail);background:var(--bg);color:var(--ink);cursor:pointer}
+.ctl button:hover{border-color:var(--go)}
+.ctl button[aria-pressed=true]{background:var(--go);border-color:var(--go);color:#fff}
+.ctl button:focus-visible,input:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+.ctl label{font-weight:600;font-size:15px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ctl input[type=range]{width:min(260px,60vw);accent-color:var(--go);height:28px}
+.cap{color:var(--muted);font-size:14.5px;margin-top:8px;min-height:1.6em}
+.key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.key i{display:inline-block;width:18px;height:4px;border-radius:2px;background:var(--c);vertical-align:middle;margin-right:6px}
+.tool{font-weight:600}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}.fig{height:300px}}
+</style>
+<section class="band sec" id="trips"><div class="wrap two">
+  <div>
+    <h2>1. Each trip becomes distance against time</h2>
+    <p>Every report is placed on the train's route as metres from its last station, the same way the watcher already does it. GPS wobbles by a few metres, so now and then a report lands behind the one before.</p>
+    <p><span class="tool">Isotonic regression</span> fixes that: it finds the nearest sequence that never goes down, by pooling any run of reports that goes backwards into their average (the pool-adjacent-violators algorithm).</p>
+    <p>Then a <span class="tool">monotone cubic curve</span> (PCHIP, the same one the scoring uses for the truth) goes through the cleaned reports. Its slope is the train's speed at every moment, good on average, since reports are 10 to 15 seconds apart.</p>
+  </div>
+  <div>
+    <div class="fig" id="f1"><svg></svg></div>
+    <div class="ctl" role="group" aria-label="Steps">
+      <button type="button" data-f1="0" aria-pressed="true">GPS reports</button>
+      <button type="button" data-f1="1" aria-pressed="false">Cleaned</button>
+      <button type="button" data-f1="2" aria-pressed="false">Curve</button>
+      <button type="button" data-f1="3" aria-pressed="false">Speed</button>
+    </div>
+    <p class="cap" id="c1"></p>
+  </div>
+</div></section>
+
+<section class="band sec" id="stops"><div class="wrap two">
+  <div>
+    <h2>2. Where trains really stop, for each station and direction</h2>
+    <p>Wherever a train's reports move less than 15 m over 20 seconds or more within 400 m of a station, it was standing there. Collect every such stand, measured from the station's dot on the map, and take the <span class="tool">median</span>. It isn't thrown off by a train held short at a signal.</p>
+    <p>Split by train length if the groups differ: GO's GPS sits on the locomotive, so a 6-coach train stands at a different spot from a 12-coach one.</p>
+    <p>This one table fixes Option A's biggest fault: it lets trains run on to the dot, often 50 to 100 m past where they stop.</p>
+  </div>
+  <div>
+    <div class="fig" id="f2" style="height:300px"><svg></svg></div>
+    <div class="ctl"><button type="button" id="r2">Collect a week of stands again</button></div>
+    <p class="cap" id="c2"></p>
+  </div>
+</div></section>
+
+<section class="band sec" id="speeds"><div class="wrap two">
+  <div>
+    <h2>3. Speed along each stretch, by position</h2>
+    <p>For each stretch between two stops and each direction, pool every trip's speed, bin it every 25 m along the track, and take the <span class="tool">median in each bin</span>, smoothed a little. The curve shows the stretch's character: speeding up out of the station, a slow curve or junction, braking in.</p>
+    <p>It's indexed by position, not time, because trains brake at the same places every day, late or not.</p>
+    <p>Where a stretch has few trips, the curve is <span class="tool">shrunk toward a simple line-wide shape</span> (speed up, run, brake), the way empirical Bayes borrows strength: weight n / (n + 8) on the data, the rest on the shape. Slide the number of trips to see it.</p>
+  </div>
+  <div>
+    <div class="fig" id="f3"><svg></svg></div>
+    <div class="ctl"><label for="n3">Trips on this stretch <input id="n3" type="range" min="0" max="4" step="1" value="3"><b id="n3v">60</b></label></div>
+    <div class="key"><span><i style="--c:var(--rail)"></i>each trip</span><span><i style="--c:var(--typ)"></i>line-wide shape</span><span><i style="--c:var(--go)"></i>learned curve</span></div>
+    <p class="cap" id="c3"></p>
+  </div>
+</div></section>
+
+<style>
+.hist{display:grid;gap:6px;margin-top:6px}
+.hrow{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:center;font-size:14px;font-variant-numeric:tabular-nums}
+.hb{height:16px;border-radius:4px;background:var(--c);transform-origin:left;transform:scaleX(0);transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.hist.on .hb{transform:none}
+.hhead{display:grid;grid-template-columns:4.5em minmax(0,1fr) minmax(0,1fr);gap:10px;font-weight:600;font-size:14px}
+.fig.plain{height:auto;padding:16px;overflow:visible}
+</style>
+<section class="band sec" id="dwell"><div class="wrap two">
+  <div>
+    <h2>4. How long trains stand at each station</h2>
+    <p>For each station, direction and time of day, keep the whole distribution of standing times, not just an average: rush hour stands are longer and spread wider.</p>
+    <p>The roll-forward doesn't use it yet. It's there for an open question: whether a standing train may start moving before a report shows it moving. With this table that becomes a clear rule, such as "start it once 90% of trains here would have left".</p>
+  </div>
+  <div class="fig plain" id="f4">
+    <div class="hhead"><span>Standing</span><span style="color:var(--go)">Rush hour</span><span style="color:var(--typ)">Rest of the day</span></div>
+    <div class="hist" id="hist"></div>
+    <p class="cap">Share of stands at one made-up station, by length.</p>
+  </div>
+</div></section>
+
+<style>
+.roll{background:var(--panel)}
+.roll .fig{background:var(--bg);height:360px}
+.roll svg text{stroke:var(--bg)}
+.strip{position:relative;height:150px;margin-top:12px;border-radius:14px;background:var(--bg);overflow:hidden}
+.strip>svg{position:absolute;inset:0;width:100%;height:100%}
+.gaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.gap{border-top:5px solid var(--c);padding-top:8px}
+.gap b{display:block;font-size:14.5px}.gap span{font:800 clamp(24px,3vw,34px) Overpass,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.gap small{display:block;color:var(--muted);font-size:14px}
+.rules{display:grid;gap:10px;margin:14px 0}
+.rules div{border-left:5px solid var(--c);padding:2px 0 2px 12px}
+</style>
+<section class="band roll" id="roll"><div class="wrap">
+  <div class="two">
+    <div>
+      <h2>5. The roll-forward: the train follows the lowest of three speeds</h2>
+      <p>Start from GO's newest report: where the train was, and when. First, its <span class="tool">pace</span>: how long it actually took over its last stretch between reports, against what the speed table says that stretch takes. A train running hot might be 1.1, so it gets 1.1 times the usual speed. Then step forward half a second at a time. The speed at each step is the lowest of:</p>
+      <div class="rules">
+        <div style="--c:var(--typ)"><b>Usual speed here × pace</b>, from the speed table, the pace drifting back to 1 over a minute or so</div>
+        <div style="--c:var(--acc)"><b>What it can speed up to</b>, at the learned acceleration from its speed at the report</div>
+        <div style="--c:var(--brk)"><b>What it can still stop from</b>, braking at the learned rate before the real stopping point: √(2 × braking × metres left)</div>
+      </div>
+      <p>It never passes the real stopping point, never goes back, and goes at most 40 seconds past the report. A standing train stays put until a report shows it moving.</p>
+    </div>
+    <div>
+      <div class="fig" id="f5"><svg></svg></div>
+      <div class="ctl" role="group" aria-label="Moment">
+        <button type="button" data-sc="run" aria-pressed="false">Running</button>
+        <button type="button" data-sc="in" aria-pressed="true">Coming into a station</button>
+        <button type="button" data-sc="out" aria-pressed="false">Leaving a station</button>
+        <button type="button" id="p5">Pause</button>
+      </div>
+      <div class="ctl"><label for="pace">This train's real pace <input id="pace" type="range" min="0.85" max="1.15" step="0.01" value="1.05"><b id="pacev">1.05</b></label></div>
+      <p class="cap" id="pacec"></p>
+    </div>
+  </div>
+  <div class="strip" id="f5b"><svg></svg></div>
+  <div class="gaps">
+    <div class="gap" style="--c:var(--model)"><b>Layer 1</b><span id="gm">–</span><small id="sm"></small></div>
+    <div class="gap" style="--c:var(--a)"><b>Option A</b><span id="ga">–</span><small id="sa"></small></div>
+    <div class="gap" style="--c:var(--new)"><b>Report only</b><span id="gn">–</span><small id="sn"></small></div>
+  </div>
+  <p class="cap" id="c5"></p>
+</div></section>
+
+<style>
+.ladder{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:16px}
+.rung{border-radius:12px;background:var(--panel);padding:16px;border-top:6px solid var(--model)}
+.rung h3{font-size:19px;margin-bottom:6px}
+.rung p{font-size:15px;margin:.3em 0}.rung .tbd{color:var(--muted);font-size:14px}
+pre{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:13.5px;line-height:1.5;overflow-x:auto;margin:16px 0 0}
+@media(max-width:760px){.ladder{grid-template-columns:minmax(0,1fr)}.gaps{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" id="check"><div class="wrap">
+  <h2 style="font-size:clamp(25px,2.8vw,32px)">6. Checking it: three steps, each against Option A, on days it never saw</h2>
+  <p>Train on the earlier days of the archive, replay the last two days through the watcher's own scoring, and compare on the dashboard's numbers: median and 90% distance off, time spent ahead, and jumps back. Each step has to earn its place.</p>
+  <div class="ladder">
+    <div class="rung"><h3>Option A + real stopping points</h3><p>Just the stopping-point table. Should cut most of the running ahead coming into stations.</p><p class="tbd">To be measured</p></div>
+    <div class="rung"><h3>+ speed by position</h3><p>The speed table and the learned rates: slow spots, real braking, real speeding up.</p><p class="tbd">To be measured</p></div>
+    <div class="rung"><h3>+ pace</h3><p>Each train's own pace from its last reports: late trains pushing on, slow ones held back.</p><p class="tbd">To be measured</p></div>
+  </div>
+  <p>The whole network comes to a few hundred stretches of a few hundred numbers each, under 1 MB of JSON that sits beside the track data and reads by eye. One stretch might look like this (made-up values):</p>
+  <pre>{ "line": "LW", "from": "OA", "to": "CL", "direction": "in", "trips": 412,
+  "stop": { "metres_from_dot": -74, "spread": 9, "by_coaches": { "12": -72, "6": -141 } },
+  "accelerate": 0.46, "brake": 0.61,
+  "speed_mps_every_25_m": [0, 4.8, 6.8, 8.3, 9.6, 10.7, 11.8, 12.7, 13.6, 14.4, ...] }</pre>
+  <p class="cap">Everything on this page is a made-up stretch of track built to show the method; the real tables come from the watcher's archive.</p>
+</div></section>
+
+<script>
+{
+const probe = document.createElement("i"); probe.style.display = "none"; document.body.append(probe);
+const css = (n) => { probe.style.color = `var(${n})`; return getComputedStyle(probe).color; };
+const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let seed = 11;
+const rnd = () => (seed = seed * 16807 % 2147483647) / 2147483647;
+const gauss = () => { let u = 0, v = 0; while (!u) u = rnd(); v = rnd(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
+const watch = (el, fn) => { const ro = new ResizeObserver(fn); ro.observe(el); return ro; };
+const size = (el) => [el.clientWidth, el.clientHeight];
+
+// A made-up stretch: Station B to Station C, 3 km, a slow curve in the middle, trains stopping 80 m short of C's dot.
+const LEN = 3000, STOP = 2920, CRUISE = 27, A0 = 0.45, B0 = 0.6;
+function usual(s, cruise = CRUISE, a = A0, b = B0, stop = STOP) {
+  let v = Math.min(cruise, Math.sqrt(2 * a * Math.max(s, 0)), Math.sqrt(2 * b * Math.max(stop - s, 0)));
+  const slow = 18;
+  if (s < 1450) v = Math.min(v, Math.sqrt(slow * slow + 2 * 0.5 * (1450 - s)));
+  else if (s <= 1650) v = Math.min(v, slow);
+  else v = Math.min(v, Math.sqrt(slow * slow + 2 * a * (s - 1650)));
+  return v;
+}
+const template = (s) => Math.min(26, Math.sqrt(2 * A0 * Math.max(s, 0)), Math.sqrt(2 * B0 * Math.max(STOP - s, 0)));
+// A trip: its own pace, rates and stopping point; distance and time every 2 m.
+function trip() {
+  const r = 1 + 0.06 * gauss(), a = A0 * (1 + 0.1 * gauss()), b = B0 * (1 + 0.1 * gauss()), stop = STOP + 5 * gauss();
+  const S = [], V = [], T = [];
+  let t = 0;
+  for (let s = 0; s <= stop; s += 2) { const v = Math.max(0.4, usual(s, CRUISE * r, a, b, stop)); S.push(s); V.push(v); T.push(t); t += 2 / v; }
+  return { S, V, T, r };
+}
+const TRIPS = Array.from({ length: 150 }, trip);
+
+// 1. One trip's reports, cleaned, curved, differentiated.
+const pava = (y) => {
+  const blocks = y.map((v) => ({ v, n: 1 }));
+  for (let i = 1; i < blocks.length; i++) if (blocks[i].v < blocks[i - 1].v) { const m = blocks[i - 1], c = blocks[i]; m.v = (m.v * m.n + c.v * c.n) / (m.n + c.n); m.n += c.n; blocks.splice(i, 1); i = Math.max(0, i - 2); }
+  return blocks.flatMap((b) => Array(b.n).fill(b.v));
+};
+function pchip(x, y) {
+  const n = x.length, h = [], d = [], m = new Array(n).fill(0);
+  for (let i = 0; i < n - 1; i++) { h[i] = x[i + 1] - x[i]; d[i] = (y[i + 1] - y[i]) / h[i]; }
+  m[0] = d[0]; m[n - 1] = d[n - 2];
+  for (let i = 1; i < n - 1; i++) if (d[i - 1] * d[i] > 0) { const w1 = 2 * h[i] + h[i - 1], w2 = h[i] + 2 * h[i - 1]; m[i] = (w1 + w2) / (w1 / d[i - 1] + w2 / d[i]); }
+  return (t) => {
+    let i = Math.min(n - 2, Math.max(0, x.findIndex((q) => q > t) - 1)); if (t >= x[n - 1]) i = n - 2;
+    const u = (t - x[i]) / h[i], u2 = u * u, u3 = u2 * u;
+    const p = (2 * u3 - 3 * u2 + 1) * y[i] + (u3 - 2 * u2 + u) * h[i] * m[i] + (-2 * u3 + 3 * u2) * y[i + 1] + (u3 - u2) * h[i] * m[i + 1];
+    const dp = ((6 * u2 - 6 * u) * y[i] + (3 * u2 - 4 * u + 1) * h[i] * m[i] + (-6 * u2 + 6 * u) * y[i + 1] + (3 * u2 - 2 * u) * h[i] * m[i + 1]) / h[i];
+    return [p, dp];
+  };
+}
+const T0 = TRIPS[0], TEND = T0.T[T0.T.length - 1], SEND = T0.S[T0.S.length - 1];
+const posAt = (t) => { const k = T0.T.findIndex((q) => q >= t); return k < 0 ? SEND : T0.S[k]; };
+const REP = [];
+let tr = 0;
+for (; tr < TEND; tr += 9 + rnd() * 5) { const y = posAt(tr); if (y < SEND - 5) REP.push({ t: tr, y }); }
+const TAIL = REP.length;
+for (const o of [0.6, 3.8, 1.4, 2.9, 4.1, 3.6]) { REP.push({ t: tr, y: SEND + o }); tr += 9 + rnd() * 5; }
+const BAD = new Set(REP.map((r, i) => (i && r.y < REP[i - 1].y ? i : -1)).filter((i) => i >= 0));
+const CLEAN = pava(REP.map((r) => r.y)), CURVE = pchip(REP.map((r) => r.t), CLEAN);
+let step1 = 0, morph = 1;
+const f1 = document.getElementById("f1"), s1 = f1.querySelector("svg"), c1 = document.getElementById("c1");
+const CAP1 = ["GO's reports as they come in, every 10 to 14 seconds. While the train stands at C, two land behind the one before (ringed): GPS wobble of a few metres, zoomed in below.", "Isotonic regression pools each backwards report with the one before it into their average (hollow rings show where they were), so distance never goes down.", "A monotone cubic curve through the cleaned reports: the trip as a smooth line that never goes back.", "The curve's slope is the speed: up out of Station B, down for the slow curve, up again, braking into Station C."];
+function draw1() {
+  const [W, H] = size(f1); if (!W) return;
+  const L = 52, R = 14, Tp = 16, B = 30, tmax = REP[REP.length - 1].t + 4, low = step1 === 3 ? H * 0.52 : H - B;
+  const X = (t) => L + t / tmax * (W - L - R), Y = (y) => Tp + (1 - y / LEN) * (low - Tp);
+  const yAt = (i) => (step1 >= 1 ? REP[i].y + (CLEAN[i] - REP[i].y) * morph : REP[i].y);
+  const C = { rep: css("--new"), bad: css("--brk"), go: css("--go"), rail: css("--rail"), muted: css("--muted"), panel: css("--panel"), bg: css("--bg"), model: css("--model") };
+  let s = "";
+  for (const y of [0, 1000, 2000, 3000]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(y)}" y2="${Y(y)}" stroke="${C.rail}"/><text x="${L - 6}" y="${Y(y) + 4}" text-anchor="end" fill="${C.muted}">${y / 1000} km</text>`;
+  if (step1 >= 2) { let p = ""; for (let t = 0; t <= REP[REP.length - 1].t; t += tmax / 200) p += `${p ? "L" : "M"}${X(t).toFixed(1)} ${Y(CURVE(t)[0]).toFixed(1)}`; s += `<path d="${p}" fill="none" stroke="${C.go}" stroke-width="3"/>`; }
+  REP.forEach((r, i) => { s += `<circle cx="${X(r.t)}" cy="${Y(yAt(i))}" r="5" fill="${C.rep}" stroke="${C.panel}" stroke-width="1.5"/>`; });
+  if (step1 < 3) {
+    const iw = Math.min(280, (W - L - R) * 0.5), ih = Math.min(140, (low - Tp) * 0.42), ix = W - R - iw - 4, iy = low - ih - 6;
+    const t0 = REP[TAIL].t - 5, t1 = REP[REP.length - 1].t + 5;
+    const IX = (t) => ix + 14 + (t - t0) / (t1 - t0) * (iw - 56), IY = (y) => iy + 30 + (1 - (y - SEND + 0.5) / 5.5) * (ih - 40);
+    s += `<rect x="${X(t0) - 3}" y="${Y(SEND) - 9}" width="${X(t1) - X(t0) + 6}" height="18" rx="4" fill="none" stroke="${C.muted}" stroke-width="1.5"/>`;
+    s += `<line x1="${ix + iw / 2}" y1="${iy}" x2="${(X(t0) + X(t1)) / 2}" y2="${Y(SEND) + 9}" stroke="${C.muted}" stroke-width="1.2" stroke-dasharray="3 4"/>`;
+    s += `<rect x="${ix}" y="${iy}" width="${iw}" height="${ih}" rx="8" fill="${C.bg}" stroke="${C.rail}" stroke-width="1.5"/>`;
+    s += `<text x="${ix + 10}" y="${iy + 19}" font-weight="600" style="stroke:${C.bg}">${iw < 200 ? "At C, zoomed in" : "Standing at C, zoomed in"}</text>`;
+    const bx = ix + iw - 16;
+    s += `<path d="M${bx - 4} ${IY(SEND)}H${bx}V${IY(SEND + 5)}H${bx - 4}" fill="none" stroke="${C.muted}" stroke-width="1.5"/><text x="${bx - 7}" y="${(IY(SEND) + IY(SEND + 5)) / 2 + 4}" text-anchor="end" fill="${C.muted}" style="stroke:${C.bg}">5 m</text>`;
+    if (step1 >= 2) { let p = ""; for (let t = REP[TAIL].t; t <= REP[REP.length - 1].t; t += 0.5) p += `${p ? "L" : "M"}${IX(t).toFixed(1)} ${IY(CURVE(t)[0]).toFixed(1)}`; s += `<path d="${p}" fill="none" stroke="${C.go}" stroke-width="3"/>`; }
+    for (let i = TAIL; i < REP.length; i++) {
+      const x = IX(REP[i].t);
+      if (step1 >= 1 && Math.abs(CLEAN[i] - REP[i].y) > 0.05) s += `<circle cx="${x}" cy="${IY(REP[i].y)}" r="5" fill="none" stroke="${C.rep}" stroke-width="1.5" opacity=".7"/>`;
+      s += `<circle cx="${x}" cy="${IY(yAt(i))}" r="6" fill="${C.rep}" stroke="${C.bg}" stroke-width="1.5"/>`;
+      if (step1 === 0 && BAD.has(i)) s += `<circle cx="${x}" cy="${IY(REP[i].y)}" r="11" fill="none" stroke="${C.bad}" stroke-width="2"/>`;
+    }
+  }
+  if (step1 === 3) {
+    const top = H * 0.6, bot = H - B, Yv = (v) => bot - v / 30 * (bot - top);
+    let p = ""; for (let t = 0; t <= REP[REP.length - 1].t; t += tmax / 240) p += `${p ? "L" : "M"}${X(t).toFixed(1)} ${Yv(Math.max(0, CURVE(t)[1])).toFixed(1)}`;
+    s += `<line x1="${L}" x2="${W - R}" y1="${bot}" y2="${bot}" stroke="${C.rail}"/><line x1="${L}" x2="${W - R}" y1="${Yv(25)}" y2="${Yv(25)}" stroke="${C.rail}" stroke-dasharray="2 4"/><path d="${p}" fill="none" stroke="${C.model}" stroke-width="2.5"/>`;
+    s += `<text x="${L - 6}" y="${Yv(25) + 4}" text-anchor="end" fill="${C.muted}">90 km/h</text><text x="${L - 6}" y="${bot + 4}" text-anchor="end" fill="${C.muted}">0</text><text x="${L + 6}" y="${top - 6}" fill="${C.model}" font-weight="600">speed, from the slope</text>`;
+  }
+  s += `<text x="${(L + W - R) / 2}" y="${H - 8}" text-anchor="middle" fill="${C.muted}">seconds since leaving Station B (${Math.round(REP[REP.length - 1].t)} in all)</text>`;
+  s1.innerHTML = s; c1.textContent = CAP1[step1];
+}
+for (const b of document.querySelectorAll("[data-f1]")) b.addEventListener("click", () => {
+  step1 = +b.dataset.f1; morph = step1 === 1 && !still ? 0 : 1;
+  for (const o of document.querySelectorAll("[data-f1]")) o.setAttribute("aria-pressed", String(o === b));
+  draw1();
+});
+
+// 2. Stands near Station C's dot.
+const f2 = document.getElementById("f2"), s2 = f2.querySelector("svg");
+let stands = [], shown = 0;
+const collect = () => { stands = Array.from({ length: 70 }, () => { const six = rnd() < 0.25; return { x: (six ? -141 : -73) + (rnd() < 0.06 ? -40 - 50 * rnd() : 6 * gauss()), six }; }); shown = still ? stands.length : 0; };
+collect(); shown = stands.length;
+const median = (a) => { const s = [...a].sort((p, q) => p - q); return s.length ? s[Math.floor(s.length / 2)] : NaN; };
+function draw2() {
+  const [W, H] = size(f2); if (!W) return;
+  const C = { rail: css("--rail"), ink: css("--ink"), muted: css("--muted"), go: css("--go"), panel: css("--panel"), a: css("--a"), six: css("--acc"), twelve: css("--model") };
+  const L = 20, R = 20, X = (x) => L + (x + 230) / 270 * (W - L - R), base = H - 84;
+  let s = `<rect x="${X(-170)}" y="${base + 8}" width="${X(15) - X(-170)}" height="10" rx="3" fill="${C.rail}"/><text x="${X(-90)}" y="${base + 36}" text-anchor="middle" fill="${C.muted}">platform</text>`;
+  s += `<line x1="0" x2="${W}" y1="${base}" y2="${base}" stroke="${C.ink}" stroke-width="3"/>`;
+  s += `<circle cx="${X(0)}" cy="${base}" r="8" fill="${C.panel}" stroke="${C.go}" stroke-width="3.5"/>`;
+  s += `<text x="${X(0) + 12}" y="${base + 36}" text-anchor="end" font-weight="600">C's dot</text><text x="${X(0) + 12}" y="${base + 56}" text-anchor="end" fill="${C.a}" font-weight="600">where Option A stops</text>`;
+  const col = {}, dotR = Math.max(3.5, Math.min(6, W / 150)), gap = dotR * 2.2;
+  stands.slice(0, Math.floor(shown)).forEach((d) => { const bin = Math.round(X(d.x) / gap); col[bin] = (col[bin] || 0) + 1; s += `<circle cx="${bin * gap}" cy="${base - 10 - (col[bin] - 1) * gap}" r="${dotR}" fill="${d.six ? C.six : C.twelve}" opacity=".85"/>`; });
+  if (shown >= stands.length) {
+    for (const six of [false, true]) {
+      const m = median(stands.filter((d) => d.six === six).map((d) => d.x)), x = X(m), c = six ? C.six : C.twelve;
+      s += `<line x1="${x}" x2="${x}" y1="28" y2="${base}" stroke="${c}" stroke-width="2.5" stroke-dasharray="5 4"/><text x="${x + (six ? -6 : 6)}" y="20" text-anchor="${six ? "end" : "start"}" font-weight="600" fill="${c}">${six ? "6" : "12"} coaches: ${String(Math.round(m)).replace("-", "−")} m</text>`;
+    }
+  }
+  s2.innerHTML = s;
+  document.getElementById("c2").textContent = shown >= stands.length ? `${stands.length} stands, in metres from the dot. Each length gets its median; the few trains held short at a signal (the stragglers on the left) barely move it.` : `Collecting stands: ${Math.floor(shown)} of ${stands.length}`;
+}
+document.getElementById("r2").addEventListener("click", () => { collect(); draw2(); });
+
+// 3. Speed by position.
+const f3 = document.getElementById("f3"), s3 = f3.querySelector("svg"), N3 = [3, 10, 25, 60, 150];
+const BIN = 25, NB = Math.ceil(LEN / BIN);
+const samples = TRIPS.map((tr) => Array.from({ length: NB }, (_, k) => { const s = k * BIN; const i = Math.min(tr.S.length - 1, Math.round(s / 2)); return s > tr.S[tr.S.length - 1] ? 0 : Math.max(0, tr.V[i] + 0.7 * gauss()); }));
+function learned(n) {
+  const raw = Array.from({ length: NB }, (_, k) => median(samples.slice(0, n).map((t) => t[k])));
+  const smooth = raw.map((v, k) => (raw[Math.max(0, k - 1)] + 2 * v + raw[Math.min(NB - 1, k + 1)]) / 4);
+  return smooth.map((v, k) => (n * v + 8 * template(k * BIN)) / (n + 8));
+}
+let n3 = 60, show3 = 150;
+function draw3() {
+  const [W, H] = size(f3); if (!W) return;
+  const L = 52, R = 14, Tp = 14, B = 30, X = (s) => L + s / LEN * (W - L - R), Y = (v) => Tp + (1 - v / 32) * (H - Tp - B);
+  let s = "";
+  for (const k of [0, 30, 60, 90, 110]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(k / 3.6)}" y2="${Y(k / 3.6)}" stroke="${css("--rail")}"/><text x="${L - 6}" y="${Y(k / 3.6) + 4}" text-anchor="end" fill="${css("--muted")}">${k}</text>`;
+  s += `<text x="${L + 4}" y="${Tp + 10}" fill="${css("--muted")}">km/h</text>`;
+  s += `<rect x="${X(1450)}" y="${Tp}" width="${X(1650) - X(1450)}" height="${H - Tp - B}" fill="${css("--rail")}" opacity=".35"/><text x="${X(1550)}" y="${H - 8}" text-anchor="middle" fill="${css("--muted")}">curve</text>`;
+  s += `<text x="${L}" y="${H - 8}" fill="${css("--muted")}">Station B</text><text x="${W - R}" y="${H - 8}" text-anchor="end" fill="${css("--muted")}">C</text>`;
+  const line = (arr, col, w, op = 1) => { let p = ""; arr.forEach((v, k) => { p += `${p ? "L" : "M"}${X(k * BIN).toFixed(1)} ${Y(v).toFixed(1)}`; }); return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" opacity="${op}" stroke-linejoin="round"/>`; };
+  const ink = css("--ink");
+  for (let i = 0; i < Math.min(n3, show3); i++) s += line(samples[i], ink, 1, n3 > 30 ? 0.12 : 0.3);
+  s += line(Array.from({ length: NB }, (_, k) => template(k * BIN)), css("--typ"), 2.5);
+  if (show3 >= Math.min(n3, 150)) s += line(learned(n3), css("--go"), 4);
+  s3.innerHTML = s;
+  const w = n3 / (n3 + 8);
+  document.getElementById("c3").textContent = `${n3} trips: ${Math.round(w * 100)}% data, ${Math.round((1 - w) * 100)}% line-wide shape. ${n3 < 10 ? "Too few to trust: the curve leans on the simple shape and barely sees the slow curve." : "Enough: the slow curve and the real braking show plainly."}`;
+}
+document.getElementById("n3").addEventListener("input", (e) => { n3 = N3[+e.target.value]; document.getElementById("n3v").textContent = n3; show3 = 150; draw3(); });
+
+// 4. Standing times.
+const DW = [["20 s", 4, 12], ["30 s", 14, 34], ["40 s", 30, 32], ["50 s", 26, 14], ["60 s", 15, 6], ["90 s+", 11, 2]];
+document.getElementById("hist").innerHTML = DW.map(([l, rush, rest], i) => `<div class="hrow"><span>${l}</span><div><div class="hb" style="--c:var(--go);width:${rush * 2.6}%;transition-delay:${i * 90}ms"></div></div><div><div class="hb" style="--c:var(--typ);width:${rest * 2.6}%;transition-delay:${i * 90}ms"></div></div></div>`).join("");
+if (still) document.getElementById("hist").classList.add("on");
+
+// 5. The roll-forward.
+const f5 = document.getElementById("f5"), s5 = f5.querySelector("svg"), f5b = document.getElementById("f5b"), s5b = f5b.querySelector("svg");
+const SC = { run: { s0: 700 }, in: { s0: 2350 }, out: { s0: 40 } };
+let sc = "in", pace = 1.05, tau = still ? 25 : 0, play5 = !still;
+function roll(s0, v0, secs, rule) {
+  let s = s0, v = v0; const path = [[0, s, v]];
+  for (let t = 0.5; t <= secs + 1e-9; t += 0.5) {
+    // Option A, as in the earlier page: keep the last speed (or speed up gently when leaving), brake gently for the dot, stop at the dot.
+    if (rule.optionA) { const room = 3000 - s, need = room > 0.3 ? v * v / (2 * room) : 99; if (room <= 0.3) v = 0; else if (need >= 0.3) v = Math.max(0, v - need * 0.5); else if (rule.leaving) v = Math.min(33, v + 0.4 * 0.5); }
+    else { const drift = 1 + (rule.r - 1) * Math.exp(-t / 60); v = Math.min(drift * usual(s), v + rule.a * 0.5, Math.sqrt(2 * rule.b * Math.max(rule.stop - s, 0))); }
+    s = Math.min(rule.optionA ? 3000 : rule.stop, s + v * 0.5); path.push([t, s, v]);
+  }
+  return path;
+}
+let P = {};
+const estPace = () => 1 + (pace - 1) * 0.9;
+function setup5() {
+  const real = { r: pace, a: 0.47, b: 0.62, stop: STOP - 2 }, est = { r: estPace(), a: A0, b: B0, stop: STOP };
+  const s0 = SC[sc].s0, v0 = sc === "out" ? 4 : Math.min(pace * usual(s0), Math.sqrt(2 * real.b * (real.stop - s0)));
+  P = { s0, v0, real: roll(s0, v0, 40, real), model: roll(s0, v0 * 0.98, 40, est), a: roll(s0, v0, 40, { optionA: true, leaving: sc === "out" }) };
+  const took = 13.3 / estPace();
+  document.getElementById("pacec").textContent = `Its last stretch between reports took ${took.toFixed(1)} s where the speed table says 13.3 s, so its pace is about ${estPace().toFixed(2)}.`;
+}
+const atT = (path, t) => path[Math.min(path.length - 1, Math.round(t / 0.5))];
+function draw5() {
+  const [W, H] = size(f5); if (!W) return;
+  const C = { rail: css("--rail"), muted: css("--muted"), typ: css("--typ"), acc: css("--acc"), brk: css("--brk"), model: css("--model"), go: css("--go"), bg: css("--bg"), new: css("--new"), a: css("--a"), ink: css("--ink") };
+  const L = 50, R = 14, Tp = 16, B = 30, lo = Math.max(0, P.s0 - 150), hi = Math.min(3000, P.s0 + 1150);
+  const X = (s) => L + (s - lo) / (hi - lo) * (W - L - R), Y = (v) => Tp + (1 - v / 34) * (H - Tp - B);
+  let s = "";
+  for (const k of [0, 40, 80, 120]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(k / 3.6)}" y2="${Y(k / 3.6)}" stroke="${C.rail}"/><text x="${L - 6}" y="${Y(k / 3.6) + 4}" text-anchor="end" fill="${C.muted}">${k}</text>`;
+  s += `<text x="${L + 4}" y="${Tp + 10}" fill="${C.muted}">km/h</text>`;
+  // The pace limit drifts back to 1 with time, so it's drawn at the moment the path passes each point.
+  const tAt = (x) => { const k = P.model.findIndex((q) => q[1] >= x); return k < 0 ? 40 : P.model[k][0]; };
+  const drift = (x) => 1 + (estPace() - 1) * Math.exp(-tAt(x) / 60);
+  const curve = (f, col, dash, w = 2.5) => { let p = "", pen = false; for (let x = lo; x <= hi; x += (hi - lo) / 240) { const v = f(x); if (Number.isFinite(v) && v <= 34) { p += `${pen ? "L" : "M"}${X(x).toFixed(1)} ${Y(v).toFixed(1)}`; pen = true; } else pen = false; } return `<path d="${p}" fill="none" stroke="${col}" stroke-width="${w}" ${dash ? 'stroke-dasharray="7 6"' : ""}/>`; };
+  s += curve((x) => drift(x) * usual(x), C.typ, true);
+  s += curve((x) => (x >= P.s0 ? Math.sqrt(P.v0 * P.v0 * 0.96 + 2 * A0 * (x - P.s0)) : NaN), C.acc, true);
+  s += curve((x) => (x < STOP ? Math.sqrt(2 * B0 * (STOP - x)) : NaN), C.brk, true);
+  if (STOP > lo && STOP < hi) s += `<line x1="${X(STOP)}" x2="${X(STOP)}" y1="${Tp}" y2="${H - B}" stroke="${C.brk}" stroke-width="1.5"/><text x="${X(STOP) - 5}" y="${Tp + 26}" text-anchor="end" fill="${C.brk}" font-weight="600">real stopping point</text>`;
+  let p = ""; for (const [, x, v] of P.model) p += `${p ? "L" : "M"}${X(x).toFixed(1)} ${Y(v).toFixed(1)}`;
+  s += `<path d="${p}" fill="none" stroke="${C.model}" stroke-width="5" stroke-linecap="round" opacity=".9"/>`;
+  const m = atT(P.model, tau), r = atT(P.real, tau);
+  s += `<circle cx="${X(P.s0)}" cy="${Y(P.v0)}" r="6" fill="${C.new}" stroke="${C.bg}" stroke-width="2"/>`;
+  s += `<circle cx="${X(r[1])}" cy="${Y(r[2])}" r="7" fill="${C.go}" stroke="${C.bg}" stroke-width="2"/><circle cx="${X(m[1])}" cy="${Y(m[2])}" r="8" fill="${C.model}" stroke="${C.bg}" stroke-width="2"/>`;
+  s += `<text x="${L + (W - L - R) / 2}" y="${H - 8}" text-anchor="middle" fill="${C.muted}">metres from Station B</text>`;
+  s5.innerHTML = s;
+  // The track strip.
+  const [W2, H2] = size(f5b), lo2 = P.s0 - 120, hi2 = P.s0 + 1100, X2 = (x) => 14 + (x - lo2) / (hi2 - lo2) * (W2 - 28);
+  const lanes = [["Real train", P.real, C.go], ["Layer 1", P.model, C.model], ["Option A", P.a, C.a]];
+  let t2 = "";
+  for (const [x, name] of [[0, "B's dot"], [3000, "C's dot"]]) if (x > lo2 && x < hi2) { const left = X2(x) < W2 / 2; t2 += `<line x1="${X2(x)}" x2="${X2(x)}" y1="14" y2="${H2 - 6}" stroke="${C.muted}" stroke-width="1.5" stroke-dasharray="3 5"/><text x="${X2(x) + (left ? 5 : -5)}" y="${H2 - 6}" text-anchor="${left ? "start" : "end"}" fill="${C.muted}" style="stroke:${C.bg}">${name}</text>`; }
+  t2 += `<line x1="${X2(P.s0)}" x2="${X2(P.s0)}" y1="4" y2="${H2 - 22}" stroke="${C.new}" stroke-width="2.5"/><text x="${X2(P.s0) + 5}" y="14" fill="${C.new}" font-weight="600" style="stroke:${C.bg}">GO's report</text>`;
+  lanes.forEach(([name, path, c], i) => {
+    const y = 30 + i * 36, x = atT(path, tau)[1];
+    t2 += `<line x1="0" x2="${W2}" y1="${y}" y2="${y}" stroke="${C.rail}" stroke-width="3"/>`;
+    t2 += `<rect x="${X2(x - 110)}" y="${y - 7}" width="${X2(x) - X2(x - 110)}" height="14" rx="7" fill="${c}"/><path d="M${X2(x) + 2} ${y - 8}L${X2(x) + 13} ${y}L${X2(x) + 2} ${y + 8}Z" fill="${c}"/>`;
+    t2 += `<text x="${W2 - 14}" y="${y - 10}" text-anchor="end" fill="${c}" font-weight="600" style="stroke:${C.bg}">${name}</text>`;
+  });
+  s5b.innerHTML = t2;
+  const say = (e) => (Math.abs(e) < 3 ? ["on the train", "within 3 m"] : [`${Math.round(Math.abs(e))} m`, e < 0 ? "behind the train" : "ahead of the train"]);
+  for (const [id, val] of [["m", m[1] - r[1]], ["a", atT(P.a, tau)[1] - r[1]], ["n", P.s0 - r[1]]]) { const [a, b] = say(val); document.getElementById("g" + id).textContent = a; document.getElementById("s" + id).textContent = b; }
+  document.getElementById("c5").textContent = `${tau.toFixed(1)} s after GO's report (gold). Violet: Layer 1's path, the lowest of the three dashed limits. Green: where the train really is, at ${Math.round(r[2] * 3.6)} km/h.`;
+}
+for (const b of document.querySelectorAll("[data-sc]")) b.addEventListener("click", () => { sc = b.dataset.sc; tau = 0; for (const o of document.querySelectorAll("[data-sc]")) o.setAttribute("aria-pressed", String(o === b)); setup5(); draw5(); });
+document.getElementById("pace").addEventListener("input", (e) => { pace = +e.target.value; document.getElementById("pacev").textContent = pace.toFixed(2); setup5(); draw5(); });
+const p5 = document.getElementById("p5"); p5.textContent = play5 ? "Pause" : "Play";
+p5.addEventListener("click", () => { play5 = !play5; p5.textContent = play5 ? "Pause" : "Play"; });
+setup5();
+
+// Animations.
+let last = null;
+function frame(now) {
+  const dt = last == null ? 0 : Math.min(0.1, (now - last) / 1000); last = now;
+  if (morph < 1) { morph = Math.min(1, morph + dt * 1.2); draw1(); }
+  if (shown < stands.length) { shown = Math.min(stands.length, shown + dt * 40); if (Math.floor(shown) !== Math.floor(shown - dt * 40) || shown >= stands.length) draw2(); }
+  if (show3 < 150) { show3 = Math.min(150, show3 + dt * 60); draw3(); }
+  if (play5 && vis5) { tau += dt * 2.5; if (tau > 40) tau = 0; draw5(); }
+  requestAnimationFrame(frame);
+}
+let vis5 = false;
+const once = new Set();
+const io = new IntersectionObserver((es) => {
+  for (const e of es) {
+    const id = e.target.id;
+    if (id === "f5") vis5 = e.isIntersecting;
+    if (!e.isIntersecting || once.has(id)) continue;
+    once.add(id);
+    if (still) continue;
+    if (id === "f2") shown = 0;
+    if (id === "f3") show3 = 0;
+    if (id === "f4") document.getElementById("hist").classList.add("on");
+  }
+}, { threshold: 0.3 });
+for (const id of ["f2", "f3", "f4", "f5"]) io.observe(document.getElementById(id));
+const ros = [watch(f1, draw1), watch(f2, draw2), watch(f3, draw3), watch(f5, draw5), watch(f5b, draw5)];
+const redraw = () => { draw1(); draw2(); draw3(); draw5(); };
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", redraw);
+new MutationObserver(redraw).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
