@@ -92,9 +92,13 @@ const upstream = async (path) => {
   if (!trip) return null;
   return { Metadata: { ErrorCode: "200" }, Trips: [{ Number: match[2], Stops: trip.stops ?? trip.codes.map((code) => ({ Code: code })) }] };
 };
-const observer = ({ model, error, phase, line, time, age }) => {
+/** How far past the station before a train leaving one is: the bands its errors are also totalled by. */
+const outBand = (metres) => (metres < 250 ? "0-250" : metres < 500 ? "250-500" : metres < 1000 ? "500-1000" : "1000-1500");
+const observer = ({ model, error, phase, line, time, age, sincePrevious }) => {
   const size = Math.abs(error);
-  for (const key of [`${model}|all`, `${model}|phase|${phase}`, `${model}|line|${line}`, `${model}|hour|${torontoHour(time)}`, `${model}|when|${when(time)}`]) {
+  const keys = [`${model}|all`, `${model}|phase|${phase}`, `${model}|line|${line}`, `${model}|hour|${torontoHour(time)}`, `${model}|when|${when(time)}`];
+  if (phase === "out" && Number.isFinite(sincePrevious)) keys.push(`${model}|out|${outBand(sincePrevious)}`);
+  for (const key of keys) {
     const g = group(key);
     g.n++;
     g.abs += size;

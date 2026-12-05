@@ -465,7 +465,8 @@ class Watched {
       const value = moment.drawn[model];
       if (!Number.isFinite(value)) continue;
       const error = value - real;
-      this.observer?.({ model, error, phase, line: this.line, time: moment.time, trip: this.trip, age: moment.age, real, value });
+      this.observer?.({ model, error, phase, line: this.line, time: moment.time, trip: this.trip, age: moment.age, real, value,
+        sincePrevious, toNext });
       const key = `${minute}|${phase}|${model}`;
       let group = this.groups.get(key);
       if (!group) {
