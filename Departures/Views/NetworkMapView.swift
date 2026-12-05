@@ -1294,7 +1294,7 @@ struct NetworkMapView: UIViewRepresentable {
                 endedAt[trip.id] = since
                 if now.timeIntervalSince(since) > TrainState.lingerAtEnd { return nil }
             }
-            return spot(on: run, at: position, number: trip.tripNumber)
+            return spot(on: run, at: position, number: trip.tripNumber, line: line)
         }
 
         /// Moves a train's marker to where it is now. `gliding` (see
@@ -1313,8 +1313,8 @@ struct NetworkMapView: UIViewRepresentable {
             }
         }
 
-        /// Where `position` is on the map, with train `number` to scale there.
-        private func spot(on run: TrainRun, at position: TrainReplay.Position, number: String) -> Spot? {
+        /// Where `position` is on the map, with train `number` (on `line`) to scale there.
+        private func spot(on run: TrainRun, at position: TrainReplay.Position, number: String, line: String) -> Spot? {
             let reached = position.isAt ? position.stop : max(position.stop - 1, 0)
             // Away from its track (a yard, a detour): just where the report has it.
             if let away = position.away {
@@ -1324,18 +1324,20 @@ struct NetworkMapView: UIViewRepresentable {
             guard let placed = run.point(at: position.distance) else { return nil }
             var spot = Spot(point: placed.point, heading: placed.heading, reached: reached, next: position.stop,
                             speed: position.speed, isLive: position.isLive, along: position.distance)
-            spot.model = TrainModel(consist: consist(of: number, on: run), anchor: position.distance, on: run)
+            spot.model = TrainModel(consist: consist(of: number, line: line, on: run), anchor: position.distance, on: run)
             return spot
         }
 
-        /// Which end each run's trains have their locomotive at, by its stops.
+        /// Which end each run's trains have their locomotive at, by its line and stops.
         private var locomotiveLeads: [String: Bool] = [:]
 
-        /// Train `number` as it's made up on `run`: as many coaches as GO says it has
-        /// (a full-length train when it doesn't say), its locomotive at the Union end.
-        private func consist(of number: String, on run: TrainRun) -> TrainConsist {
-            let key = run.codes.joined(separator: ",")
-            let leads = locomotiveLeads[key] ?? TrainConsist.locomotiveLeads(codes: run.codes) { geometry.station($0) }
+        /// Train `number` as it's made up on `line`'s `run`: as many coaches as GO says
+        /// it has (a full-length train when it doesn't say), its locomotive at its east
+        /// end as at Union (see `TrainConsist`).
+        private func consist(of number: String, line: String, on run: TrainRun) -> TrainConsist {
+            let key = "\(line)|" + run.codes.joined(separator: ",")
+            let leads = locomotiveLeads[key]
+                ?? TrainConsist.locomotiveLeads(line: line, codes: run.codes) { geometry.station($0) }
             locomotiveLeads[key] = leads
             return TrainConsist(coaches: LiveTrains.shared.latest(number)?.cars, locomotiveLeads: leads)
         }
@@ -1456,7 +1458,7 @@ struct NetworkMapView: UIViewRepresentable {
                 return
             }
             let drawn = settled(position, for: "tracked")
-            trackedSpot = spot(on: run, at: drawn, number: trip.tripNumber)
+            trackedSpot = spot(on: run, at: drawn, number: trip.tripNumber, line: line)
             // How fast it's going, for its stops to show, while it's in service: not
             // standing at its first stop or its last. (Only ever measured: none while
             // it's drawn by its times.)
