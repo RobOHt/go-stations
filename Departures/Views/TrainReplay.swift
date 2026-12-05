@@ -224,10 +224,16 @@ struct TrainRun {
 ///
 /// GO's GPS fix of a train is its locomotive's, so the train is laid out from
 /// there: the locomotive centred on the fix, its coaches stretching back along the
-/// track from it. GO keeps its locomotives at the Union end of their trains (a
-/// train sets off from Union cab car first and comes back locomotive first), so
-/// heading for Union the coaches trail behind the fix, and heading away from it
-/// they run on ahead of it.
+/// track from it, or on ahead of it when the locomotive is pushing.
+///
+/// GO's locomotives are at the east end of their trains as they stand at Union:
+/// trains aren't turned, and the corridor through Union runs east and west. So on
+/// the lines that leave Union westward (Lakeshore West, Milton, Kitchener, Barrie)
+/// the locomotive is at the Union end, leading the train in and pushing it out; on
+/// those that leave eastward (Lakeshore East, Stouffville, Richmond Hill) it's at
+/// the far end, leading the train out and pushing it in. The watcher's archive
+/// shows it: going either way, trains stop with the fix at the same end of the
+/// platform, past a station's spot one way and short of it the other.
 ///
 /// GO's feeds give how many coaches each train has (Service at a Glance's `Cars`)
 /// but not their lengths or the locomotive's, nor which end it's at (its consist
@@ -260,13 +266,15 @@ struct TrainConsist: Equatable, Sendable {
     static let locomotiveHeight = 4.6
     /// Coaches for a train GO doesn't say how many it has: a full-length train.
     static let usualCoaches = 12
-    /// Union Station's code: the end GO keeps its locomotives at.
+    /// Union Station's code.
     static let union = "UN"
+    /// The lines whose trains leave Union heading east, and so have their
+    /// locomotive at the far end from Union.
+    static let leaveUnionEastward: Set<String> = ["LE", "ST", "RH"]
 
     /// How many coaches, the cab car one of them.
     let coaches: Int
-    /// The locomotive is at the front (the train's heading for Union), rather than
-    /// pushing from the back.
+    /// The locomotive is at the front, rather than pushing from the back.
     let locomotiveLeads: Bool
 
     init(coaches: Int?, locomotiveLeads: Bool) {
@@ -283,7 +291,7 @@ struct TrainConsist: Equatable, Sendable {
     func vehicles(at anchor: Double) -> [Vehicle] {
         let half = Self.locomotiveLength / 2
         var vehicles = [Vehicle(kind: .locomotive, from: anchor - half, to: anchor + half, leadsAhead: locomotiveLeads)]
-        // The coaches run on from the locomotive's inner end, away from Union.
+        // The coaches run on from the locomotive's inner end.
         let step = locomotiveLeads ? -Self.coachLength : Self.coachLength
         var end = locomotiveLeads ? anchor - half : anchor + half
         for index in 0..<coaches {
@@ -296,10 +304,21 @@ struct TrainConsist: Equatable, Sendable {
         return vehicles
     }
 
-    /// Whether a train on a run through `codes` has its locomotive at the front: it
-    /// ends nearer Union than it starts (by `station`'s positions). Unknown: at the
-    /// front.
-    static func locomotiveLeads(codes: [String], station: (String) -> TrackGeometry.Point?) -> Bool {
+    /// Whether a train on `line` running through `codes` has its locomotive at the
+    /// front: at the east end as at Union (see above), so heading for Union on a line
+    /// that leaves it westward, or away from Union on one that leaves it eastward. A
+    /// run through Union has it in front going east. (By `station`'s positions.)
+    static func locomotiveLeads(line: String, codes: [String], station: (String) -> TrackGeometry.Point?) -> Bool {
+        if let at = codes.firstIndex(of: union), at > 0, at < codes.count - 1,
+           let before = station(codes[at - 1]), let after = station(codes[at + 1]) {
+            return after.x > before.x
+        }
+        return headsForUnion(codes: codes, station: station) != leaveUnionEastward.contains(line)
+    }
+
+    /// Whether a run through `codes` heads for Union: it ends there, or nearer it
+    /// than it starts. Unknown: it does.
+    static func headsForUnion(codes: [String], station: (String) -> TrackGeometry.Point?) -> Bool {
         guard let first = codes.first, let last = codes.last else { return true }
         if last == union { return true }
         if first == union { return false }

@@ -3,24 +3,92 @@ import Testing
 @testable import Departures
 
 /// How a train is laid out to scale on the map: its locomotive where GO's GPS has
-/// it, at the Union end, and its coaches stretching away from Union behind it.
+/// it, at the train's east end as at Union, and its coaches stretching on from it.
 @Suite("A train to scale")
 struct TrainConsistTests {
     typealias Point = TrackGeometry.Point
 
-    /// Union at the origin, Exhibition 2 km west of it, Port Credit 18 km west.
+    /// Union at the origin; Exhibition 2 km west of it and Port Credit 18 km west;
+    /// Danforth 6 km east and Pickering 34 km east; Oriole 15 km north.
     static let places: [String: Point] = [
         "UN": Point(x: 0, y: 0), "EX": Point(x: -2_000, y: 0), "PO": Point(x: -18_000, y: 0),
+        "DA": Point(x: 6_000, y: 500), "PI": Point(x: 34_000, y: 4_000), "OR": Point(x: 800, y: 15_000),
     ]
 
-    @Test("heading for Union the locomotive leads; leaving Union it pushes from the back")
-    func whichEnd() {
-        let station = { (code: String) in Self.places[code] }
-        #expect(TrainConsist.locomotiveLeads(codes: ["PO", "EX", "UN"], station: station))
-        #expect(!TrainConsist.locomotiveLeads(codes: ["UN", "EX", "PO"], station: station))
+    static func leads(_ line: String, _ codes: [String]) -> Bool {
+        TrainConsist.locomotiveLeads(line: line, codes: codes) { Self.places[$0] }
+    }
+
+    @Test("on a line that leaves Union westward, the locomotive leads in and pushes out")
+    func westOfUnion() {
+        #expect(Self.leads("LW", ["PO", "EX", "UN"]))
+        #expect(!Self.leads("LW", ["UN", "EX", "PO"]))
         // A run that doesn't reach Union: by which end is nearer it.
-        #expect(TrainConsist.locomotiveLeads(codes: ["PO", "EX"], station: station))
-        #expect(!TrainConsist.locomotiveLeads(codes: ["EX", "PO"], station: station))
+        #expect(Self.leads("LW", ["PO", "EX"]))
+        #expect(!Self.leads("LW", ["EX", "PO"]))
+        for line in ["MI", "KI", "BR"] {
+            #expect(Self.leads(line, ["PO", "EX", "UN"]), "\(line) in")
+            #expect(!Self.leads(line, ["UN", "EX", "PO"]), "\(line) out")
+        }
+    }
+
+    @Test("on a line that leaves Union eastward, the locomotive leads out and pushes in")
+    func eastOfUnion() {
+        #expect(Self.leads("LE", ["UN", "DA", "PI"]))
+        #expect(!Self.leads("LE", ["PI", "DA", "UN"]))
+        #expect(!Self.leads("LE", ["PI", "DA"]))
+        #expect(Self.leads("LE", ["DA", "PI"]))
+        // Richmond Hill and Stouffville trains leave Union east before they turn north.
+        #expect(Self.leads("RH", ["UN", "OR"]))
+        #expect(!Self.leads("RH", ["OR", "UN"]))
+        #expect(Self.leads("ST", ["UN", "DA"]))
+        #expect(!Self.leads("ST", ["DA", "UN"]))
+    }
+
+    @Test("a train running through Union has its locomotive in front going east")
+    func throughUnion() {
+        #expect(Self.leads("LW", ["EX", "UN", "DA"]))
+        #expect(Self.leads("LE", ["EX", "UN", "DA"]))
+        #expect(!Self.leads("LW", ["DA", "UN", "EX"]))
+        #expect(!Self.leads("LE", ["DA", "UN", "EX"]))
+    }
+
+    /// The tables learned from the watcher's archive say where trains stop at each
+    /// station going each way (`stops`: the median of GO's fix less the station's
+    /// spot along the run, so positive past it). With the locomotive in front, a
+    /// train stopped at the platform has its fix past the spot; pushing, short of it.
+    @Test("the archive agrees: on every line and pattern, trains stop with GO's fix where the locomotive is")
+    @MainActor
+    func archiveAgrees() throws {
+        let url = try #require(Bundle.main.url(forResource: "speed-profile", withExtension: "json"))
+        let tables = try #require(try JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        let stops = try #require(tables["stops"] as? [String: [Any]])
+        let geometry = StartupStation.geometry
+        var checked: Set<String> = []
+        for line in RailNetwork.shared.lines {
+            for pattern in line.patterns where pattern.count >= 3 {
+                for codes in [pattern, Array(pattern.reversed())] {
+                    let run = TrainRun(line: line.code, codes: codes, geometry: geometry)
+                    var stands: [Double] = []
+                    for (k, code) in codes.enumerated() {
+                        let entry = stops["\(line.code)|\(code)|\(SpeedProfile.way(on: run, at: k))"] ?? []
+                        if entry.count >= 2, let rel = (entry[0] as? NSNumber)?.doubleValue,
+                           let count = (entry[1] as? NSNumber)?.intValue, count >= 5 {
+                            stands.append(rel)
+                        }
+                    }
+                    guard stands.count >= 3 else { continue }
+                    let sorted = stands.sorted()
+                    let half = sorted.count / 2
+                    let median = sorted.count % 2 == 1 ? sorted[half] : (sorted[half - 1] + sorted[half]) / 2
+                    let leads = TrainConsist.locomotiveLeads(line: line.code, codes: codes) { geometry.station($0) }
+                    #expect((median > 0) == leads,
+                            "\(line.code) \(codes.first ?? "") to \(codes.last ?? ""): stops \(Int(median)) m from the spot")
+                    checked.insert(line.code)
+                }
+            }
+        }
+        #expect(checked.isSuperset(of: ["LW", "MI", "KI", "BR", "RH", "ST", "LE"]), "checked \(checked.sorted())")
     }
 
     @Test("the coaches trail behind a locomotive that leads, and run on ahead of one that pushes")
