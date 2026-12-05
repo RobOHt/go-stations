@@ -58,12 +58,15 @@ struct SpeedProfile: Sendable {
 
     /// How a train is drawn with it, as the watcher's `PROFILE` (worker/src/watch.js): from the
     /// share of the usual speed it's doing now, drifting to its pace over 2 minutes, at 97% of
-    /// that. (Chosen on days held out of its learning: the closest of the settings tried that
-    /// was ahead of the train no more often than carrying it on at its last speed.)
+    /// that; just set off from a station, at its pace since, half trusted at 100 m of it.
+    /// (Chosen on days held out of its learning: the closest of the settings tried that was
+    /// ahead of the train no more often than carrying it on at its last speed.)
     struct Options: Sendable {
         var pace = true
         var lean = 0.97
         var instant = 120.0
+        /// Just set off: at its pace since, trusted half at this many metres of it (0: the usual speeds).
+        var setPace = 100.0
     }
 
     struct LineRates: Sendable, Equatable {
@@ -302,9 +305,11 @@ struct SpeedProfile: Sendable {
             let k = next - 1
             let usual = self.usual(k, s)
             // Just set off from the stop before: going the speed trains have this far out (its
-            // reports, from a standstill, would make it a crawl).
+            // reports, from a standstill, would make it a crawl), at its pace since it set off.
             if s - stops[k] < SpeedProfile.setOff, SpeedProfile.stood(samples, at: stops[k]) {
-                return Start(s: s, v: options.lean * usual, next: next, lean: options.lean, moving: true, setOff: true)
+                let r = options.setPace > 0 ? setOffPace(samples, k, trust: options.setPace) : 1
+                return Start(s: s, v: options.lean * r * usual, next: next, pace: r, lean: options.lean, now: r,
+                             moving: true, setOff: true)
             }
             let pace = options.pace ? self.pace(samples) : 1
             let before = samples.count >= 2 ? samples[samples.count - 2] : nil
@@ -359,6 +364,30 @@ struct SpeedProfile: Sendable {
             let measured = SpeedProfile.clamp(usual / real, SpeedProfile.paceMin, SpeedProfile.paceMax)
             let trust = metres / (metres + SpeedProfile.paceTrust)
             return 1 + (measured - 1) * trust
+        }
+
+        /// How fast a train that's just set off from stop `k` has gone against the usual speeds
+        /// since: as `pace`, over its stretches between reports after its last report standing
+        /// (not the stretch it set off in, which takes in some of the stand), trusted half at
+        /// `trust` metres of them. 1 before it has one.
+        func setOffPace(_ samples: [TrainReplay.Sample], _ k: Int, trust: Double) -> Double {
+            guard !samples.isEmpty else { return 1 }
+            var i = samples.count - 1
+            while i > 0, samples[i].distance - samples[i - 1].distance >= SpeedProfile.wobble { i -= 1 }
+            var usual = 0.0, real = 0.0, metres = 0.0
+            var j = i + 1
+            while j < samples.count - 1 {
+                defer { j += 1 }
+                let a = samples[j], b = samples[j + 1]
+                let ds = b.distance - a.distance, dt = b.time - a.time
+                if ds < SpeedProfile.wobble || !(dt > 0) || dt > 45 { continue }
+                usual += usualTime(k, a.distance, b.distance)
+                real += dt
+                metres += ds
+            }
+            guard real > 0, usual > 0 else { return 1 }
+            let measured = SpeedProfile.clamp(usual / real, SpeedProfile.paceMin, SpeedProfile.paceMax)
+            return 1 + (measured - 1) * (metres / (metres + trust))
         }
 
         /// The train rolled on from `from`: where it is every `step` seconds from its report's

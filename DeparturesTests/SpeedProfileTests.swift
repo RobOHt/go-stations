@@ -91,6 +91,28 @@ struct SpeedProfileTests {
         }
     }
 
+    @Test("just set off slower than usual: rolled on at its pace since, not the usual speed")
+    func settingOffSlowly() {
+        let stand = Self.plan.stops[1]
+        // Off at 0.35 m/s² where the line's usual is 0.5.
+        let at = { (t: Double) in t <= 60 ? stand : stand + 0.175 * (t - 60) * (t - 60) }
+        let samples = Self.samples(([0, 10, 20, 30, 40, 50, 60, 70, 80, 90] as [Double]).map { (time: $0, distance: at($0)) })
+        let start = Self.plan.start(samples, TrainReplay.slopes(samples), moving: true, options: Self.options)
+        #expect(start.moving && start.setOff && start.next == 2)
+        #expect(Self.close(start.pace, 0.9005050501181913))
+        #expect(Self.close(start.now, 0.9005050501181913))
+        #expect(Self.close(start.v, 10.962211226282644))
+        let path = Self.plan.roll(start)
+        for (index, expected) in zip([0, 10, 20, 40, 80], [4097.013937790878, 4155.9110754755275, 4224.849991462105, 4393.7868453441315, 4833.925667857643]) {
+            #expect(Self.close(path[index], expected, 1e-6), "\(index) steps on")
+        }
+        // Without its pace since it set off: the usual speed there, faster than this train.
+        var usual = Self.options
+        usual.setPace = 0
+        let atUsual = Self.plan.start(samples, TrainReplay.slopes(samples), moving: true, options: usual)
+        #expect(atUsual.pace == 1 && atUsual.v > start.v)
+    }
+
     @Test("a standing train stays where it is")
     func standing() {
         let samples = Self.samples(([0, 10, 20, 30] as [Double]).map { (time: $0, distance: 1000.0) })
@@ -194,10 +216,10 @@ struct SpeedProfileTests {
             (285, 3951.135838615708),
             (290, 4108.012942324764),
             (295, 4180.961535896701),
-            (300, 4270.292688784508),
-            (305, 4363.146140909745),
-            (310, 4477.9637889047),
-            (315, 4595.013669292861),
+            (300, 4270.162039221801),
+            (305, 4362.932650448965),
+            (310, 4477.8228293003185),
+            (315, 4594.792371554743),
             (320, 4726.657607575278),
             (325, 4847.903233484361),
             (330, 4992.968652656864),

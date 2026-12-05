@@ -102,8 +102,9 @@ first metres. So that trains move rather than jump from one report to the next,
 each is rolled on from its newest report to now by the speed profile
 (`SpeedProfile`): the way trains really move along that stretch, learned from the
 watcher's archive (where they stand at each station, how fast they go every 25 m
-between stops), from the share of the usual speed the train is doing, at 97% of
-it so it leans a little behind; never past where trains really stop, never moving
+between stops), from the share of the usual speed the train is doing (just set
+off, its pace since), at 97% of it so it leans a little behind; never past where
+trains really stop, never moving
 back while the train moves, catching up to each new report over 2 to 6 seconds,
 and a standing train stays put until a report shows it moving. On two days held
 out of its learning it was 16 m from the real train on average, against 111 m for

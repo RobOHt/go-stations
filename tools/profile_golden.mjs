@@ -20,7 +20,7 @@ const tables = { bin: 25, before: 300, lines: { LW: { accel: 0.5, brake: 0.6, to
   stops: { "LW|BB|+": [-80, 40, { 6: -150 }], "LW|AA|+": [-60, 40] }, stretches: { "LW|AA|BB": [30, curve] } };
 const profile = new SpeedProfile(tables);
 const plan = profile.plan(run, "LW", 12);
-const PROFILE = { pace: true, lean: 0.97, instant: 120 };
+const PROFILE = { pace: true, lean: 0.97, instant: 120, setPace: 100 };
 const out = { tables: JSON.stringify(tables), hop, stops: [...plan.stops], usual: {}, a: {}, b: {}, c: [] };
 for (const s of [-100, 100, 1000, 1600, 2500, hop - 300]) out.usual[s] = plan.usual(0, s);
 
@@ -37,6 +37,13 @@ const samplesB = [0, 10, 20, 30, 40, 50, 60, 66, 76].map((t) => ({ time: t, dist
 const startB = plan.start(samplesB, slopes(samplesB), true, PROFILE);
 const rollB = plan.roll(startB);
 out.b = { start: startB, roll: [0, 10, 20, 40, 80].map((i) => rollB[i]) };
+
+// D: stood at BB for a minute, then off at 0.35 m/s² (slower than the line's 0.5), reports every 10 s.
+const atD = (t) => (t <= 60 ? stand : stand + 0.175 * (t - 60) ** 2);
+const samplesD = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90].map((t) => ({ time: t, distance: atD(t) }));
+const startD = plan.start(samplesD, slopes(samplesD), true, PROFILE);
+const rollD = plan.roll(startD);
+out.d = { start: startD, roll: [0, 10, 20, 40, 80].map((i) => rollD[i]) };
 
 // C: a train braking to stand at BB, standing 2 minutes, then off again: fixes every 10 s,
 // each reaching the app 5 s later (at most 12, none older than 5 minutes), drawn every second.
