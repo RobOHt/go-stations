@@ -2,11 +2,11 @@
  "names": {
   "from_fix": "Dead reckoning",
   "profile": "Speed profile",
-  "profile:setlean=0.9": "Speed profile, setlean=0.9",
+  "profile:setpace=100": "Speed profile, setpace=100",
   "profile:setpace=150": "Speed profile, setpace=150",
-  "profile:setpace=150+setlean=0.95": "Speed profile, setpace=150+setlean=0.95",
-  "profile:setpace=300": "Speed profile, setpace=300",
-  "profile:setpace=75": "Speed profile, setpace=75"
+  "profile:setshape=1": "Speed profile, setshape=1",
+  "profile:setshape=1+setpace=100": "Speed profile, setshape=1+setpace=100",
+  "profile:setshape=1+setpace=150": "Speed profile, setshape=1+setpace=150"
  },
  "days": [
   "2026-12-03T00",
@@ -179,7 +179,7 @@
    "backPerHour": 8,
    "lurchesPerHour": 29.4
   },
-  "profile:setpace=75|all": {
+  "profile:setpace=100|all": {
    "seconds": 3587344,
    "mean": 14.3,
    "median": 6,
@@ -191,7 +191,7 @@
    "backPerHour": 8.3,
    "lurchesPerHour": 34.2
   },
-  "profile:setpace=75|phase|stand": {
+  "profile:setpace=100|phase|stand": {
    "seconds": 1176079,
    "mean": 3.3,
    "median": 0,
@@ -203,21 +203,21 @@
    "backPerHour": 21.7,
    "lurchesPerHour": 2.7
   },
-  "profile:setpace=75|line|LW": {
+  "profile:setpace=100|line|LW": {
    "seconds": 1041168,
    "mean": 13.8,
    "median": 6,
    "p90": 32,
-   "signed": -7.6,
+   "signed": -7.5,
    "ahead": 14.4,
    "ahead25": 3.7,
    "over100": 1.4,
    "backPerHour": 7.8,
    "lurchesPerHour": 30.6
   },
-  "profile:setpace=75|hour|19": {
+  "profile:setpace=100|hour|19": {
    "seconds": 186130,
-   "mean": 14.1,
+   "mean": 14.2,
    "median": 7,
    "p90": 32,
    "signed": -7.1,
@@ -227,10 +227,10 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|when|weekday off-peak": {
+  "profile:setpace=100|when|weekday off-peak": {
    "seconds": 1653358,
    "mean": 13.2,
-   "median": 5,
+   "median": 6,
    "p90": 30,
    "signed": -7.8,
    "ahead": 13.8,
@@ -299,185 +299,185 @@
    "backPerHour": 8,
    "lurchesPerHour": 29.5
   },
-  "profile:setpace=300|all": {
+  "profile:setshape=1|all": {
    "seconds": 3587344,
-   "mean": 14.4,
-   "median": 6,
-   "p90": 32,
-   "signed": -7.7,
-   "ahead": 15.4,
-   "ahead25": 3.8,
+   "mean": 14.9,
+   "median": 7,
+   "p90": 34,
+   "signed": -8.3,
+   "ahead": 15.1,
+   "ahead25": 3.7,
    "over100": 1.6,
-   "backPerHour": 8.3,
-   "lurchesPerHour": 34.1
-  },
-  "profile:setpace=300|phase|stand": {
-   "seconds": 1176079,
-   "mean": 3.3,
-   "median": 0,
-   "p90": 4,
-   "signed": -1,
-   "ahead": 4.4,
-   "ahead25": 1.1,
-   "over100": 0.7,
-   "backPerHour": 21.7,
-   "lurchesPerHour": 2.6
-  },
-  "profile:setpace=300|line|LW": {
-   "seconds": 1041168,
-   "mean": 13.9,
-   "median": 6,
-   "p90": 33,
-   "signed": -7.5,
-   "ahead": 14.4,
-   "ahead25": 3.8,
-   "over100": 1.4,
-   "backPerHour": 7.8,
-   "lurchesPerHour": 30.5
-  },
-  "profile:setpace=300|hour|19": {
-   "seconds": 186130,
-   "mean": 14.2,
-   "median": 7,
-   "p90": 32,
-   "signed": -7.1,
-   "ahead": 16.8,
-   "ahead25": 4.2,
-   "over100": 1.7,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=300|when|weekday off-peak": {
-   "seconds": 1653358,
-   "mean": 13.3,
-   "median": 6,
-   "p90": 30,
-   "signed": -7.8,
-   "ahead": 13.9,
-   "ahead25": 3.1,
-   "over100": 1.5,
    "backPerHour": 8,
-   "lurchesPerHour": 29.5
+   "lurchesPerHour": 32
   },
-  "profile:setlean=0.9|all": {
-   "seconds": 3587344,
-   "mean": 15.1,
-   "median": 7,
-   "p90": 35,
-   "signed": -8.7,
-   "ahead": 14.6,
-   "ahead25": 3.6,
-   "over100": 1.7,
-   "backPerHour": 8.3,
-   "lurchesPerHour": 33
-  },
-  "profile:setlean=0.9|phase|stand": {
+  "profile:setshape=1|phase|stand": {
    "seconds": 1176079,
-   "mean": 3.3,
+   "mean": 3.2,
    "median": 0,
    "p90": 4,
-   "signed": -1,
+   "signed": -1.1,
    "ahead": 4.4,
-   "ahead25": 1.1,
-   "over100": 0.7,
-   "backPerHour": 21.6,
-   "lurchesPerHour": 2.5
+   "ahead25": 1,
+   "over100": 0.6,
+   "backPerHour": 21.1,
+   "lurchesPerHour": 2.1
   },
-  "profile:setlean=0.9|line|LW": {
+  "profile:setshape=1|line|LW": {
    "seconds": 1041168,
-   "mean": 14.6,
-   "median": 7,
-   "p90": 35,
-   "signed": -8.4,
-   "ahead": 13.9,
-   "ahead25": 3.6,
-   "over100": 1.4,
-   "backPerHour": 7.7,
-   "lurchesPerHour": 29.4
+   "mean": 14.5,
+   "median": 6,
+   "p90": 34,
+   "signed": -8,
+   "ahead": 14.2,
+   "ahead25": 3.7,
+   "over100": 1.5,
+   "backPerHour": 7.5,
+   "lurchesPerHour": 28.5
   },
-  "profile:setlean=0.9|hour|19": {
+  "profile:setshape=1|hour|19": {
    "seconds": 186130,
-   "mean": 15,
+   "mean": 14.8,
    "median": 7,
-   "p90": 35,
-   "signed": -8.1,
-   "ahead": 16.1,
-   "ahead25": 4,
+   "p90": 34,
+   "signed": -7.8,
+   "ahead": 16.4,
+   "ahead25": 4.1,
    "over100": 1.8,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|when|weekday off-peak": {
+  "profile:setshape=1|when|weekday off-peak": {
    "seconds": 1653358,
-   "mean": 14.1,
-   "median": 6,
-   "p90": 33,
-   "signed": -8.8,
-   "ahead": 13.1,
-   "ahead25": 3,
-   "over100": 1.5,
-   "backPerHour": 7.9,
-   "lurchesPerHour": 28.7
-  },
-  "profile:setpace=150+setlean=0.95|all": {
-   "seconds": 3587344,
-   "mean": 14.5,
+   "mean": 13.9,
    "median": 6,
    "p90": 32,
-   "signed": -8,
-   "ahead": 15,
-   "ahead25": 3.7,
-   "over100": 1.6,
-   "backPerHour": 8.3,
-   "lurchesPerHour": 33.7
+   "signed": -8.4,
+   "ahead": 13.5,
+   "ahead25": 3.1,
+   "over100": 1.5,
+   "backPerHour": 7.7,
+   "lurchesPerHour": 27.6
   },
-  "profile:setpace=150+setlean=0.95|phase|stand": {
+  "profile:setshape=1+setpace=100|all": {
+   "seconds": 3587344,
+   "mean": 14.7,
+   "median": 6,
+   "p90": 34,
+   "signed": -8.3,
+   "ahead": 14.9,
+   "ahead25": 3.6,
+   "over100": 1.6,
+   "backPerHour": 8,
+   "lurchesPerHour": 32.1
+  },
+  "profile:setshape=1+setpace=100|phase|stand": {
    "seconds": 1176079,
-   "mean": 3.3,
+   "mean": 3.2,
    "median": 0,
    "p90": 4,
-   "signed": -1,
+   "signed": -1.1,
    "ahead": 4.4,
-   "ahead25": 1.1,
-   "over100": 0.7,
-   "backPerHour": 21.7,
-   "lurchesPerHour": 2.6
+   "ahead25": 1,
+   "over100": 0.6,
+   "backPerHour": 21.1,
+   "lurchesPerHour": 2.1
   },
-  "profile:setpace=150+setlean=0.95|line|LW": {
+  "profile:setshape=1+setpace=100|line|LW": {
    "seconds": 1041168,
-   "mean": 14,
+   "mean": 14.2,
    "median": 6,
+   "p90": 34,
+   "signed": -8.2,
+   "ahead": 13.9,
+   "ahead25": 3.5,
+   "over100": 1.4,
+   "backPerHour": 7.5,
+   "lurchesPerHour": 28.7
+  },
+  "profile:setshape=1+setpace=100|hour|19": {
+   "seconds": 186130,
+   "mean": 14.5,
+   "median": 7,
    "p90": 33,
    "signed": -7.8,
-   "ahead": 14.1,
-   "ahead25": 3.6,
-   "over100": 1.4,
-   "backPerHour": 7.7,
-   "lurchesPerHour": 30.1
-  },
-  "profile:setpace=150+setlean=0.95|hour|19": {
-   "seconds": 186130,
-   "mean": 14.3,
-   "median": 7,
-   "p90": 32,
-   "signed": -7.4,
-   "ahead": 16.5,
-   "ahead25": 4.1,
+   "ahead": 16.3,
+   "ahead25": 4,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|when|weekday off-peak": {
+  "profile:setshape=1+setpace=100|when|weekday off-peak": {
    "seconds": 1653358,
-   "mean": 13.4,
+   "mean": 13.7,
    "median": 6,
-   "p90": 30,
-   "signed": -8,
-   "ahead": 13.5,
+   "p90": 32,
+   "signed": -8.4,
+   "ahead": 13.4,
    "ahead25": 3,
    "over100": 1.5,
+   "backPerHour": 7.7,
+   "lurchesPerHour": 27.7
+  },
+  "profile:setshape=1+setpace=150|all": {
+   "seconds": 3587344,
+   "mean": 14.7,
+   "median": 6,
+   "p90": 34,
+   "signed": -8.3,
+   "ahead": 14.9,
+   "ahead25": 3.6,
+   "over100": 1.6,
    "backPerHour": 8,
-   "lurchesPerHour": 29.1
+   "lurchesPerHour": 32.1
+  },
+  "profile:setshape=1+setpace=150|phase|stand": {
+   "seconds": 1176079,
+   "mean": 3.2,
+   "median": 0,
+   "p90": 4,
+   "signed": -1.1,
+   "ahead": 4.4,
+   "ahead25": 1,
+   "over100": 0.6,
+   "backPerHour": 21.1,
+   "lurchesPerHour": 2.1
+  },
+  "profile:setshape=1+setpace=150|line|LW": {
+   "seconds": 1041168,
+   "mean": 14.2,
+   "median": 6,
+   "p90": 34,
+   "signed": -8.2,
+   "ahead": 13.9,
+   "ahead25": 3.5,
+   "over100": 1.4,
+   "backPerHour": 7.5,
+   "lurchesPerHour": 28.7
+  },
+  "profile:setshape=1+setpace=150|hour|19": {
+   "seconds": 186130,
+   "mean": 14.5,
+   "median": 7,
+   "p90": 34,
+   "signed": -7.8,
+   "ahead": 16.3,
+   "ahead25": 4,
+   "over100": 1.7,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|when|weekday off-peak": {
+   "seconds": 1653358,
+   "mean": 13.7,
+   "median": 6,
+   "p90": 32,
+   "signed": -8.4,
+   "ahead": 13.4,
+   "ahead25": 3,
+   "over100": 1.5,
+   "backPerHour": 7.7,
+   "lurchesPerHour": 27.7
   },
   "from_fix|phase|run": {
    "seconds": 1011811,
@@ -503,7 +503,7 @@
    "backPerHour": 1.1,
    "lurchesPerHour": 56.6
   },
-  "profile:setpace=75|phase|run": {
+  "profile:setpace=100|phase|run": {
    "seconds": 1011811,
    "mean": 19.9,
    "median": 11,
@@ -527,7 +527,7 @@
    "backPerHour": 1.1,
    "lurchesPerHour": 56.6
   },
-  "profile:setpace=300|phase|run": {
+  "profile:setshape=1|phase|run": {
    "seconds": 1011811,
    "mean": 19.9,
    "median": 11,
@@ -539,7 +539,7 @@
    "backPerHour": 1.1,
    "lurchesPerHour": 56.6
   },
-  "profile:setlean=0.9|phase|run": {
+  "profile:setshape=1+setpace=100|phase|run": {
    "seconds": 1011811,
    "mean": 19.9,
    "median": 11,
@@ -551,7 +551,7 @@
    "backPerHour": 1.1,
    "lurchesPerHour": 56.6
   },
-  "profile:setpace=150+setlean=0.95|phase|run": {
+  "profile:setshape=1+setpace=150|phase|run": {
    "seconds": 1011811,
    "mean": 19.9,
    "median": 11,
@@ -587,7 +587,7 @@
    "backPerHour": 2.6,
    "lurchesPerHour": 39.5
   },
-  "profile:setpace=75|phase|in": {
+  "profile:setpace=100|phase|in": {
    "seconds": 819351,
    "mean": 20.3,
    "median": 11,
@@ -611,41 +611,41 @@
    "backPerHour": 2.6,
    "lurchesPerHour": 39.5
   },
-  "profile:setpace=300|phase|in": {
+  "profile:setshape=1|phase|in": {
    "seconds": 819351,
-   "mean": 20.3,
-   "median": 11,
-   "p90": 47,
-   "signed": -12.3,
-   "ahead": 24.3,
-   "ahead25": 4.5,
-   "over100": 1.7,
-   "backPerHour": 2.6,
-   "lurchesPerHour": 39.5
-  },
-  "profile:setlean=0.9|phase|in": {
-   "seconds": 819351,
-   "mean": 20.7,
+   "mean": 20.9,
    "median": 12,
-   "p90": 47,
-   "signed": -12.9,
+   "p90": 48,
+   "signed": -13.1,
+   "ahead": 23.7,
+   "ahead25": 4.3,
+   "over100": 1.7,
+   "backPerHour": 2.5,
+   "lurchesPerHour": 35
+  },
+  "profile:setshape=1+setpace=100|phase|in": {
+   "seconds": 819351,
+   "mean": 20.8,
+   "median": 12,
+   "p90": 48,
+   "signed": -13.2,
    "ahead": 23.6,
    "ahead25": 4.3,
    "over100": 1.7,
-   "backPerHour": 2.6,
-   "lurchesPerHour": 35.9
+   "backPerHour": 2.5,
+   "lurchesPerHour": 35.1
   },
-  "profile:setpace=150+setlean=0.95|phase|in": {
+  "profile:setshape=1+setpace=150|phase|in": {
    "seconds": 819351,
-   "mean": 20.4,
-   "median": 11,
-   "p90": 47,
-   "signed": -12.5,
-   "ahead": 24.1,
-   "ahead25": 4.4,
+   "mean": 20.8,
+   "median": 12,
+   "p90": 48,
+   "signed": -13.2,
+   "ahead": 23.6,
+   "ahead25": 4.3,
    "over100": 1.7,
-   "backPerHour": 2.6,
-   "lurchesPerHour": 38.5
+   "backPerHour": 2.5,
+   "lurchesPerHour": 35.1
   },
   "from_fix|line|MI": {
    "seconds": 179524,
@@ -671,15 +671,15 @@
    "backPerHour": 9.8,
    "lurchesPerHour": 39.7
   },
-  "profile:setpace=75|line|MI": {
+  "profile:setpace=100|line|MI": {
    "seconds": 179524,
-   "mean": 15.9,
+   "mean": 16,
    "median": 8,
    "p90": 36,
    "signed": -8.9,
    "ahead": 16.2,
-   "ahead25": 3.9,
-   "over100": 1.8,
+   "ahead25": 4,
+   "over100": 1.9,
    "backPerHour": 9.8,
    "lurchesPerHour": 39.9
   },
@@ -695,41 +695,41 @@
    "backPerHour": 9.8,
    "lurchesPerHour": 39.8
   },
-  "profile:setpace=300|line|MI": {
+  "profile:setshape=1|line|MI": {
    "seconds": 179524,
-   "mean": 16.1,
-   "median": 8,
-   "p90": 36,
-   "signed": -8.9,
-   "ahead": 16.2,
-   "ahead25": 4.1,
-   "over100": 1.9,
-   "backPerHour": 9.8,
-   "lurchesPerHour": 39.7
-  },
-  "profile:setlean=0.9|line|MI": {
-   "seconds": 179524,
-   "mean": 16.9,
+   "mean": 16.7,
    "median": 8,
    "p90": 39,
-   "signed": -10.1,
-   "ahead": 15.5,
-   "ahead25": 3.8,
-   "over100": 1.9,
-   "backPerHour": 9.8,
-   "lurchesPerHour": 38.6
-  },
-  "profile:setpace=150+setlean=0.95|line|MI": {
-   "seconds": 179524,
-   "mean": 16.2,
-   "median": 8,
-   "p90": 36,
-   "signed": -9.3,
-   "ahead": 15.8,
-   "ahead25": 3.9,
+   "signed": -9.9,
+   "ahead": 16,
+   "ahead25": 4,
    "over100": 1.8,
-   "backPerHour": 9.7,
-   "lurchesPerHour": 39.3
+   "backPerHour": 9.1,
+   "lurchesPerHour": 38.2
+  },
+  "profile:setshape=1+setpace=100|line|MI": {
+   "seconds": 179524,
+   "mean": 16.5,
+   "median": 8,
+   "p90": 38,
+   "signed": -9.8,
+   "ahead": 15.8,
+   "ahead25": 3.8,
+   "over100": 1.8,
+   "backPerHour": 9.1,
+   "lurchesPerHour": 38.4
+  },
+  "profile:setshape=1+setpace=150|line|MI": {
+   "seconds": 179524,
+   "mean": 16.5,
+   "median": 8,
+   "p90": 38,
+   "signed": -9.8,
+   "ahead": 15.8,
+   "ahead25": 3.8,
+   "over100": 1.8,
+   "backPerHour": 9.1,
+   "lurchesPerHour": 38.4
   },
   "from_fix|line|KI": {
    "seconds": 795209,
@@ -755,17 +755,17 @@
    "backPerHour": 11.3,
    "lurchesPerHour": 39.1
   },
-  "profile:setpace=75|line|KI": {
+  "profile:setpace=100|line|KI": {
    "seconds": 795209,
    "mean": 16.1,
    "median": 6,
    "p90": 37,
    "signed": -7.4,
    "ahead": 16.2,
-   "ahead25": 4.8,
+   "ahead25": 4.9,
    "over100": 2.5,
    "backPerHour": 11.2,
-   "lurchesPerHour": 39.5
+   "lurchesPerHour": 39.4
   },
   "profile:setpace=150|line|KI": {
    "seconds": 795209,
@@ -779,41 +779,41 @@
    "backPerHour": 11.3,
    "lurchesPerHour": 39.3
   },
-  "profile:setpace=300|line|KI": {
+  "profile:setshape=1|line|KI": {
    "seconds": 795209,
-   "mean": 16.1,
+   "mean": 16.4,
    "median": 6,
-   "p90": 37,
-   "signed": -7.4,
-   "ahead": 16.2,
-   "ahead25": 4.9,
-   "over100": 2.5,
-   "backPerHour": 11.3,
-   "lurchesPerHour": 39.2
-  },
-  "profile:setlean=0.9|line|KI": {
-   "seconds": 795209,
-   "mean": 16.6,
-   "median": 6,
-   "p90": 39,
-   "signed": -8.3,
-   "ahead": 15.5,
-   "ahead25": 4.7,
-   "over100": 2.5,
-   "backPerHour": 11.2,
-   "lurchesPerHour": 38.4
-  },
-  "profile:setpace=150+setlean=0.95|line|KI": {
-   "seconds": 795209,
-   "mean": 16.2,
-   "median": 6,
-   "p90": 37,
-   "signed": -7.7,
+   "p90": 38,
+   "signed": -8,
    "ahead": 15.9,
    "ahead25": 4.8,
    "over100": 2.5,
-   "backPerHour": 11.2,
-   "lurchesPerHour": 39
+   "backPerHour": 10.9,
+   "lurchesPerHour": 36.9
+  },
+  "profile:setshape=1+setpace=100|line|KI": {
+   "seconds": 795209,
+   "mean": 16.2,
+   "median": 6,
+   "p90": 38,
+   "signed": -8,
+   "ahead": 15.9,
+   "ahead25": 4.7,
+   "over100": 2.4,
+   "backPerHour": 10.9,
+   "lurchesPerHour": 37.3
+  },
+  "profile:setshape=1+setpace=150|line|KI": {
+   "seconds": 795209,
+   "mean": 16.2,
+   "median": 6,
+   "p90": 38,
+   "signed": -8,
+   "ahead": 15.9,
+   "ahead25": 4.7,
+   "over100": 2.4,
+   "backPerHour": 10.9,
+   "lurchesPerHour": 37.3
   },
   "from_fix|phase|out": {
    "seconds": 580103,
@@ -839,17 +839,17 @@
    "backPerHour": 1.5,
    "lurchesPerHour": 50.7
   },
-  "profile:setpace=75|phase|out": {
+  "profile:setpace=100|phase|out": {
    "seconds": 580103,
-   "mean": 18.3,
+   "mean": 18.4,
    "median": 9,
-   "p90": 40,
-   "signed": -9.8,
-   "ahead": 21.4,
-   "ahead25": 5.1,
+   "p90": 41,
+   "signed": -9.7,
+   "ahead": 21.5,
+   "ahead25": 5.2,
    "over100": 2,
    "backPerHour": 1.5,
-   "lurchesPerHour": 51.5
+   "lurchesPerHour": 51.3
   },
   "profile:setpace=150|phase|out": {
    "seconds": 580103,
@@ -863,41 +863,41 @@
    "backPerHour": 1.5,
    "lurchesPerHour": 51.1
   },
-  "profile:setpace=300|phase|out": {
+  "profile:setshape=1|phase|out": {
    "seconds": 580103,
-   "mean": 18.7,
-   "median": 10,
-   "p90": 41,
-   "signed": -9.6,
-   "ahead": 21.8,
-   "ahead25": 5.4,
+   "mean": 21.4,
+   "median": 11,
+   "p90": 48,
+   "signed": -12.1,
+   "ahead": 20.8,
+   "ahead25": 5.6,
+   "over100": 2.4,
+   "backPerHour": 1.3,
+   "lurchesPerHour": 45.4
+  },
+  "profile:setshape=1+setpace=100|phase|out": {
+   "seconds": 580103,
+   "mean": 20.3,
+   "median": 11,
+   "p90": 45,
+   "signed": -12.3,
+   "ahead": 19.9,
+   "ahead25": 4.7,
    "over100": 2.1,
-   "backPerHour": 1.5,
-   "lurchesPerHour": 50.8
+   "backPerHour": 1.3,
+   "lurchesPerHour": 46.1
   },
-  "profile:setlean=0.9|phase|out": {
+  "profile:setshape=1+setpace=150|phase|out": {
    "seconds": 580103,
-   "mean": 22.8,
-   "median": 13,
-   "p90": 49,
-   "signed": -14.9,
-   "ahead": 18.2,
-   "ahead25": 4.6,
-   "over100": 2.3,
-   "backPerHour": 1.5,
-   "lurchesPerHour": 49.7
-  },
-  "profile:setpace=150+setlean=0.95|phase|out": {
-   "seconds": 580103,
-   "mean": 19.3,
-   "median": 10,
-   "p90": 41,
-   "signed": -11.2,
+   "mean": 20.4,
+   "median": 11,
+   "p90": 45,
+   "signed": -12.3,
    "ahead": 19.9,
    "ahead25": 4.8,
-   "over100": 2,
-   "backPerHour": 1.5,
-   "lurchesPerHour": 49.9
+   "over100": 2.1,
+   "backPerHour": 1.3,
+   "lurchesPerHour": 45.9
   },
   "from_fix|line|RH": {
    "seconds": 83750,
@@ -923,14 +923,14 @@
    "backPerHour": 10.1,
    "lurchesPerHour": 29.6
   },
-  "profile:setpace=75|line|RH": {
+  "profile:setpace=100|line|RH": {
    "seconds": 83750,
    "mean": 14.3,
    "median": 6,
    "p90": 34,
    "signed": -7.5,
-   "ahead": 19.3,
-   "ahead25": 4.2,
+   "ahead": 19.4,
+   "ahead25": 4.3,
    "over100": 1.4,
    "backPerHour": 10.1,
    "lurchesPerHour": 29.6
@@ -947,41 +947,41 @@
    "backPerHour": 10.1,
    "lurchesPerHour": 29.5
   },
-  "profile:setpace=300|line|RH": {
-   "seconds": 83750,
-   "mean": 14.4,
-   "median": 6,
-   "p90": 35,
-   "signed": -7.5,
-   "ahead": 19.5,
-   "ahead25": 4.4,
-   "over100": 1.4,
-   "backPerHour": 10.1,
-   "lurchesPerHour": 29.4
-  },
-  "profile:setlean=0.9|line|RH": {
+  "profile:setshape=1|line|RH": {
    "seconds": 83750,
    "mean": 14.8,
    "median": 6,
    "p90": 37,
-   "signed": -8.2,
-   "ahead": 18.8,
-   "ahead25": 4.1,
-   "over100": 1.5,
-   "backPerHour": 10.1,
-   "lurchesPerHour": 30.1
+   "signed": -7.9,
+   "ahead": 19.3,
+   "ahead25": 4.4,
+   "over100": 1.4,
+   "backPerHour": 10,
+   "lurchesPerHour": 29.2
   },
-  "profile:setpace=150+setlean=0.95|line|RH": {
+  "profile:setshape=1+setpace=100|line|RH": {
    "seconds": 83750,
-   "mean": 14.4,
+   "mean": 14.5,
    "median": 6,
-   "p90": 35,
-   "signed": -7.7,
-   "ahead": 19.1,
+   "p90": 36,
+   "signed": -7.9,
+   "ahead": 18.9,
+   "ahead25": 4.1,
+   "over100": 1.4,
+   "backPerHour": 10,
+   "lurchesPerHour": 29
+  },
+  "profile:setshape=1+setpace=150|line|RH": {
+   "seconds": 83750,
+   "mean": 14.5,
+   "median": 6,
+   "p90": 36,
+   "signed": -7.9,
+   "ahead": 19,
    "ahead25": 4.2,
    "over100": 1.4,
-   "backPerHour": 10.1,
-   "lurchesPerHour": 29.5
+   "backPerHour": 10,
+   "lurchesPerHour": 29
   },
   "from_fix|line|BR": {
    "seconds": 367377,
@@ -1007,11 +1007,11 @@
    "backPerHour": 7.6,
    "lurchesPerHour": 54.2
   },
-  "profile:setpace=75|line|BR": {
+  "profile:setpace=100|line|BR": {
    "seconds": 367377,
    "mean": 17.1,
    "median": 8,
-   "p90": 35,
+   "p90": 36,
    "signed": -8.6,
    "ahead": 16.9,
    "ahead25": 4.7,
@@ -1031,41 +1031,41 @@
    "backPerHour": 7.6,
    "lurchesPerHour": 54.1
   },
-  "profile:setpace=300|line|BR": {
-   "seconds": 367377,
-   "mean": 17.2,
-   "median": 8,
-   "p90": 36,
-   "signed": -8.5,
-   "ahead": 17.1,
-   "ahead25": 4.8,
-   "over100": 2.1,
-   "backPerHour": 7.6,
-   "lurchesPerHour": 54.1
-  },
-  "profile:setlean=0.9|line|BR": {
+  "profile:setshape=1|line|BR": {
    "seconds": 367377,
    "mean": 17.6,
    "median": 8,
    "p90": 37,
-   "signed": -9.2,
-   "ahead": 16.3,
-   "ahead25": 4.6,
+   "signed": -8.9,
+   "ahead": 16.9,
+   "ahead25": 4.8,
    "over100": 2.2,
-   "backPerHour": 7.6,
-   "lurchesPerHour": 52.8
+   "backPerHour": 7.5,
+   "lurchesPerHour": 52.1
   },
-  "profile:setpace=150+setlean=0.95|line|BR": {
+  "profile:setshape=1+setpace=100|line|BR": {
    "seconds": 367377,
-   "mean": 17.2,
+   "mean": 17.4,
    "median": 8,
-   "p90": 36,
-   "signed": -8.7,
-   "ahead": 16.6,
-   "ahead25": 4.7,
+   "p90": 37,
+   "signed": -9,
+   "ahead": 16.5,
+   "ahead25": 4.6,
    "over100": 2.1,
-   "backPerHour": 7.6,
-   "lurchesPerHour": 53.5
+   "backPerHour": 7.5,
+   "lurchesPerHour": 52.1
+  },
+  "profile:setshape=1+setpace=150|line|BR": {
+   "seconds": 367377,
+   "mean": 17.4,
+   "median": 8,
+   "p90": 37,
+   "signed": -9,
+   "ahead": 16.6,
+   "ahead25": 4.6,
+   "over100": 2.1,
+   "backPerHour": 7.5,
+   "lurchesPerHour": 52.1
   },
   "from_fix|line|ST": {
    "seconds": 333568,
@@ -1091,7 +1091,7 @@
    "backPerHour": 7.4,
    "lurchesPerHour": 24.3
   },
-  "profile:setpace=75|line|ST": {
+  "profile:setpace=100|line|ST": {
    "seconds": 333568,
    "mean": 12.3,
    "median": 5,
@@ -1115,41 +1115,41 @@
    "backPerHour": 7.4,
    "lurchesPerHour": 24.2
   },
-  "profile:setpace=300|line|ST": {
+  "profile:setshape=1|line|ST": {
    "seconds": 333568,
-   "mean": 12.4,
+   "mean": 13.2,
    "median": 5,
-   "p90": 29,
-   "signed": -5.7,
-   "ahead": 18.5,
+   "p90": 33,
+   "signed": -6.6,
+   "ahead": 17.9,
    "ahead25": 3.9,
-   "over100": 1,
-   "backPerHour": 7.4,
-   "lurchesPerHour": 24.2
+   "over100": 1.1,
+   "backPerHour": 7,
+   "lurchesPerHour": 23
   },
-  "profile:setlean=0.9|line|ST": {
+  "profile:setshape=1+setpace=100|line|ST": {
    "seconds": 333568,
-   "mean": 13,
+   "mean": 12.9,
    "median": 5,
    "p90": 32,
-   "signed": -6.7,
-   "ahead": 17.3,
-   "ahead25": 3.7,
-   "over100": 1,
-   "backPerHour": 7.3,
-   "lurchesPerHour": 24
-  },
-  "profile:setpace=150+setlean=0.95|line|ST": {
-   "seconds": 333568,
-   "mean": 12.4,
-   "median": 5,
-   "p90": 30,
-   "signed": -5.9,
-   "ahead": 18.1,
+   "signed": -6.5,
+   "ahead": 17.9,
    "ahead25": 3.8,
    "over100": 1,
-   "backPerHour": 7.4,
-   "lurchesPerHour": 23.9
+   "backPerHour": 7,
+   "lurchesPerHour": 22.8
+  },
+  "profile:setshape=1+setpace=150|line|ST": {
+   "seconds": 333568,
+   "mean": 12.9,
+   "median": 5,
+   "p90": 32,
+   "signed": -6.5,
+   "ahead": 17.9,
+   "ahead25": 3.8,
+   "over100": 1,
+   "backPerHour": 7,
+   "lurchesPerHour": 22.7
   },
   "from_fix|line|LE": {
    "seconds": 786748,
@@ -1175,7 +1175,7 @@
    "backPerHour": 6.2,
    "lurchesPerHour": 27.6
   },
-  "profile:setpace=75|line|LE": {
+  "profile:setpace=100|line|LE": {
    "seconds": 786748,
    "mean": 12.3,
    "median": 6,
@@ -1199,41 +1199,41 @@
    "backPerHour": 6.2,
    "lurchesPerHour": 27.7
   },
-  "profile:setpace=300|line|LE": {
+  "profile:setshape=1|line|LE": {
    "seconds": 786748,
-   "mean": 12.4,
-   "median": 6,
-   "p90": 26,
-   "signed": -8.3,
-   "ahead": 13.1,
+   "mean": 13,
+   "median": 7,
+   "p90": 28,
+   "signed": -9,
+   "ahead": 12.8,
    "ahead25": 2,
    "over100": 1,
-   "backPerHour": 6.2,
-   "lurchesPerHour": 27.6
+   "backPerHour": 6,
+   "lurchesPerHour": 24.8
   },
-  "profile:setlean=0.9|line|LE": {
+  "profile:setshape=1+setpace=100|line|LE": {
    "seconds": 786748,
-   "mean": 13.4,
+   "mean": 12.9,
    "median": 7,
-   "p90": 30,
-   "signed": -9.6,
-   "ahead": 12.2,
+   "p90": 28,
+   "signed": -9,
+   "ahead": 12.6,
    "ahead25": 1.9,
    "over100": 1,
-   "backPerHour": 6.2,
-   "lurchesPerHour": 26
+   "backPerHour": 6,
+   "lurchesPerHour": 24.9
   },
-  "profile:setpace=150+setlean=0.95|line|LE": {
+  "profile:setshape=1+setpace=150|line|LE": {
    "seconds": 786748,
-   "mean": 12.6,
+   "mean": 12.9,
    "median": 7,
-   "p90": 26,
-   "signed": -8.6,
-   "ahead": 12.7,
-   "ahead25": 2,
+   "p90": 28,
+   "signed": -9,
+   "ahead": 12.6,
+   "ahead25": 1.9,
    "over100": 1,
-   "backPerHour": 6.2,
-   "lurchesPerHour": 27
+   "backPerHour": 6,
+   "lurchesPerHour": 24.9
   },
   "from_fix|hour|20": {
    "seconds": 153314,
@@ -1259,9 +1259,9 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|20": {
+  "profile:setpace=100|hour|20": {
    "seconds": 153314,
-   "mean": 12.3,
+   "mean": 12.4,
    "median": 5,
    "p90": 28,
    "signed": -8.1,
@@ -1283,36 +1283,36 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|20": {
+  "profile:setshape=1|hour|20": {
    "seconds": 153314,
-   "mean": 12.5,
+   "mean": 13.1,
    "median": 5,
-   "p90": 28,
-   "signed": -8.1,
-   "ahead": 12.3,
+   "p90": 31,
+   "signed": -8.8,
+   "ahead": 12.1,
    "ahead25": 2.4,
-   "over100": 1,
+   "over100": 1.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|20": {
+  "profile:setshape=1+setpace=100|hour|20": {
    "seconds": 153314,
-   "mean": 13.3,
+   "mean": 12.8,
    "median": 5,
-   "p90": 32,
-   "signed": -9.2,
-   "ahead": 11.6,
+   "p90": 30,
+   "signed": -8.7,
+   "ahead": 12,
    "ahead25": 2.3,
    "over100": 1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|20": {
+  "profile:setshape=1+setpace=150|hour|20": {
    "seconds": 153314,
-   "mean": 12.6,
+   "mean": 12.9,
    "median": 5,
-   "p90": 29,
-   "signed": -8.4,
+   "p90": 30,
+   "signed": -8.7,
    "ahead": 12,
    "ahead25": 2.3,
    "over100": 1,
@@ -1343,12 +1343,12 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|21": {
+  "profile:setpace=100|hour|21": {
    "seconds": 133051,
-   "mean": 13.8,
+   "mean": 13.9,
    "median": 5,
    "p90": 28,
-   "signed": -8.9,
+   "signed": -9,
    "ahead": 13.9,
    "ahead25": 2.7,
    "over100": 1.5,
@@ -1367,37 +1367,37 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|21": {
+  "profile:setshape=1|hour|21": {
    "seconds": 133051,
-   "mean": 14,
+   "mean": 14.6,
    "median": 6,
-   "p90": 28,
-   "signed": -9,
-   "ahead": 13.9,
+   "p90": 31,
+   "signed": -9.6,
+   "ahead": 13.6,
    "ahead25": 2.7,
    "over100": 1.6,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|21": {
+  "profile:setshape=1+setpace=100|hour|21": {
    "seconds": 133051,
-   "mean": 14.8,
+   "mean": 14.3,
    "median": 6,
-   "p90": 32,
-   "signed": -10.1,
-   "ahead": 13.2,
+   "p90": 30,
+   "signed": -9.5,
+   "ahead": 13.6,
    "ahead25": 2.6,
-   "over100": 1.6,
+   "over100": 1.5,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|21": {
+  "profile:setshape=1+setpace=150|hour|21": {
    "seconds": 133051,
-   "mean": 14.1,
+   "mean": 14.3,
    "median": 6,
-   "p90": 29,
-   "signed": -9.3,
-   "ahead": 13.7,
+   "p90": 30,
+   "signed": -9.6,
+   "ahead": 13.6,
    "ahead25": 2.6,
    "over100": 1.5,
    "backPerHour": null,
@@ -1427,9 +1427,9 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|22": {
+  "profile:setpace=100|hour|22": {
    "seconds": 122281,
-   "mean": 11.6,
+   "mean": 11.7,
    "median": 5,
    "p90": 27,
    "signed": -6.4,
@@ -1451,39 +1451,39 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|22": {
+  "profile:setshape=1|hour|22": {
    "seconds": 122281,
-   "mean": 11.8,
+   "mean": 12.4,
    "median": 5,
-   "p90": 27,
-   "signed": -6.3,
-   "ahead": 13.9,
+   "p90": 30,
+   "signed": -7.1,
+   "ahead": 13.7,
    "ahead25": 3,
    "over100": 1.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|22": {
+  "profile:setshape=1+setpace=100|hour|22": {
    "seconds": 122281,
-   "mean": 12.6,
+   "mean": 12,
    "median": 5,
-   "p90": 31,
-   "signed": -7.5,
-   "ahead": 13.4,
-   "ahead25": 2.8,
-   "over100": 1.2,
+   "p90": 28,
+   "signed": -7.1,
+   "ahead": 13.5,
+   "ahead25": 2.7,
+   "over100": 1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|22": {
+  "profile:setshape=1+setpace=150|hour|22": {
    "seconds": 122281,
-   "mean": 11.9,
+   "mean": 12.1,
    "median": 5,
-   "p90": 27,
-   "signed": -6.7,
-   "ahead": 13.7,
-   "ahead25": 2.9,
-   "over100": 1.1,
+   "p90": 29,
+   "signed": -7.1,
+   "ahead": 13.5,
+   "ahead25": 2.7,
+   "over100": 1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
@@ -1511,7 +1511,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|23": {
+  "profile:setpace=100|hour|23": {
    "seconds": 100077,
    "mean": 13.8,
    "median": 7,
@@ -1535,39 +1535,39 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|23": {
+  "profile:setshape=1|hour|23": {
    "seconds": 100077,
-   "mean": 13.9,
-   "median": 7,
-   "p90": 30,
-   "signed": -8.2,
-   "ahead": 15,
-   "ahead25": 3.1,
-   "over100": 1.7,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|23": {
-   "seconds": 100077,
-   "mean": 14.8,
+   "mean": 14.5,
    "median": 8,
-   "p90": 34,
-   "signed": -9.4,
-   "ahead": 14.4,
-   "ahead25": 2.9,
-   "over100": 1.7,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=150+setlean=0.95|hour|23": {
-   "seconds": 100077,
-   "mean": 14,
-   "median": 8,
-   "p90": 30,
-   "signed": -8.5,
-   "ahead": 14.8,
+   "p90": 32,
+   "signed": -8.9,
+   "ahead": 14.6,
    "ahead25": 3,
    "over100": 1.7,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=100|hour|23": {
+   "seconds": 100077,
+   "mean": 14.3,
+   "median": 7,
+   "p90": 32,
+   "signed": -8.9,
+   "ahead": 14.6,
+   "ahead25": 2.9,
+   "over100": 1.6,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|23": {
+   "seconds": 100077,
+   "mean": 14.3,
+   "median": 8,
+   "p90": 32,
+   "signed": -8.9,
+   "ahead": 14.6,
+   "ahead25": 2.9,
+   "over100": 1.6,
    "backPerHour": null,
    "lurchesPerHour": null
   },
@@ -1595,7 +1595,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|0": {
+  "profile:setpace=100|hour|0": {
    "seconds": 37074,
    "mean": 12.8,
    "median": 7,
@@ -1619,37 +1619,37 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|0": {
+  "profile:setshape=1|hour|0": {
    "seconds": 37074,
-   "mean": 12.9,
+   "mean": 13.7,
    "median": 8,
-   "p90": 27,
-   "signed": -7.4,
-   "ahead": 15.7,
-   "ahead25": 2.7,
-   "over100": 0.8,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|0": {
-   "seconds": 37074,
-   "mean": 14.1,
-   "median": 8,
-   "p90": 31,
-   "signed": -8.7,
-   "ahead": 15.2,
-   "ahead25": 2.7,
-   "over100": 0.8,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=150+setlean=0.95|hour|0": {
-   "seconds": 37074,
-   "mean": 13.1,
-   "median": 8,
-   "p90": 27,
-   "signed": -7.7,
+   "p90": 30,
+   "signed": -8.1,
    "ahead": 15.4,
+   "ahead25": 2.7,
+   "over100": 0.9,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=100|hour|0": {
+   "seconds": 37074,
+   "mean": 13.3,
+   "median": 8,
+   "p90": 29,
+   "signed": -8,
+   "ahead": 15.5,
+   "ahead25": 2.7,
+   "over100": 0.8,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|0": {
+   "seconds": 37074,
+   "mean": 13.4,
+   "median": 8,
+   "p90": 29,
+   "signed": -8,
+   "ahead": 15.5,
    "ahead25": 2.7,
    "over100": 0.8,
    "backPerHour": null,
@@ -1679,7 +1679,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|1": {
+  "profile:setpace=100|hour|1": {
    "seconds": 4467,
    "mean": 12.3,
    "median": 8,
@@ -1703,36 +1703,36 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|1": {
+  "profile:setshape=1|hour|1": {
    "seconds": 4467,
-   "mean": 12.4,
+   "mean": 13.1,
    "median": 8,
-   "p90": 23,
-   "signed": -8.3,
-   "ahead": 19.3,
+   "p90": 26,
+   "signed": -9.1,
+   "ahead": 19.2,
    "ahead25": 1.3,
    "over100": 0.6,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|1": {
+  "profile:setshape=1+setpace=100|hour|1": {
    "seconds": 4467,
-   "mean": 13.5,
-   "median": 9,
-   "p90": 28,
-   "signed": -9.5,
-   "ahead": 19.1,
-   "ahead25": 1.2,
+   "mean": 12.9,
+   "median": 8,
+   "p90": 26,
+   "signed": -8.8,
+   "ahead": 19.2,
+   "ahead25": 1.3,
    "over100": 0.6,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|1": {
+  "profile:setshape=1+setpace=150|hour|1": {
    "seconds": 4467,
-   "mean": 12.6,
+   "mean": 12.9,
    "median": 8,
-   "p90": 24,
-   "signed": -8.5,
+   "p90": 26,
+   "signed": -8.9,
    "ahead": 19.2,
    "ahead25": 1.3,
    "over100": 0.6,
@@ -1763,7 +1763,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|4": {
+  "profile:setpace=100|hour|4": {
    "seconds": 9860,
    "mean": 2.4,
    "median": 0,
@@ -1787,38 +1787,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|4": {
+  "profile:setshape=1|hour|4": {
    "seconds": 9860,
-   "mean": 2.5,
+   "mean": 2.3,
    "median": 0,
    "p90": 4,
-   "signed": -1,
+   "signed": -1.2,
    "ahead": 2.2,
-   "ahead25": 1.1,
+   "ahead25": 0.9,
+   "over100": 0.1,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=100|hour|4": {
+   "seconds": 9860,
+   "mean": 2.2,
+   "median": 0,
+   "p90": 4,
+   "signed": -1.3,
+   "ahead": 2.1,
+   "ahead25": 0.8,
    "over100": 0,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|4": {
+  "profile:setshape=1+setpace=150|hour|4": {
    "seconds": 9860,
-   "mean": 2.4,
+   "mean": 2.3,
    "median": 0,
    "p90": 4,
-   "signed": -1.1,
+   "signed": -1.3,
    "ahead": 2.1,
-   "ahead25": 1.1,
-   "over100": 0,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=150+setlean=0.95|hour|4": {
-   "seconds": 9860,
-   "mean": 2.4,
-   "median": 0,
-   "p90": 4,
-   "signed": -1.1,
-   "ahead": 2.1,
-   "ahead25": 1.1,
+   "ahead25": 0.8,
    "over100": 0,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -1847,11 +1847,11 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|5": {
+  "profile:setpace=100|hour|5": {
    "seconds": 93799,
    "mean": 9.8,
    "median": 2,
-   "p90": 21,
+   "p90": 22,
    "signed": -6.2,
    "ahead": 10,
    "ahead25": 1.8,
@@ -1871,39 +1871,39 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|5": {
-   "seconds": 93799,
-   "mean": 9.9,
-   "median": 2,
-   "p90": 22,
-   "signed": -6.2,
-   "ahead": 10,
-   "ahead25": 1.8,
-   "over100": 1,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|5": {
+  "profile:setshape=1|hour|5": {
    "seconds": 93799,
    "mean": 10.4,
    "median": 2,
    "p90": 24,
-   "signed": -7,
-   "ahead": 9.2,
+   "signed": -6.8,
+   "ahead": 9.6,
+   "ahead25": 1.8,
+   "over100": 1.1,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=100|hour|5": {
+   "seconds": 93799,
+   "mean": 10.2,
+   "median": 2,
+   "p90": 23,
+   "signed": -6.7,
+   "ahead": 9.6,
    "ahead25": 1.7,
    "over100": 1.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|5": {
+  "profile:setshape=1+setpace=150|hour|5": {
    "seconds": 93799,
-   "mean": 9.9,
+   "mean": 10.3,
    "median": 2,
-   "p90": 22,
-   "signed": -6.4,
+   "p90": 23,
+   "signed": -6.7,
    "ahead": 9.6,
-   "ahead25": 1.8,
-   "over100": 1,
+   "ahead25": 1.7,
+   "over100": 1.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
@@ -1955,19 +1955,19 @@
    "backPerHour": 8.6,
    "lurchesPerHour": 38
   },
-  "profile:setpace=75|hour|6": {
+  "profile:setpace=100|hour|6": {
    "seconds": 224054,
    "mean": 12.5,
    "median": 5,
    "p90": 30,
    "signed": -5.9,
-   "ahead": 15.9,
+   "ahead": 16,
    "ahead25": 4.2,
    "over100": 1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|when|weekday peak": {
+  "profile:setpace=100|when|weekday peak": {
    "seconds": 1933986,
    "mean": 15.2,
    "median": 7,
@@ -2003,77 +2003,77 @@
    "backPerHour": 8.6,
    "lurchesPerHour": 38.1
   },
-  "profile:setpace=300|hour|6": {
+  "profile:setshape=1|hour|6": {
    "seconds": 224054,
-   "mean": 12.5,
-   "median": 6,
-   "p90": 30,
-   "signed": -5.9,
-   "ahead": 16.1,
-   "ahead25": 4.3,
-   "over100": 1,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=300|when|weekday peak": {
-   "seconds": 1933986,
-   "mean": 15.3,
-   "median": 7,
-   "p90": 34,
-   "signed": -7.6,
-   "ahead": 16.7,
-   "ahead25": 4.3,
-   "over100": 1.7,
-   "backPerHour": 8.6,
-   "lurchesPerHour": 38
-  },
-  "profile:setlean=0.9|hour|6": {
-   "seconds": 224054,
-   "mean": 13.2,
+   "mean": 13,
    "median": 6,
    "p90": 32,
-   "signed": -6.8,
-   "ahead": 15.4,
-   "ahead25": 4.1,
+   "signed": -6.5,
+   "ahead": 15.7,
+   "ahead25": 4.3,
    "over100": 1.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|when|weekday peak": {
+  "profile:setshape=1|when|weekday peak": {
    "seconds": 1933986,
-   "mean": 15.9,
+   "mean": 15.7,
    "median": 7,
    "p90": 36,
-   "signed": -8.6,
-   "ahead": 15.9,
-   "ahead25": 4.1,
-   "over100": 1.8,
-   "backPerHour": 8.5,
-   "lurchesPerHour": 36.7
+   "signed": -8.2,
+   "ahead": 16.4,
+   "ahead25": 4.3,
+   "over100": 1.7,
+   "backPerHour": 8.3,
+   "lurchesPerHour": 35.7
   },
-  "profile:setpace=150+setlean=0.95|hour|6": {
+  "profile:setshape=1+setpace=100|hour|6": {
    "seconds": 224054,
-   "mean": 12.6,
+   "mean": 12.9,
    "median": 6,
-   "p90": 30,
-   "signed": -6.2,
-   "ahead": 15.7,
-   "ahead25": 4.2,
+   "p90": 31,
+   "signed": -6.6,
+   "ahead": 15.5,
+   "ahead25": 4.1,
    "over100": 1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|when|weekday peak": {
+  "profile:setshape=1+setpace=100|when|weekday peak": {
    "seconds": 1933986,
-   "mean": 15.4,
+   "mean": 15.6,
    "median": 7,
-   "p90": 34,
-   "signed": -7.9,
-   "ahead": 16.3,
-   "ahead25": 4.2,
+   "p90": 35,
+   "signed": -8.2,
+   "ahead": 16.2,
+   "ahead25": 4.1,
    "over100": 1.7,
-   "backPerHour": 8.6,
-   "lurchesPerHour": 37.6
+   "backPerHour": 8.3,
+   "lurchesPerHour": 35.9
+  },
+  "profile:setshape=1+setpace=150|hour|6": {
+   "seconds": 224054,
+   "mean": 12.9,
+   "median": 6,
+   "p90": 31,
+   "signed": -6.6,
+   "ahead": 15.5,
+   "ahead25": 4.1,
+   "over100": 1,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|when|weekday peak": {
+   "seconds": 1933986,
+   "mean": 15.6,
+   "median": 7,
+   "p90": 35,
+   "signed": -8.2,
+   "ahead": 16.2,
+   "ahead25": 4.1,
+   "over100": 1.7,
+   "backPerHour": 8.3,
+   "lurchesPerHour": 35.8
   },
   "from_fix|hour|7": {
    "seconds": 302445,
@@ -2099,7 +2099,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|7": {
+  "profile:setpace=100|hour|7": {
    "seconds": 302445,
    "mean": 13.9,
    "median": 7,
@@ -2123,38 +2123,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|7": {
+  "profile:setshape=1|hour|7": {
    "seconds": 302445,
-   "mean": 14,
-   "median": 7,
-   "p90": 32,
-   "signed": -6.9,
-   "ahead": 16.6,
-   "ahead25": 4,
-   "over100": 1.5,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|7": {
-   "seconds": 302445,
-   "mean": 14.6,
+   "mean": 14.5,
    "median": 7,
    "p90": 34,
-   "signed": -7.8,
-   "ahead": 15.8,
-   "ahead25": 3.8,
-   "over100": 1.5,
+   "signed": -7.5,
+   "ahead": 16.3,
+   "ahead25": 4,
+   "over100": 1.4,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|7": {
+  "profile:setshape=1+setpace=100|hour|7": {
    "seconds": 302445,
-   "mean": 14.1,
+   "mean": 14.3,
    "median": 7,
-   "p90": 32,
-   "signed": -7.2,
+   "p90": 33,
+   "signed": -7.6,
+   "ahead": 16.1,
+   "ahead25": 3.8,
+   "over100": 1.4,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|7": {
+   "seconds": 302445,
+   "mean": 14.3,
+   "median": 7,
+   "p90": 33,
+   "signed": -7.6,
    "ahead": 16.2,
-   "ahead25": 3.9,
+   "ahead25": 3.8,
    "over100": 1.4,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2183,9 +2183,9 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|8": {
+  "profile:setpace=100|hour|8": {
    "seconds": 260530,
-   "mean": 14.6,
+   "mean": 14.7,
    "median": 7,
    "p90": 34,
    "signed": -7.2,
@@ -2207,38 +2207,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|8": {
+  "profile:setshape=1|hour|8": {
    "seconds": 260530,
-   "mean": 14.7,
+   "mean": 15.2,
    "median": 7,
-   "p90": 34,
-   "signed": -7.2,
-   "ahead": 16.5,
+   "p90": 36,
+   "signed": -7.9,
+   "ahead": 16.2,
    "ahead25": 4.2,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|8": {
+  "profile:setshape=1+setpace=100|hour|8": {
    "seconds": 260530,
-   "mean": 15.3,
+   "mean": 15,
    "median": 7,
    "p90": 36,
-   "signed": -8.1,
-   "ahead": 15.8,
+   "signed": -8,
+   "ahead": 15.9,
    "ahead25": 4,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|8": {
+  "profile:setshape=1+setpace=150|hour|8": {
    "seconds": 260530,
-   "mean": 14.8,
+   "mean": 15,
    "median": 7,
-   "p90": 34,
-   "signed": -7.5,
-   "ahead": 16.1,
-   "ahead25": 4.1,
+   "p90": 36,
+   "signed": -8,
+   "ahead": 16,
+   "ahead25": 4,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2267,13 +2267,13 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|9": {
+  "profile:setpace=100|hour|9": {
    "seconds": 169691,
    "mean": 15.6,
    "median": 7,
    "p90": 37,
    "signed": -6.9,
-   "ahead": 16.9,
+   "ahead": 17,
    "ahead25": 4.8,
    "over100": 2,
    "backPerHour": null,
@@ -2291,37 +2291,37 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|9": {
+  "profile:setshape=1|hour|9": {
    "seconds": 169691,
-   "mean": 15.6,
+   "mean": 16.1,
    "median": 7,
-   "p90": 37,
-   "signed": -6.9,
-   "ahead": 17.1,
+   "p90": 38,
+   "signed": -7.4,
+   "ahead": 16.9,
    "ahead25": 4.9,
    "over100": 2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|9": {
+  "profile:setshape=1+setpace=100|hour|9": {
    "seconds": 169691,
-   "mean": 16.3,
+   "mean": 16,
    "median": 7,
-   "p90": 39,
-   "signed": -7.9,
-   "ahead": 16.3,
+   "p90": 38,
+   "signed": -7.5,
+   "ahead": 16.6,
    "ahead25": 4.7,
    "over100": 2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|9": {
+  "profile:setshape=1+setpace=150|hour|9": {
    "seconds": 169691,
-   "mean": 15.7,
+   "mean": 16,
    "median": 7,
-   "p90": 37,
-   "signed": -7.2,
-   "ahead": 16.7,
+   "p90": 38,
+   "signed": -7.5,
+   "ahead": 16.6,
    "ahead25": 4.7,
    "over100": 2,
    "backPerHour": null,
@@ -2351,7 +2351,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|10": {
+  "profile:setpace=100|hour|10": {
    "seconds": 155199,
    "mean": 14.8,
    "median": 6,
@@ -2375,37 +2375,37 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|10": {
+  "profile:setshape=1|hour|10": {
    "seconds": 155199,
-   "mean": 14.9,
-   "median": 6,
-   "p90": 36,
-   "signed": -7.8,
-   "ahead": 15,
-   "ahead25": 4.2,
-   "over100": 2,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|10": {
-   "seconds": 155199,
-   "mean": 15.7,
+   "mean": 15.5,
    "median": 7,
    "p90": 38,
-   "signed": -8.9,
-   "ahead": 14.3,
-   "ahead25": 4.1,
+   "signed": -8.5,
+   "ahead": 14.7,
+   "ahead25": 4.2,
    "over100": 2.1,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|10": {
+  "profile:setshape=1+setpace=100|hour|10": {
    "seconds": 155199,
-   "mean": 15,
+   "mean": 15.2,
    "median": 7,
-   "p90": 36,
-   "signed": -8.1,
-   "ahead": 14.7,
+   "p90": 37,
+   "signed": -8.5,
+   "ahead": 14.6,
+   "ahead25": 4.1,
+   "over100": 2,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|10": {
+   "seconds": 155199,
+   "mean": 15.2,
+   "median": 7,
+   "p90": 37,
+   "signed": -8.5,
+   "ahead": 14.6,
    "ahead25": 4.1,
    "over100": 2,
    "backPerHour": null,
@@ -2435,7 +2435,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|11": {
+  "profile:setpace=100|hour|11": {
    "seconds": 165679,
    "mean": 14.4,
    "median": 6,
@@ -2459,38 +2459,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|11": {
+  "profile:setshape=1|hour|11": {
    "seconds": 165679,
-   "mean": 14.5,
+   "mean": 15.1,
    "median": 6,
-   "p90": 34,
-   "signed": -8.5,
-   "ahead": 14,
-   "ahead25": 3.5,
-   "over100": 1.7,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|11": {
-   "seconds": 165679,
-   "mean": 15.3,
-   "median": 6,
-   "p90": 37,
-   "signed": -9.5,
-   "ahead": 13.3,
-   "ahead25": 3.3,
-   "over100": 1.7,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setpace=150+setlean=0.95|hour|11": {
-   "seconds": 165679,
-   "mean": 14.6,
-   "median": 6,
-   "p90": 34,
-   "signed": -8.8,
+   "p90": 36,
+   "signed": -9.1,
    "ahead": 13.6,
    "ahead25": 3.4,
+   "over100": 1.7,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=100|hour|11": {
+   "seconds": 165679,
+   "mean": 14.8,
+   "median": 6,
+   "p90": 36,
+   "signed": -9.1,
+   "ahead": 13.5,
+   "ahead25": 3.3,
+   "over100": 1.6,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|11": {
+   "seconds": 165679,
+   "mean": 14.8,
+   "median": 6,
+   "p90": 36,
+   "signed": -9.1,
+   "ahead": 13.5,
+   "ahead25": 3.3,
    "over100": 1.6,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2519,7 +2519,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|12": {
+  "profile:setpace=100|hour|12": {
    "seconds": 168080,
    "mean": 12.9,
    "median": 4,
@@ -2543,36 +2543,36 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|12": {
+  "profile:setshape=1|hour|12": {
    "seconds": 168080,
-   "mean": 13,
-   "median": 4,
-   "p90": 30,
-   "signed": -8.4,
-   "ahead": 12.1,
+   "mean": 13.6,
+   "median": 5,
+   "p90": 32,
+   "signed": -9,
+   "ahead": 11.9,
    "ahead25": 2.6,
    "over100": 1.4,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|12": {
+  "profile:setshape=1+setpace=100|hour|12": {
    "seconds": 168080,
-   "mean": 13.8,
+   "mean": 13.3,
    "median": 5,
-   "p90": 33,
-   "signed": -9.4,
-   "ahead": 11.6,
+   "p90": 32,
+   "signed": -9,
+   "ahead": 11.9,
    "ahead25": 2.5,
    "over100": 1.4,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|12": {
+  "profile:setshape=1+setpace=150|hour|12": {
    "seconds": 168080,
-   "mean": 13.1,
+   "mean": 13.4,
    "median": 5,
-   "p90": 30,
-   "signed": -8.7,
+   "p90": 32,
+   "signed": -9,
    "ahead": 11.9,
    "ahead25": 2.5,
    "over100": 1.4,
@@ -2603,13 +2603,13 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|13": {
+  "profile:setpace=100|hour|13": {
    "seconds": 165925,
-   "mean": 12.7,
+   "mean": 12.8,
    "median": 5,
    "p90": 29,
    "signed": -6.7,
-   "ahead": 13.7,
+   "ahead": 13.6,
    "ahead25": 3.3,
    "over100": 1.3,
    "backPerHour": null,
@@ -2627,38 +2627,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|13": {
+  "profile:setshape=1|hour|13": {
    "seconds": 165925,
-   "mean": 12.8,
-   "median": 5,
-   "p90": 30,
-   "signed": -6.7,
-   "ahead": 13.7,
-   "ahead25": 3.4,
-   "over100": 1.3,
-   "backPerHour": null,
-   "lurchesPerHour": null
-  },
-  "profile:setlean=0.9|hour|13": {
-   "seconds": 165925,
-   "mean": 13.5,
+   "mean": 13.4,
    "median": 6,
    "p90": 32,
-   "signed": -7.7,
-   "ahead": 12.9,
-   "ahead25": 3.2,
+   "signed": -7.3,
+   "ahead": 13.3,
+   "ahead25": 3.3,
    "over100": 1.4,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|13": {
+  "profile:setshape=1+setpace=100|hour|13": {
    "seconds": 165925,
-   "mean": 12.9,
+   "mean": 13.1,
    "median": 6,
-   "p90": 30,
-   "signed": -7,
-   "ahead": 13.4,
-   "ahead25": 3.3,
+   "p90": 31,
+   "signed": -7.4,
+   "ahead": 13.2,
+   "ahead25": 3.2,
+   "over100": 1.3,
+   "backPerHour": null,
+   "lurchesPerHour": null
+  },
+  "profile:setshape=1+setpace=150|hour|13": {
+   "seconds": 165925,
+   "mean": 13.2,
+   "median": 6,
+   "p90": 31,
+   "signed": -7.4,
+   "ahead": 13.2,
+   "ahead25": 3.2,
    "over100": 1.3,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2687,7 +2687,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|14": {
+  "profile:setpace=100|hour|14": {
    "seconds": 158422,
    "mean": 14.3,
    "median": 6,
@@ -2711,37 +2711,37 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|14": {
+  "profile:setshape=1|hour|14": {
    "seconds": 158422,
-   "mean": 14.4,
+   "mean": 14.9,
    "median": 6,
-   "p90": 32,
-   "signed": -9,
-   "ahead": 14.2,
+   "p90": 34,
+   "signed": -9.6,
+   "ahead": 13.8,
    "ahead25": 3,
    "over100": 1.9,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|14": {
+  "profile:setshape=1+setpace=100|hour|14": {
    "seconds": 158422,
-   "mean": 15,
+   "mean": 14.8,
    "median": 6,
-   "p90": 34,
-   "signed": -9.9,
-   "ahead": 13.2,
+   "p90": 33,
+   "signed": -9.7,
+   "ahead": 13.6,
    "ahead25": 2.8,
-   "over100": 1.9,
+   "over100": 1.8,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|14": {
+  "profile:setshape=1+setpace=150|hour|14": {
    "seconds": 158422,
-   "mean": 14.5,
+   "mean": 14.8,
    "median": 6,
-   "p90": 32,
-   "signed": -9.3,
-   "ahead": 13.7,
+   "p90": 33,
+   "signed": -9.7,
+   "ahead": 13.6,
    "ahead25": 2.9,
    "over100": 1.9,
    "backPerHour": null,
@@ -2771,7 +2771,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|15": {
+  "profile:setpace=100|hour|15": {
    "seconds": 188912,
    "mean": 14.2,
    "median": 6,
@@ -2795,38 +2795,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|15": {
+  "profile:setshape=1|hour|15": {
    "seconds": 188912,
-   "mean": 14.2,
+   "mean": 14.6,
    "median": 6,
-   "p90": 32,
-   "signed": -7.7,
-   "ahead": 14.1,
-   "ahead25": 3.7,
+   "p90": 34,
+   "signed": -8.3,
+   "ahead": 13.8,
+   "ahead25": 3.5,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|15": {
+  "profile:setshape=1+setpace=100|hour|15": {
    "seconds": 188912,
-   "mean": 14.9,
+   "mean": 14.5,
    "median": 6,
-   "p90": 35,
-   "signed": -8.7,
-   "ahead": 13.4,
-   "ahead25": 3.4,
+   "p90": 33,
+   "signed": -8.3,
+   "ahead": 13.7,
+   "ahead25": 3.5,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|15": {
+  "profile:setshape=1+setpace=150|hour|15": {
    "seconds": 188912,
-   "mean": 14.3,
+   "mean": 14.5,
    "median": 6,
-   "p90": 32,
-   "signed": -8,
-   "ahead": 13.9,
-   "ahead25": 3.6,
+   "p90": 33,
+   "signed": -8.3,
+   "ahead": 13.7,
+   "ahead25": 3.5,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2855,7 +2855,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|16": {
+  "profile:setpace=100|hour|16": {
    "seconds": 249024,
    "mean": 15.6,
    "median": 7,
@@ -2879,38 +2879,38 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|16": {
+  "profile:setshape=1|hour|16": {
    "seconds": 249024,
-   "mean": 15.7,
+   "mean": 16.1,
    "median": 7,
-   "p90": 36,
-   "signed": -7.4,
-   "ahead": 17.3,
+   "p90": 37,
+   "signed": -7.8,
+   "ahead": 17,
    "ahead25": 4.7,
    "over100": 2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|16": {
+  "profile:setshape=1+setpace=100|hour|16": {
    "seconds": 249024,
-   "mean": 16.3,
+   "mean": 15.9,
    "median": 7,
-   "p90": 37,
-   "signed": -8.4,
-   "ahead": 16.5,
-   "ahead25": 4.5,
+   "p90": 36,
+   "signed": -8.1,
+   "ahead": 16.6,
+   "ahead25": 4.4,
    "over100": 2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|16": {
+  "profile:setshape=1+setpace=150|hour|16": {
    "seconds": 249024,
-   "mean": 15.8,
+   "mean": 15.9,
    "median": 7,
-   "p90": 35,
-   "signed": -7.8,
-   "ahead": 16.8,
-   "ahead25": 4.6,
+   "p90": 36,
+   "signed": -8.1,
+   "ahead": 16.6,
+   "ahead25": 4.5,
    "over100": 2,
    "backPerHour": null,
    "lurchesPerHour": null
@@ -2939,7 +2939,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|17": {
+  "profile:setpace=100|hour|17": {
    "seconds": 301370,
    "mean": 18,
    "median": 8,
@@ -2963,39 +2963,39 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|17": {
+  "profile:setshape=1|hour|17": {
    "seconds": 301370,
-   "mean": 18.1,
+   "mean": 18.5,
    "median": 8,
-   "p90": 38,
-   "signed": -9.8,
-   "ahead": 18.1,
+   "p90": 40,
+   "signed": -10.4,
+   "ahead": 17.8,
    "ahead25": 4.6,
    "over100": 2.3,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|17": {
+  "profile:setshape=1+setpace=100|hour|17": {
    "seconds": 301370,
-   "mean": 18.8,
+   "mean": 18.3,
    "median": 8,
-   "p90": 40,
-   "signed": -10.9,
-   "ahead": 17.3,
+   "p90": 39,
+   "signed": -10.5,
+   "ahead": 17.6,
    "ahead25": 4.4,
-   "over100": 2.3,
+   "over100": 2.2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|17": {
+  "profile:setshape=1+setpace=150|hour|17": {
    "seconds": 301370,
-   "mean": 18.2,
+   "mean": 18.3,
    "median": 8,
-   "p90": 38,
-   "signed": -10.1,
-   "ahead": 17.7,
-   "ahead25": 4.5,
-   "over100": 2.3,
+   "p90": 39,
+   "signed": -10.5,
+   "ahead": 17.6,
+   "ahead25": 4.4,
+   "over100": 2.2,
    "backPerHour": null,
    "lurchesPerHour": null
   },
@@ -3023,7 +3023,7 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=75|hour|18": {
+  "profile:setpace=100|hour|18": {
    "seconds": 237960,
    "mean": 16.6,
    "median": 8,
@@ -3047,36 +3047,36 @@
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=300|hour|18": {
+  "profile:setshape=1|hour|18": {
    "seconds": 237960,
-   "mean": 16.7,
+   "mean": 17.1,
    "median": 8,
-   "p90": 34,
-   "signed": -8.2,
-   "ahead": 17,
+   "p90": 36,
+   "signed": -8.7,
+   "ahead": 16.7,
    "ahead25": 4.3,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setlean=0.9|hour|18": {
+  "profile:setshape=1+setpace=100|hour|18": {
    "seconds": 237960,
-   "mean": 17.4,
+   "mean": 17,
    "median": 8,
-   "p90": 37,
-   "signed": -9.2,
-   "ahead": 16.1,
+   "p90": 35,
+   "signed": -8.7,
+   "ahead": 16.5,
    "ahead25": 4.2,
    "over100": 1.7,
    "backPerHour": null,
    "lurchesPerHour": null
   },
-  "profile:setpace=150+setlean=0.95|hour|18": {
+  "profile:setshape=1+setpace=150|hour|18": {
    "seconds": 237960,
-   "mean": 16.8,
+   "mean": 17,
    "median": 8,
-   "p90": 34,
-   "signed": -8.5,
+   "p90": 35,
+   "signed": -8.7,
    "ahead": 16.6,
    "ahead25": 4.2,
    "over100": 1.7,
