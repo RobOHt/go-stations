@@ -46,7 +46,8 @@ jobs:
   test:
     name: Unit and UI tests (iOS Simulator)
     runs-on: xcode-27
-    timeout-minutes: 40
+    # Usually 6 to 10 minutes; once, on a slow runner, 37 (all passing), so room for that.
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v5
 
