@@ -51,14 +51,17 @@ export const ALL_MODELS = [...MODELS, "dr_stops", "profile_nopace"];
  * the train is doing now, drifting to its pace over 2 minutes, at 97% of that,
  * leaning a little behind the train (chosen on held-out days with the Speed
  * profile workflow: the closest of the settings tried that was ahead of the
- * train no more often than dead reckoning).
+ * train no more often than dead reckoning). Just set off from a station, at its
+ * pace since, half trusted at 100 m of it (better on every count, held out, than
+ * at the usual speeds there, or than its own lean or setting off from where it
+ * stood).
  */
-export const PROFILE = { pace: true, lean: 0.97, delay: 0, instant: 120 };
+export const PROFILE = { pace: true, lean: 0.97, delay: 0, instant: 120, setPace: 100 };
 
 /** A model's speed-profile options, or null when it isn't one. */
 export function profileOptions(model) {
   if (model === "profile") return PROFILE;
-  if (model === "profile_nopace") return { ...PROFILE, pace: false };
+  if (model === "profile_nopace") return { ...PROFILE, pace: false, setPace: 0 };
   if (!model.startsWith("profile:")) return null;
   const options = { ...PROFILE };
   for (const part of model.slice(8).split("+")) {
@@ -66,9 +69,7 @@ export function profileOptions(model) {
     const number = Number(value);
     if (name === "pace") options.pace = number !== 0;
     else if ((name === "lean" || name === "delay" || name === "instant") && Number.isFinite(number)) options[name] = number;
-    else if (name === "setlean" && Number.isFinite(number)) options.setLean = number;
     else if (name === "setpace" && Number.isFinite(number)) options.setPace = number;
-    else if (name === "setshape") options.setShape = number !== 0;
     else return null;
   }
   return options;

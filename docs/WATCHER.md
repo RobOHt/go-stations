@@ -64,7 +64,10 @@ lowest of: the usual speed there times its pace (its recent moving stretches
 against the usual), what it can speed up to, and what it can still stop from
 before the real stopping point. It never passes that point and goes at most 40 s
 past the fix. A standing train stays put until a fix shows it 15 m or more on,
-then goes on from that fix's own time at the speed trains usually have there.
+then goes on from that fix's own time at the speed trains usually have there,
+times its pace since it set off once its fixes show one (by its stretches
+between fixes after the stand, half trusted at 100 m of them: trains don't all
+get going alike, and at the usual speed a slow one is drawn ahead).
 Each new fix is caught up to over 2 to 6 s, never moving back while the train
 moves.
 

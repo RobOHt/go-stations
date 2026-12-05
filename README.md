@@ -86,7 +86,7 @@ The app does the planning and drawing on the phone. A Cloudflare Worker sits bet
 - **Live GPS first, the timetable only as a backup.** GO reports each train's GPS position every 5 to 15 seconds. While a train has a live position, only those reports place it, on the map and in its list of stops: it's rolled on from its newest report along the real track geometry the way trains really move there (the speed profile, learned from GO's own reports), never past where trains really stop, and catches up smoothly to each new report. Never where your phone is, even on board. Only a train with no live position goes by the timetable, and it moves to its live position the moment it has one.
 - **Checked against an independent model.** The start-up planner is written twice, in Swift for the app and in Python as a reference; CI compares them on thousands of random situations on the real timetable, daylight saving changes included.
 - **No secrets in the app, no third-party dependencies.** Keys live only in Worker and CI secrets. The app uses Apple's frameworks only, and the Worker only Cloudflare's runtime and Node's built-in test runner.
-- **Every push ships, once it's proven.** A push to `main` runs 64 app tests on a simulator (unit tests, UI tests driven with made-up feeds, an accessibility audit), and only then archives and uploads to TestFlight. The Worker deploys after its 95 tests pass.
+- **Every push ships, once it's proven.** A push to `main` runs 65 app tests on a simulator (unit tests, UI tests driven with made-up feeds, an accessibility audit), and only then archives and uploads to TestFlight. The Worker deploys after its 96 tests pass.
 
 ### Tech stack
 

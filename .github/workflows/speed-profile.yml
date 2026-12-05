@@ -29,7 +29,7 @@ concurrency:
 
 env:
   FIRST_HOUR: "2026-11-28T17"
-  MODELS: "from_fix,profile,profile:setpace=100,profile:setshape=1+setpace=100"
+  MODELS: "today,from_fix,newest,dr_stops,profile,profile:setpace=0,profile_nopace,profile:lean=1"
 
 jobs:
   train:

@@ -104,6 +104,32 @@ test("the speed profile: just set off, it goes the usual speed that far out, not
   assert.ok(start.setOff);
   // The simple shape 64 m out at 0.5 m/s²: 8 m/s; between its last two reports it averaged 5.
   assert.ok(Math.abs(start.v - Math.sqrt(2 * 0.5 * 64)) < 0.5, `speed ${start.v}`);
+  // Its only moving stretch is the one it set off in: nothing yet to tell its pace by.
+  assert.equal(plan.start(samples, slopes(samples), true, { setPace: 100 }).pace, 1);
+});
+
+test("the speed profile: just set off slower or faster than usual, it's rolled on at its pace since", () => {
+  const plan = profile.plan(line, "LW", 12);
+  const stand = hop - 80;
+  const departing = (rate) => {
+    // Stood at BB for a minute, then off at `rate` (the usual: the line's 0.5 m/s²); reports every 10 s.
+    const at = (t) => (t <= 60 ? stand : stand + (rate / 2) * (t - 60) ** 2);
+    const samples = samplesOf(at, [0, 10, 20, 30, 40, 50, 60, 70, 80, 90]);
+    const usual = plan.start(samples, slopes(samples), true);
+    const start = plan.start(samples, slopes(samples), true, { setPace: 100 });
+    assert.ok(start.setOff && usual.setOff);
+    const path = plan.roll(start);
+    // How far off it is 15 s on, and how far off at the usual speeds.
+    return { pace: start.pace, off: rolledAt(path, 15) - at(105), usualOff: rolledAt(plan.roll(usual), 15) - at(105) };
+  };
+  const slow = departing(0.35);
+  assert.ok(slow.pace < 0.95, `pace ${slow.pace}`);
+  assert.ok(slow.usualOff > 25, `ahead at the usual speeds: ${slow.usualOff}`);
+  assert.ok(slow.off > 0 && slow.off < slow.usualOff - 10, `ahead by ${slow.off} at its pace`);
+  const fast = departing(0.65);
+  assert.ok(fast.pace > 1.05, `pace ${fast.pace}`);
+  assert.ok(fast.off > fast.usualOff, `behind by ${-fast.off} at its pace, ${-fast.usualOff} at the usual`);
+  assert.ok(Math.abs(departing(0.5).pace - 1) < 0.05, "at the usual rate, about the usual pace");
 });
 
 test("the speed profile: a train running 10% fast is rolled on faster", () => {
