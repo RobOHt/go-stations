@@ -36,9 +36,9 @@ model being learned from the archive, are in [explainers/](explainers/README.md)
 
 | Model | Name | What it is |
 | --- | --- | --- |
-| `today` | Delayed replay | What build 148 draws: 10 s behind, gliding through the reports, carried on past the newest one and braking for the station ahead, with the map's 50 m slack. `worker/src/replay.js` is `TrainReplay` ported line for line. Its tests use the app's own self-check numbers. |
+| `today` | Delayed replay | What the app drew before the speed profile (build 148): 10 s behind, gliding through the reports, carried on past the newest one and braking for the station ahead, with the map's 50 m slack. `worker/src/replay.js` is `TrainReplay` ported line for line. Its tests use the app's own self-check numbers. |
 | `from_fix` | Dead reckoning | Option A until December: no delay, carried on from each fix's own time at its last speed (as far as the station's own spot), gliding to each new fix within 2 s |
-| `profile` | Speed profile | Learned from the archive (see below): rolled on from each fix's own time the way trains really move along that stretch, never past where they really stop, catching up to each new fix smoothly |
+| `profile` | Speed profile | What the app draws now (`Departures/Views/SpeedProfile.swift`), learned from the archive (see below): rolled on from each fix's own time the way trains really move along that stretch, never past where they really stop, catching up to each new fix smoothly |
 | `newest` | Last report | Where the newest fix has the train: how stale the raw data is |
 
 The first 5 minutes after the watcher starts aren't scored: its trains have no
@@ -47,7 +47,8 @@ history yet, which the app wouldn't have had either.
 ## The speed profile
 
 `worker/src/profile.js`, with tables learned from the archive
-(`worker/data/speed-profile.json`, about 250 KB):
+(`Departures/Resources/speed-profile.json`, about 250 KB, the app's too: it draws
+trains by the same code, `Departures/Views/SpeedProfile.swift`):
 
 - **Stopping points**: for each station and way through it, the median place
   trains stood (moved under 15 m in 20 s or more), in metres from the station's
@@ -67,10 +68,8 @@ then goes on from that fix's own time at the speed trains usually have there.
 Each new fix is caught up to over 2 to 6 s, never moving back while the train
 moves.
 
-The **Speed profile** workflow (`.github/workflows/speed-profile.yml`, for now on
-the `model/speed-profile` branch only: a new workflow file on main sets off a
-TestFlight build; it runs on a push to a `model/` branch made from that one)
-fetches the archive (`tools/archive_fetch.mjs`),
+The **Speed profile** workflow (`.github/workflows/speed-profile.yml`, on a push
+to a `model/` branch or by hand) fetches the archive (`tools/archive_fetch.mjs`),
 learns the tables (`tools/profile_train.mjs`), scores every model on the last two
 days with tables learned without them (`tools/archive_scores.mjs`, through the
 watcher's own code), reports the numbers as notices, and commits the tables

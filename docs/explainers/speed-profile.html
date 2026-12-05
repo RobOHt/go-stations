@@ -34,7 +34,7 @@ p{margin:.55em 0;max-width:66ch}
 </style>
 <header class="band top"><div class="wrap">
   <h1>The speed profile: how GO trains normally move, learned from the archive</h1>
-  <p>Two tables learned with plain statistics, where trains stop and how fast they run along each stretch, then one rule to roll a train forward from GO's newest report. No machine learning yet. It's measured against <b>dead reckoning</b>, which carries a train on from GO's newest report at its last speed, and the <b>delayed replay</b>, what the app draws today. Each figure below shows one step working, on a made-up stretch of track.</p>
+  <p>Two tables learned with plain statistics, where trains stop and how fast they run along each stretch, then one rule to roll a train forward from GO's newest report. No machine learning yet. It's measured against <b>dead reckoning</b>, which carries a train on from GO's newest report at its last speed, and the <b>delayed replay</b>, what the app drew until December. The app now draws trains this way. Each figure below shows one step working, on a made-up stretch of track.</p>
   <nav class="steps" aria-label="Sections"><a href="#trips">1. Trips</a><a href="#stops">2. Stopping points</a><a href="#speeds">3. Speed by position</a><a href="#leave">4. Leaving a station</a><a href="#roll">5. The roll-forward</a><a href="#check">6. Checking it</a></nav>
 </div></header>
 
@@ -206,7 +206,7 @@ pre{background:var(--panel);border-radius:12px;padding:14px 16px;font-size:13.5p
     <div class="rung"><h3>Dead reckoning + real stopping points</h3><big>20 m</big><p class="tbd">ahead by 25 m+: 3.6% of the time</p><p>The stopping-point table alone already helps coming into stations.</p></div>
     <div class="rung"><h3>+ speed by position</h3><big>21 m</big><p class="tbd">ahead by 25 m+: 18.9%</p><p>No better: between stations, the usual speed is a worse guess than the train's own, and it runs ahead far more.</p></div>
     <div class="rung"><h3>+ pace</h3><big>18 m</big><p class="tbd">ahead by 25 m+: 12.8%</p><p>Closer on average, and much smoother, but still ahead too often.</p></div>
-    <div class="rung live"><h3>+ its speed now, × 0.97</h3><big>16 m</big><p class="tbd">ahead by 25 m+: 4.2%</p><p>90% of seconds within 34 m, and 8 moves back an hour. The one the watcher now scores live.</p></div>
+    <div class="rung live"><h3>+ its speed now, × 0.97</h3><big>16 m</big><p class="tbd">ahead by 25 m+: 4.2%</p><p>90% of seconds within 34 m, and 8 moves back an hour. The one the app now draws, and the watcher scores live.</p></div>
   </div>
   <p class="base">Dead reckoning on the same days: <b>22 m</b> off on average, ahead by 25 m+ 5.3% of the time, 90% of seconds within 52 m, and 46 moves back an hour.</p>
   <p>The whole network comes to a few hundred stretches of a few hundred numbers each, under 1 MB of JSON that sits beside the track data and reads by eye. One stretch might look like this (made-up values):</p>

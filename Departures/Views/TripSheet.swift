@@ -441,8 +441,9 @@ struct TripSheet: View {
 
     /// Where the train's marker goes among its stops at `now`, by the map's rule.
     /// While the train has a live position, only its GPS reports place it: as far
-    /// along the track between two stops as the map draws it, gliding through them
-    /// (see TrainReplay). With none, where its times put it (`state`): the backup.
+    /// along the track between two stops as the map draws it, rolled on from its
+    /// newest by the speed profile (see TrainReplay). With none, where its times put
+    /// it (`state`): the backup.
     /// Nowhere while the live positions are still on their way (the app has just
     /// opened or come back: by its times it would be put in one place, then moved),
     /// or for a train GO has cancelled.
@@ -454,9 +455,13 @@ struct TripSheet: View {
             // (Once its stops' track is measured, a moment after they load.)
             guard let run, run.codes == detail.stops.map(\.code), let track = placed.track(of: reports, on: run)
             else { return nil }
-            let position = TrainReplay.position(on: track, of: run, at: now)
+            let line = network.line(code: row.lineCode)?.code ?? row.lineCode
+            let position = TrainReplay.position(on: track, of: run, line: line,
+                                                cars: LiveTrains.shared.latest(row.tripNumber)?.cars, at: now,
+                                                drawing: placed.drawing)
             return TrainPlace(stops: run.progress(at: position.distance), isLive: true)
         }
+        placed.drawing.reset()
         guard !LiveTrains.shared.isPending(at: now), cancellation?.all != true,
               let stops = state.progress(stopCount: detail.stops.count)
         else { return nil }
@@ -779,6 +784,8 @@ final class PlacedReports {
     private var times: [Date] = []
     private var codes: [String] = []
     private var track: TrainReplay.Track?
+    /// Where the speed profile last drew the train (see `ProfiledTrain`).
+    let drawing = ProfiledTrain()
 
     func track(of reports: [LiveTrain], on run: TrainRun) -> TrainReplay.Track? {
         let times = reports.map(\.time)

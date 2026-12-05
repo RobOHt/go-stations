@@ -18,7 +18,8 @@
 
 import { DurableObject } from "cloudflare:workers";
 import networkFile from "../../Departures/Resources/network.json" with { type: "json" };
-import speedProfileFile from "../data/speed-profile.json" with { type: "json" };
+// (The app draws trains by the same tables: Departures/Views/SpeedProfile.swift.)
+import speedProfileFile from "../../Departures/Resources/speed-profile.json" with { type: "json" };
 import { mergeTrains, torontoDay } from "./live.js";
 import { Recorder, tripParts, vehicleId } from "./record.js";
 import { SpeedProfile } from "./profile.js";

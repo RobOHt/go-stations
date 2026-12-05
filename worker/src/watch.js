@@ -11,14 +11,16 @@
 // leaving, running) and per model, and go out as data points for Analytics Engine.
 //
 // The models (by their key in the data points):
-//   today     the delayed replay, what build 148 draws: 10 s behind, gliding
+//   today     the delayed replay, what the app drew before the speed profile
+//             (build 148): 10 s behind, gliding
 //             through the reports (TrainReplay), with the map's slack
 //             (NetworkMapView.settled).
 //   from_fix  dead reckoning: carried on from each fix's own time at its last
 //             speed, no delay, as far as the station's own spot, gliding to each
 //             new fix in 2 s.
 //   newest    the last report, as it is: how stale the raw data is.
-//   profile   the speed profile (src/profile.js): rolled on from each fix's own
+//   profile   the speed profile (src/profile.js), what the app draws now
+//             (Departures/Views/SpeedProfile.swift): rolled on from each fix's own
 //             time the way trains really move along that stretch, learned from
 //             the archive, never past where trains really stop; starting from
 //             the share of the usual speed the train is doing, leaning a little

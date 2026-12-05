@@ -11,6 +11,7 @@
 		30EE1E5E4015E0AC2D3074E9 /* StartupStation.swift in Sources */ = {isa = PBXBuildFile; fileRef = 98D526AB488EC8090B57DFA5 /* StartupStation.swift */; };
 		333FBA9314F3494575C93A0E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BD19958788A805717D008E2E /* Assets.xcassets */; };
 		4330800974904FA294B8E785 /* network.json in Resources */ = {isa = PBXBuildFile; fileRef = A9BE92FD3DD0AB0A0A401EED /* network.json */; };
+		B60831289D06FB34EA04723F /* speed-profile.json in Resources */ = {isa = PBXBuildFile; fileRef = A2F57F6A861F0386C7584EFA /* speed-profile.json */; };
 		44F11FF0FECB6BB72A2BA386 /* TripActivity.swift in Sources */ = {isa = PBXBuildFile; fileRef = E5D867F04C518D525446C583 /* TripActivity.swift */; };
 		488BB9FF5561346B8614F7E0 /* schedule.json in Resources */ = {isa = PBXBuildFile; fileRef = 290D6E9F76D46363F2480265 /* schedule.json */; };
 		50E4247C83789EF3EE516DCE /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 082D21D2D2C770F357B53552 /* AppSettings.swift */; };
@@ -37,6 +38,7 @@
 		9C41D2A07B3E4F5A8D6E1F31 /* ProgressiveBlur.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C41D2A07B3E4F5A8D6E1F32 /* ProgressiveBlur.swift */; };
 		B450E7F44E55F87E5F4E0E73 /* TrainOnMap.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5A487C12E27216F9FEC37C51 /* TrainOnMap.swift */; };
 		CE70EDC808067237D9D9A7F2 /* TrainReplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = EB7643620730E0C36B367EB0 /* TrainReplay.swift */; };
+		2260D119176976EF28267BCA /* SpeedProfile.swift in Sources */ = {isa = PBXBuildFile; fileRef = 068C05159EB628E042395339 /* SpeedProfile.swift */; };
 		BF4FAF1018F15829F06FF536 /* ScheduleStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = FEECCC300CF5D0431410FAAE /* ScheduleStore.swift */; };
 		BA527F6CC1BB40CAD6C5B5BC /* LiveTrains.swift in Sources */ = {isa = PBXBuildFile; fileRef = C781E6E6E97C95A48D30EA53 /* LiveTrains.swift */; };
 		9C41D2A07B3E4F5A8D6E1F41 /* CancelledTrains.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C41D2A07B3E4F5A8D6E1F42 /* CancelledTrains.swift */; };
@@ -108,6 +110,7 @@
 		58F912FB19F268A83449830E /* DebugScene.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DebugScene.swift; sourceTree = "<group>"; };
 		5A487C12E27216F9FEC37C51 /* TrainOnMap.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainOnMap.swift; sourceTree = "<group>"; };
 		EB7643620730E0C36B367EB0 /* TrainReplay.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrainReplay.swift; sourceTree = "<group>"; };
+		068C05159EB628E042395339 /* SpeedProfile.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SpeedProfile.swift; sourceTree = "<group>"; };
 		74808329CCF6884C750FCF09 /* DeparturesApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeparturesApp.swift; sourceTree = "<group>"; };
 		7FD5031FC1E48B028D172FC8 /* TripTracker.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TripTracker.swift; sourceTree = "<group>"; };
 		8E57EFAEAFE85C933766BB3A /* TrackedTripButton.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TrackedTripButton.swift; sourceTree = "<group>"; };
@@ -116,6 +119,7 @@
 		9EA12E069E84BA3CCEA1F5AF /* DeparturesWidgets.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = DeparturesWidgets.swift; sourceTree = "<group>"; };
 		A4E8597CF7576FE4AB1F4CDF /* TripActivityController.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TripActivityController.swift; sourceTree = "<group>"; };
 		A9BE92FD3DD0AB0A0A401EED /* network.json */ = {isa = PBXFileReference; includeInIndex = 1; path = network.json; sourceTree = "<group>"; };
+		A2F57F6A861F0386C7584EFA /* speed-profile.json */ = {isa = PBXFileReference; includeInIndex = 1; path = "speed-profile.json"; sourceTree = "<group>"; };
 		AD40E17FD3626BBC7C96B93B /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		B1DC09E48CBF703842B4962F /* TripActivityGallery.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = TripActivityGallery.swift; sourceTree = "<group>"; };
 		BD19958788A805717D008E2E /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
@@ -216,6 +220,7 @@
 				BD19958788A805717D008E2E /* Assets.xcassets */,
 				A9BE92FD3DD0AB0A0A401EED /* network.json */,
 				290D6E9F76D46363F2480265 /* schedule.json */,
+				A2F57F6A861F0386C7584EFA /* speed-profile.json */,
 			);
 			name = Resources;
 			path = Resources;
@@ -299,6 +304,7 @@
 				9C41D2A07B3E4F5A8D6E1F32 /* ProgressiveBlur.swift */,
 				5A487C12E27216F9FEC37C51 /* TrainOnMap.swift */,
 				EB7643620730E0C36B367EB0 /* TrainReplay.swift */,
+				068C05159EB628E042395339 /* SpeedProfile.swift */,
 				EBB587A54B5B6A160F048A39 /* TripPlanSheet.swift */,
 			);
 			name = Views;
@@ -528,6 +534,7 @@
 			files = (
 				333FBA9314F3494575C93A0E /* Assets.xcassets in Resources */,
 				4330800974904FA294B8E785 /* network.json in Resources */,
+				B60831289D06FB34EA04723F /* speed-profile.json in Resources */,
 				488BB9FF5561346B8614F7E0 /* schedule.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
@@ -596,6 +603,7 @@
 				8863CED99CC0AF8D28AD66CD /* TrackedTripButton.swift in Sources */,
 				B450E7F44E55F87E5F4E0E73 /* TrainOnMap.swift in Sources */,
 				CE70EDC808067237D9D9A7F2 /* TrainReplay.swift in Sources */,
+				2260D119176976EF28267BCA /* SpeedProfile.swift in Sources */,
 				44F11FF0FECB6BB72A2BA386 /* TripActivity.swift in Sources */,
 				2FF9ECE8C3B3D422FCED32DC /* TripActivityController.swift in Sources */,
 				7A2A3A23AA604E05BCFB318D /* TripActivityGallery.swift in Sources */,

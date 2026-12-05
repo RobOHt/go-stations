@@ -9,7 +9,7 @@
 // Usage: node tools/archive_scores.mjs --out day.json 00.ndjson.gz 01.ndjson.gz ...
 //        (oldest first; give consecutive hours to play them as one stretch)
 //        --profile tables.json: the speed profile's tables (else the Worker's own,
-//        worker/data/speed-profile.json); --models a,b,c: the models to score (else
+//        Departures/Resources/speed-profile.json); --models a,b,c: the models to score (else
 //        the watcher's; any of ALL_MODELS in worker/src/watch.js)
 //        node tools/archive_scores.mjs --merge --out all.json day1.json day2.json ...
 
@@ -48,7 +48,7 @@ if (values.merge) {
 
 const { watcher, watch, record } = await import("./watch_code.mjs");
 const { SpeedProfile } = await import("../worker/src/profile.js");
-const profile = new SpeedProfile(JSON.parse(readFileSync(values.profile ?? new URL("../worker/data/speed-profile.json", import.meta.url), "utf8")));
+const profile = new SpeedProfile(JSON.parse(readFileSync(values.profile ?? new URL("../Departures/Resources/speed-profile.json", import.meta.url), "utf8")));
 const models = values.models ? values.models.split(",").map((model) => model.trim()).filter(Boolean) : watch.MODELS;
 for (const model of models) if (!watch.ALL_MODELS.includes(model) && !watch.profileOptions(model)) throw new Error(`no model ${model}`);
 

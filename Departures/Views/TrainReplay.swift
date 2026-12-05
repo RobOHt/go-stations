@@ -310,14 +310,20 @@ struct TrainConsist: Equatable, Sendable {
 }
 
 
-/// Where a train is drawn along its run by its live reports: gliding through them.
+/// Where a train is drawn along its run by its live reports.
 ///
 /// While a train has a live position (the GPS positions Metrolinx reports for it),
 /// those alone place it: nothing comes from the timetable, and nothing from where
 /// your phone is (not even on board). GO reports each train every 15 seconds or so
 /// (some every 5), and a report is 5 to 15 seconds old by the time the app has it.
-/// So that a train moves smoothly rather than jumping from one report to the next,
-/// it's drawn where it was a few seconds ago (`delay`):
+///
+/// The app draws a train by the speed profile (see `SpeedProfile` and
+/// `position(on:of:line:cars:at:drawing:)`): rolled on from its newest report to now
+/// the way trains really move along that stretch, learned from the watcher's archive.
+///
+/// Until then it drew a train where it was a few seconds ago (`delay`), gliding
+/// through its reports, as below; the watcher still scores that (the delayed replay),
+/// and its reports are placed along the run the same way for both:
 ///
 /// - Between two reports it follows a smooth curve through them along the track
 ///   (monotone cubic: it never goes back or overshoots, and stands where it stood).
@@ -480,10 +486,30 @@ enum TrainReplay {
         track(of: reports, on: run)?.latest
     }
 
-    /// Where the train is drawn at `date`: `delay` seconds behind, gliding through
-    /// its reports (see above). What it's at or heading for, and how fast it's
-    /// going, are as its latest report has them. Away from its track, it's just
-    /// where that report has it.
+    /// Where the train is drawn at `date` by the speed profile (see `SpeedProfile`):
+    /// rolled on from its newest report to now, the way trains really move along that
+    /// stretch, never past where they really stop, catching up to each new report
+    /// smoothly and never moving back while the train moves. `drawing` keeps where it
+    /// was drawn from one second to the next. What it's at or heading for, and how
+    /// fast it's going, are as its latest report has them. Away from its track, it's
+    /// just where that report has it.
+    static func position(on track: Track, of run: TrainRun, line: String, cars: Int?, at date: Date,
+                         drawing: ProfiledTrain, profile: SpeedProfile = .shared) -> Position {
+        var position = track.latest
+        guard position.away == nil, !track.samples.isEmpty else {
+            drawing.reset()
+            return position
+        }
+        let plan = drawing.plan(for: run, line: line, cars: cars, profile: profile)
+        position.distance = drawing.distance(on: track, plan: plan, at: date.timeIntervalSinceReferenceDate)
+        return position
+    }
+
+    /// Where the train was drawn at `date` until the speed profile: `delay` seconds
+    /// behind, gliding through its reports (see above; the watcher still scores it,
+    /// as the delayed replay). What it's at or heading for, and how fast it's going,
+    /// are as its latest report has them. Away from its track, it's just where that
+    /// report has it.
     static func position(on track: Track, of run: TrainRun, at date: Date) -> Position {
         var position = track.latest
         guard position.away == nil,

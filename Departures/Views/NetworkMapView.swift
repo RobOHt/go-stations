@@ -1165,11 +1165,11 @@ struct NetworkMapView: UIViewRepresentable {
         // The one rule for where a train is drawn: while it has a live position (the
         // GPS positions Metrolinx reports for it), those are the only thing taken as
         // true. Not the timetable, and not where you are, even on board (your phone's
-        // GPS is yours, shown as your own dot). The train glides through its reports
-        // a few seconds behind them (see TrainReplay), and whenever a new report shows
-        // it drawn in the wrong place, it's put right at once in one quick slide (see
-        // `move`): never eased there over many seconds, and never held somewhere its
-        // reports don't have it (but for a few metres: see `settled`).
+        // GPS is yours, shown as your own dot). The train is rolled on from its newest
+        // report to now the way trains really move along that stretch (the speed
+        // profile: see SpeedProfile and TrainReplay), catching up to each new report
+        // smoothly, and never held somewhere its reports don't have it (but for a few
+        // metres: see `settled`).
         //
         // The timetable is only the backup, for a train with no live position (see
         // `reported`): the tracked train is then where its times put it; the other
@@ -1202,11 +1202,18 @@ struct NetworkMapView: UIViewRepresentable {
         /// when an older fix comes in among them.
         private var placements: [String: (times: [Date], codes: [String], track: TrainReplay.Track?)] = [:]
 
-        /// Where a train is along its run now by its live reports, gliding through
-        /// them (see TrainReplay): nil without a report that still says where it is
-        /// (see `LiveTrains.reports(of:at:)`), and then its times are the backup.
-        private func reported(_ number: String, on run: TrainRun, at now: Date) -> TrainReplay.Position? {
-            guard let reports = LiveTrains.shared.reports(of: number, at: now) else { return nil }
+        /// Each train as the speed profile last drew it, by trip (see `ProfiledTrain`).
+        private var drawings: [String: ProfiledTrain] = [:]
+
+        /// Where a train is along its run now by its live reports, rolled on from its
+        /// newest by the speed profile (see TrainReplay): nil without a report that
+        /// still says where it is (see `LiveTrains.reports(of:at:)`), and then its
+        /// times are the backup.
+        private func reported(_ number: String, line: String, on run: TrainRun, at now: Date) -> TrainReplay.Position? {
+            guard let reports = LiveTrains.shared.reports(of: number, at: now) else {
+                drawings[number] = nil
+                return nil
+            }
             let times = reports.map(\.time)
             let track: TrainReplay.Track?
             if let known = placements[number], known.times == times, known.codes == run.codes {
@@ -1215,7 +1222,14 @@ struct NetworkMapView: UIViewRepresentable {
                 track = TrainReplay.track(of: reports, on: run)
                 placements[number] = (times, run.codes, track)
             }
-            return track.map { TrainReplay.position(on: $0, of: run, at: now) }
+            guard let placed = track else {
+                drawings[number] = nil
+                return nil
+            }
+            let drawing = drawings[number] ?? ProfiledTrain()
+            drawings[number] = drawing
+            return TrainReplay.position(on: placed, of: run, line: line, cars: LiveTrains.shared.latest(number)?.cars,
+                                        at: now, drawing: drawing)
         }
 
         /// How far along its run each train was last drawn by its live reports, by
@@ -1254,7 +1268,7 @@ struct NetworkMapView: UIViewRepresentable {
             let line = RailNetwork.shared.line(code: trip.lineCode)?.code ?? trip.lineCode
             guard trip.times.count == trip.pattern.count, let run = self.run(line: line, codes: trip.pattern)
             else { return nil }
-            var found = reported(trip.tripNumber, on: run, at: now)
+            var found = reported(trip.tripNumber, line: line, on: run, at: now)
             if found == nil, byTimetable {
                 // The backup: in service by the timetable, where that has it.
                 let state = TrainState.locate(times: trip.times.map { Optional($0) }, now: now)
@@ -1434,7 +1448,7 @@ struct NetworkMapView: UIViewRepresentable {
             }
             let line = RailNetwork.shared.line(code: trip.lineCode)?.code ?? trip.lineCode
             guard let run = self.run(line: line, codes: trip.stopCodes),
-                  let position = reported(trip.tripNumber, on: run, at: now) ?? byTimes(trip, on: run, at: now)
+                  let position = reported(trip.tripNumber, line: line, on: run, at: now) ?? byTimes(trip, on: run, at: now)
             else {
                 trackedSpot = nil
                 drawnAlong["tracked"] = nil

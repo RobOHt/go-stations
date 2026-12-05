@@ -3,7 +3,8 @@
 // from its newest report by it. Times are seconds; distances are metres along
 // a trip's run (see track.js).
 //
-// The tables (worker/data/speed-profile.json):
+// The tables (Departures/Resources/speed-profile.json, the app's too: the app
+// draws trains by the same code, Departures/Views/SpeedProfile.swift):
 //   stops      where trains really stand at each station, each way through it:
 //              metres from the station's own spot along the track (negative is
 //              short of it), the median over trains, and by train length where

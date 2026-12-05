@@ -113,9 +113,9 @@ afternoon (to the last train), in the same menu.
 ## Tracking a train
 
 Tap *Track this train* on a train's stops. It's on the map where it really is, with
-a pointer showing which way it's going: gliding along its line through the GPS
-positions GO reports for it, a few seconds behind them, and put right at once when
-a new one shows it out of place. Your own location is its own blue dot, on board
+a pointer showing which way it's going: rolled on along its line from the GPS
+positions GO reports for it the way trains really move there, so it's close to
+where the train really is, and caught up smoothly as each new one comes in. Your own location is its own blue dot, on board
 too. With no live position for it, the train is where its times put it, until it
 has one. A button bottom left opens it again, and a Live Activity on the Lock Screen
 and in the Dynamic Island counts down to its next stop, with the stops either side

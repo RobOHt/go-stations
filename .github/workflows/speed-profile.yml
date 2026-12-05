@@ -1,0 +1,142 @@
+# The speed profile (worker/src/profile.js): learns its tables from the watcher's
+# R2 archive (tools/profile_train.mjs), scores it against the other models on
+# days it never saw (tools/archive_scores.mjs, through the watcher's own code),
+# reports the numbers as notices, and commits the tables learned from every day
+# to the branch (Departures/Resources/speed-profile.json: the app draws trains by
+# them, and the watcher scores them; merged to main, they go out in the next
+# TestFlight build and Worker deploy). Runs on a push to a model/ branch, or by
+# hand on a branch.
+#
+# Days held out: the last two whole UTC days, or the ones given by hand.
+
+name: Speed profile
+
+on:
+  push:
+    branches: ["model/**"]
+  workflow_dispatch:
+    inputs:
+      held_out:
+        description: "UTC days to score on, held out of training (comma-separated, say 2026-12-02,2026-12-03); empty: the last two whole days"
+        default: ""
+
+permissions:
+  contents: write
+
+concurrency:
+  group: speed-profile-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FIRST_HOUR: "2026-11-28T17"
+  MODELS: "today,from_fix,newest,dr_stops,profile,profile_nopace,profile:lean=1"
+
+jobs:
+  train:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      HELD_OUT: ${{ inputs.held_out }}
+    outputs:
+      days: ${{ steps.split.outputs.days }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Days held out
+        id: split
+        run: |
+          python3 - <<'EOF' >> "$GITHUB_OUTPUT"
+          import datetime, json, os
+          given = [day.strip() for day in os.environ.get("HELD_OUT", "").split(",") if day.strip()]
+          if not given:
+              today = datetime.datetime.now(datetime.timezone.utc).date()
+              given = [str(today - datetime.timedelta(days=2)), str(today - datetime.timedelta(days=1))]
+          given.sort()
+          print("days=" + json.dumps(given))
+          print("cutoff=" + given[0] + "T00")
+          EOF
+          cat "$GITHUB_OUTPUT"
+      - name: Fetch the archive
+        run: node tools/archive_fetch.mjs --from "$FIRST_HOUR" --out hours
+      - name: Trips
+        run: node --max-old-space-size=6000 tools/profile_train.mjs trips --out trips.ndjson.gz $(ls hours/*.ndjson.gz | sort)
+      - name: Tables
+        run: |
+          mkdir -p tables
+          echo "Learned from the days before ${{ steps.split.outputs.cutoff }}, for scoring:"
+          node --max-old-space-size=6000 tools/profile_train.mjs build --before "${{ steps.split.outputs.cutoff }}" --out tables/held-out.json trips.ndjson.gz
+          echo "Learned from every day, for the watcher:"
+          node --max-old-space-size=6000 tools/profile_train.mjs build --out tables/speed-profile.json trips.ndjson.gz | tee tables/summary.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tables
+          path: tables
+          retention-days: 7
+
+  score:
+    needs: train
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        day: ${{ fromJSON(needs.train.outputs.days) }}
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          name: tables
+          path: tables
+      - name: Fetch the day
+        run: node tools/archive_fetch.mjs --from "$FIRST_HOUR" --day "${{ matrix.day }}" --out hours
+      - name: Score it
+        run: |
+          node --max-old-space-size=6000 tools/archive_scores.mjs --profile tables/held-out.json --models "$MODELS" \
+            --out scores.json $(ls hours/*.ndjson.gz | sort)
+          cp hours/inventory.json inventory.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: scores-${{ matrix.day }}
+          path: |
+            scores.json
+            inventory.json
+          retention-days: 7
+
+  report:
+    needs: [train, score]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: Report
+        run: |
+          node tools/archive_scores.mjs --merge --out merged.json results/scores-*/scores.json
+          node tools/archive_report.mjs --json summary.json merged.json results/scores-*/inventory.json
+          echo "::notice title=Tables (every day)::$(sed ':a;N;$!ba;s/\n/%0A/g' results/tables/summary.txt)"
+      - name: Keep the tables, and how this way of learning them scored
+        if: github.ref != 'refs/heads/main'
+        run: |
+          cp results/tables/speed-profile.json Departures/Resources/speed-profile.json
+          mkdir -p worker/data
+          cp summary.json worker/data/speed-profile-scores.json
+          if [ -z "$(git status --porcelain -- Departures/Resources/speed-profile.json worker/data)" ]; then echo "No change"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Departures/Resources/speed-profile.json worker/data/speed-profile-scores.json
+          git commit -m "Speed profile: tables learned from the archive, and their scores on held-out days (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref }}"

@@ -19,8 +19,10 @@ on:
     branches: [main]
     paths:
       - "worker/**"
-      # (The Worker places trains on the app's own track shapes.)
+      # (The Worker places trains on the app's own track shapes, and scores the
+      # speed profile by the app's own tables.)
       - "Departures/Resources/network.json"
+      - "Departures/Resources/speed-profile.json"
       - ".github/workflows/worker.yml"
   workflow_dispatch:
     inputs:

@@ -99,7 +99,18 @@ trains for the west wait 140 to 190 m short of where their run starts, and train
 in from the west stop that far past where theirs ends. Those reports are placed
 there too, straight on along the track, so a train is seen to set off from its
 first metres. So that trains move rather than jump from one report to the next,
-each is drawn where it was 10 seconds ago (`TrainReplay`):
+each is rolled on from its newest report to now by the speed profile
+(`SpeedProfile`): the way trains really move along that stretch, learned from the
+watcher's archive (where they stand at each station, how fast they go every 25 m
+between stops), from the share of the usual speed the train is doing, at 97% of
+it so it leans a little behind; never past where trains really stop, never moving
+back while the train moves, catching up to each new report over 2 to 6 seconds,
+and a standing train stays put until a report shows it moving. On two days held
+out of its learning it was 16 m from the real train on average, against 111 m for
+drawing it 10 s behind (see [WATCHER.md](WATCHER.md)); the Worker's copy,
+`worker/src/profile.js`, is checked against it number for number.
+
+Until then, each was drawn where it was 10 seconds ago (`TrainReplay`):
 
 - between two reports, along a smooth curve through them (a monotone cubic: it
   never goes back or overshoots, and stands where the train stood);
