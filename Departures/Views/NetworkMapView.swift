@@ -1071,7 +1071,7 @@ struct NetworkMapView: UIViewRepresentable {
             let motion = TrainMotion.shared
             for (number, watched) in motion.watched where !drawnNumbers.contains(number) {
                 guard let run = self.run(line: watched.line, codes: watched.codes),
-                      let position = reported(number, on: run, at: now),
+                      let position = reported(number, line: watched.line, on: run, at: now),
                       // In service: not standing at its first stop or its last.
                       !(position.isAt && (position.stop == 0 || position.stop == run.codes.count - 1))
                 else {
