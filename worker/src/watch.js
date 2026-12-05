@@ -66,6 +66,8 @@ export function profileOptions(model) {
     const number = Number(value);
     if (name === "pace") options.pace = number !== 0;
     else if ((name === "lean" || name === "delay" || name === "instant") && Number.isFinite(number)) options[name] = number;
+    else if (name === "setlean" && Number.isFinite(number)) options.setLean = number;
+    else if (name === "setpace" && Number.isFinite(number)) options.setPace = number;
     else return null;
   }
   return options;

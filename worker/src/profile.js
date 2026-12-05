@@ -201,7 +201,7 @@ export class Plan {
    * speed it's doing now, by its newest reports, and drifting from that to its
    * pace over that long (0: from its pace alone).
    */
-  start(samples, slopes, moving, { pace: usePace = true, lean = 1, instant = 0 } = {}) {
+  start(samples, slopes, moving, { pace: usePace = true, lean = 1, instant = 0, setLean = null, setPace = 0 } = {}) {
     const last = samples[samples.length - 1];
     const s = last.distance;
     const next = this.heading(s, samples);
@@ -209,9 +209,12 @@ export class Plan {
     const k = next - 1;
     const usual = this.usual(k, s);
     // Just set off from the stop before: going the speed trains have this far out (its reports, from a
-    // standstill, would make it a crawl).
+    // standstill, would make it a crawl). `setLean`: at that share of it instead of `lean`; `setPace`
+    // (metres): at its pace since it set off, trusted half at that many metres of it (0: the usual).
     if (s - this.stops[k] < SET_OFF && stoodAt(samples, this.stops[k])) {
-      return { s, v: lean * usual, next, pace: 1, lean, now: 1, instant: 0, moving: true, setOff: true };
+      const leaning = setLean ?? lean;
+      const r = setPace > 0 ? this.setOffPace(samples, k, setPace) : 1;
+      return { s, v: leaning * r * usual, next, pace: r, lean: leaning, now: r, instant: 0, moving: true, setOff: true };
     }
     const pace = usePace ? this.pace(samples) : 1;
     const before = samples[samples.length - 2];
@@ -260,6 +263,34 @@ export class Plan {
     const measured = clamp(usual / real, PACE_MIN, PACE_MAX);
     const trust = metres / (metres + PACE_TRUST);
     return 1 + (measured - 1) * trust;
+  }
+
+  /**
+   * How fast a train that's just set off from stop `k` has gone against the usual
+   * speeds since: as pace(), over its stretches between reports after it stood
+   * (not the one it set off in, which takes in some of the stand), trusted half at
+   * `trust` metres of them. 1 before it has one.
+   */
+  setOffPace(samples, k, trust) {
+    let i = samples.length - 1;
+    while (i > 0 && samples[i].distance - samples[i - 1].distance >= WOBBLE) i--;
+    const stood = samples[i].distance;
+    let usual = 0;
+    let real = 0;
+    let metres = 0;
+    for (let j = i + 1; j < samples.length - 1; j++) {
+      const a = samples[j];
+      const b = samples[j + 1];
+      const ds = b.distance - a.distance;
+      const dt = b.time - a.time;
+      if (a.distance - stood < WOBBLE || ds < WOBBLE || !(dt > 0) || dt > 45) continue;
+      usual += this.usualTime(k, a.distance, b.distance);
+      real += dt;
+      metres += ds;
+    }
+    if (!(real > 0) || !(usual > 0)) return 1;
+    const measured = clamp(usual / real, PACE_MIN, PACE_MAX);
+    return 1 + (measured - 1) * (metres / (metres + trust));
   }
 
   /**
