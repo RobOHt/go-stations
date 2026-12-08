@@ -101,7 +101,7 @@ model, written about a minute after the minute ends:
 | `blob6` | Direction by Union: `in`, `out`, `through`, `-` |
 | `blob7`, `blob8` | Toronto hour (`07`) and weekday (`Tue`) |
 | `blob9` | The run's last stop |
-| `blob10` | Scoring version (`w1`) |
+| `blob10` | Scoring version: `w2` since the truth follows a train that really goes back (#30), `w1` before |
 | `double1` | Seconds scored |
 | `double2`, `double3`, `double4` | Sums of the absolute error, error, and squared error (m) |
 | `double5`, `double6` | Seconds drawn over 1 m and over 25 m ahead of the train |

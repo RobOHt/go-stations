@@ -41,7 +41,7 @@ import { along, drawn, onward, settle, slopes, track } from "./replay.js";
 import { catchUp, rolledAt, SpeedProfile } from "./profile.js";
 
 /** Changes to the scoring that make old numbers incomparable bump this. */
-export const VERSION = "w1";
+export const VERSION = "w2";
 /** The models the watcher scores. */
 export const MODELS = ["today", "from_fix", "newest", "profile"];
 /** Every model there is (tools score any of them, and "profile:" with options). */
