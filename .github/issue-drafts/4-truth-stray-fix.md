@@ -11,7 +11,7 @@ A standing train is the easiest case there is: network-wide, both ways of drawin
 | Standing at Guelph Central (`GL`) | 8.56 | 37.6 m | −37.4 m | 38.1 m | −37.1 m | 1.3% |
 | Standing at St. Catharines (`SCTH`) | 5.16 | 28.1 m | −26.1 m | 29.5 m | −28.9 m | 6.5% |
 | Trip 3776, Tue 8 Dec (Kitchener line, Kitchener → Union) | 1.37 | **242.6 m** | −236.1 m | **246.5 m** | −240.0 m | 9.6% |
-| Trip 2710, Mon 7 Dec (Milton line, Milton → Union) | 2.56 | **144.2 m** | −111.7 m | **132.9 m** | −129.8 m | 9.4% |
+| Trip 2710, Mon 7 Dec (Milton line, Milton → Union; the slowdown in #28) | 2.56 | **144.2 m** | −111.7 m | **132.9 m** | −129.8 m | 9.4% |
 | *All standing, network-wide* | *423.0* | *7.7 m* | *−4.9 m* | *8.0 m* | *−5.4 m* | *1.4%* |
 
 The same trips on the other day were ordinary: 3776 on Mon 7 Dec was 15.2 m off, 2710 on Tue 8 Dec 11.8 m. At Guelph Central the mean comes from rare but huge misses: for 1.3% of the standing time to make a 37.6 m mean, those seconds must average around 2.5 km.
@@ -68,3 +68,5 @@ Fix this before layer 2 learns from the review's errors: otherwise it would lear
 - **Models:** `profile` is what the app draws now; `from_fix` is dead reckoning (carried on from each fix at its last speed).
 - **Numbers:** *off* is the mean distance along the track from the real train; *signed* is drawn minus real (+ means ahead); *100 m+ off* is the share of train-seconds 100 m or more from it. *Standing* is the review's `stand` phase: seconds when the truth's speed is under its standing threshold.
 - **Run:** https://github.com/RobOHt/go-stations/actions/runs/48177921391. Figures: `worker/data/layer-1-review.json` on branch `review/layer-1`, keyed `model|breakdown|group`, e.g. `profile|stationphase|LS|stand`, `profile|trip|20261207|2710|MI|ML>UN`, `profile|phase|stand`.
+
+Related: the four layer 1 fixes from the same review are #27, #28, #29 and #30.

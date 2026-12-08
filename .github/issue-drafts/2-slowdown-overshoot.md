@@ -27,7 +27,7 @@ The stretches on either side were fine (Erindale → Cooksville 21.0 m, Dixie �
 | 2724 | +1.0 m | 11.9% | −8.3 m | 1.2% |
 | 2726 | −3.5 m | 8.6% | −7.2 m | 4.0% |
 
-(Whole trips; dead reckoning was behind on every one of them, signed −8 to −16 m, apart from 2710.) Trip 2710 was in view for 2.6 hours on Monday against 1.2 on Tuesday, and its huge error is a scoring glitch covered in the companion issue about stray fixes. The five trips after it were drawn 25 m+ ahead for 15–31% of their whole trip; trip 2712 was in view for 1.8 hours on Monday against 1.25 on Tuesday.
+(Whole trips; dead reckoning was behind on every one of them, signed −8 to −16 m, apart from 2710.) Trip 2710 was in view for 2.6 hours on Monday against 1.2 on Tuesday, and its huge error is a scoring glitch, covered in #30. The five trips after it were drawn 25 m+ ahead for 15–31% of their whole trip; trip 2712 was in view for 1.8 hours on Monday against 1.25 on Tuesday.
 
 The 20 inbound runs over the two weekdays spent 3.0 train-hours between Cooksville and Dixie, an average of 9 minutes each where the tables expect about 5.2 minutes for the 4.7 km. So on Monday morning trains crawled through here (behind 2710, perhaps, or under a slow order; the feeds don't say), and the profile kept drawing them at something like their usual speed.
 
@@ -75,3 +75,5 @@ Layer 1 options (they combine):
 - **Models:** `profile` is what the app draws now; `from_fix` is dead reckoning (carried on from each fix at its last speed).
 - **Numbers:** *off* is the mean distance along the track from the real train; *signed* is drawn minus real (+ means ahead); *25 m+ ahead* is the share of train-seconds drawn 25 m or more ahead.
 - **Run:** https://github.com/RobOHt/go-stations/actions/runs/48177921391. Figures: `worker/data/layer-1-review.json` on branch `review/layer-1`, keyed `model|breakdown|group`, e.g. `profile|stretch|MI|CO>DI` and `profile|trip|20261207|2712|MI|ML>UN`. The usual time on the stretch is from its stored speeds in `Departures/Resources/speed-profile.json` (`MI|CO|DI`).
+
+Related: the four layer 1 fixes from the same review are #27, #28, #29 and #30.

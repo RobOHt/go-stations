@@ -58,3 +58,5 @@ Two things to try alongside it:
 - **Models:** `profile` is what the app draws now; `from_fix` is dead reckoning (carried on from each fix at its last speed).
 - **Numbers:** *off* is the mean distance along the track from the real train; *signed* is drawn minus real (+ means ahead); *25 m+ ahead/behind* is the share of train-seconds drawn 25 m or more ahead/behind.
 - **Run:** https://github.com/RobOHt/go-stations/actions/runs/48177921391. Figures: `worker/data/layer-1-review.json` on branch `review/layer-1`, keyed `model|breakdown|group`, e.g. `profile|speed|80-100`.
+
+Related: the four layer 1 fixes from the same review are #27, #28, #29 and #30.

@@ -21,7 +21,7 @@ Everywhere else the profile beats dead reckoning by 4–10 m; on the thinnest st
 | St. Catharines → Niagara Falls (`LW\|SCTH>NI`) | 12 | 4.0 | 17.4 m | +4.4 m | 9.4% | 15.9 m | 6.0% |
 | Niagara Falls → St. Catharines (`LW\|NI>SCTH`) | 12 | 4.6 | 15.7 m | +1.8 m | 10.2% | 15.3 m | 4.1% |
 
-For comparison, across the network the profile is 15.2 m off, signed −8.3 m (it leans behind), and 25 m+ ahead 3.9% of the time. Of the 152 stretches it ran on, these four and one other (Cooksville → Dixie, which has a different cause: a slowdown on one morning, see the companion issue) are the only ones where it's on average *ahead*.
+For comparison, across the network the profile is 15.2 m off, signed −8.3 m (it leans behind), and 25 m+ ahead 3.9% of the time. Of the 152 stretches it ran on, these four and one other (Cooksville → Dixie, which has a different cause: a slowdown on one morning, #28) are the only ones where it's on average *ahead*.
 
 A few express stretches on the Kitchener line also had 5–7 trips (Union → Etobicoke North, Mount Pleasant ↔ Guelph Central, and three more); the profile still beats dead reckoning on those, because trains there run close to the line's top speed. That's the clue to the cause.
 
@@ -71,3 +71,5 @@ In rough order of preference:
 - **Models:** `profile` is what the app draws now; `from_fix` is dead reckoning (carried on from each fix at its last speed).
 - **Numbers:** *off* is the mean distance along the track from the real train; *signed* is drawn minus real (+ means ahead); *25 m+ ahead* is the share of train-seconds drawn 25 m or more ahead.
 - **Run:** https://github.com/RobOHt/go-stations/actions/runs/48177921391. Figures: `worker/data/layer-1-review.json` on branch `review/layer-1`, keyed `model|breakdown|group` (e.g. `profile|stretch|KI|KI>SF`). The trips per stretch are the first number of each entry under `stretches` in `Departures/Resources/speed-profile.json`.
+
+Related: the four layer 1 fixes from the same review are #27, #28, #29 and #30.

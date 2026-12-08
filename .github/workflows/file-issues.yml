@@ -1,7 +1,8 @@
-# Files each draft in .github/issue-drafts/ as a GitHub issue, once: a draft
-# whose title is already an issue (open or closed) is skipped. A draft's first
-# line is "# Title", its second "labels: a,b", then a blank line and the body.
-# Runs on pushes to review/** branches that touch the drafts.
+# Files each draft in .github/issue-drafts/ as a GitHub issue, once. A draft
+# whose title is already an issue (open or closed) updates that issue's body if
+# it has changed instead. A draft's first line is "# Title", its second
+# "labels: a,b", then a blank line and the body. Runs on pushes to review/**
+# branches that touch the drafts.
 name: File issues
 
 on:
@@ -26,15 +27,22 @@ jobs:
           GH_REPO: ${{ github.repository }}
         run: |
           set -euo pipefail
-          filed=$(gh issue list --state all --limit 500 --json title --jq '.[].title')
+          gh issue list --state all --limit 500 --json number,title,body > issues.json
           for draft in $(ls .github/issue-drafts/*.md | sort); do
             title=$(head -n 1 "$draft" | sed 's/^# //')
             labels=$(sed -n '2p' "$draft" | sed 's/^labels: //')
-            if printf '%s\n' "$filed" | grep -Fxq -- "$title"; then
-              echo "Already filed: $title"
+            tail -n +4 "$draft" > body.md
+            number=$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty' issues.json)
+            if [ -n "$number" ]; then
+              current=$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].body // ""' issues.json | tr -d '\r')
+              if [ "$current" = "$(tr -d '\r' < body.md)" ]; then
+                echo "Already filed, unchanged: #$number $title"
+              else
+                gh issue edit "$number" --body-file body.md
+                echo "::notice title=Updated::#$number $title"
+              fi
               continue
             fi
-            tail -n +4 "$draft" > body.md
             url=$(gh issue create --title "$title" --label "$labels" --body-file body.md)
             echo "::notice title=Filed::$url"
           done
