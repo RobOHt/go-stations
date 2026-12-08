@@ -29,18 +29,20 @@ const { values, positionals } = parseArgs({
 
 const BINS = 3001; // 0 to 2999 m, then everything further
 const groups = {};
-function group(key) {
-  return (groups[key] ??= { n: 0, abs: 0, signed: 0, ahead: 0, ahead25: 0, over100: 0, age: 0, back: 0, lurch: 0, pointSeconds: 0, hist: new Array(BINS).fill(0) });
+const FIELDS = ["n", "abs", "signed", "ahead", "ahead25", "behind25", "over50", "over100", "age", "back", "lurch", "pointSeconds"];
+/** A running total; `light` ones (stations, stretches, trips: there are many) keep no histogram, so no median. */
+function group(key, light = false) {
+  return (groups[key] ??= { ...Object.fromEntries(FIELDS.map((field) => [field, 0])), ...(light ? {} : { hist: new Array(BINS).fill(0) }) });
 }
 function add(into, from) {
-  for (const field of ["n", "abs", "signed", "ahead", "ahead25", "over100", "age", "back", "lurch", "pointSeconds"]) into[field] += from[field] ?? 0;
-  from.hist.forEach((count, i) => (into.hist[i] += count));
+  for (const field of FIELDS) into[field] += from[field] ?? 0;
+  if (from.hist && into.hist) from.hist.forEach((count, i) => (into.hist[i] += count));
 }
 
 if (values.merge) {
   for (const path of positionals) {
     const day = JSON.parse(readFileSync(path, "utf8"));
-    for (const [key, g] of Object.entries(day.groups)) add(group(key), g);
+    for (const [key, g] of Object.entries(day.groups)) add(group(key, !g.hist), g);
   }
   writeFileSync(values.out, JSON.stringify({ groups }));
   process.exit(0);
@@ -94,21 +96,64 @@ const upstream = async (path) => {
 };
 /** How far past the station before a train leaving one is: the bands its errors are also totalled by. */
 const outBand = (metres) => (metres < 250 ? "0-250" : metres < 500 ? "250-500" : metres < 1000 ? "500-1000" : "1000-1500");
-const observer = ({ model, error, phase, line, time, age, sincePrevious }) => {
+// The breakdowns of the models whose errors are looked into (the speed profile, and dead reckoning to compare).
+const DETAIL = new Set(["profile", "from_fix"]);
+const local = (t) => new Date((t - 5 * 3600) * 1000);
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+/** The label of the band `value` falls in: `edges` ascending, `labels` one more than them. */
+const band = (value, edges, labels) => {
+  if (!Number.isFinite(value)) return "unknown";
+  const i = edges.findIndex((edge) => value < edge);
+  return labels[i < 0 ? edges.length : i];
+};
+const METRES = [[100, 250, 500, 1000, 2000, 4000], ["0-100", "100-250", "250-500", "500-1000", "1000-2000", "2000-4000", "4000+"]];
+const tally = (key, light, error, size, age) => {
+  const g = group(key, light);
+  g.n++;
+  g.abs += size;
+  g.signed += error;
+  if (error > 1) g.ahead++;
+  if (error > 25) g.ahead25++;
+  if (error < -25) g.behind25++;
+  if (size > 50) g.over50++;
+  if (size > 100) g.over100++;
+  g.age += Number.isFinite(age) ? age : 0;
+  if (g.hist) g.hist[Math.min(Math.floor(size), BINS - 1)]++;
+};
+const observer = ({ model, error, phase, line, time, age, sincePrevious, toNext, speed, next, codes, cars, delay, trip, day, stretch }) => {
   const size = Math.abs(error);
   const keys = [`${model}|all`, `${model}|phase|${phase}`, `${model}|line|${line}`, `${model}|hour|${torontoHour(time)}`, `${model}|when|${when(time)}`];
   if (phase === "out" && Number.isFinite(sincePrevious)) keys.push(`${model}|out|${outBand(sincePrevious)}`);
-  for (const key of keys) {
-    const g = group(key);
-    g.n++;
-    g.abs += size;
-    g.signed += error;
-    if (error > 1) g.ahead++;
-    if (error > 25) g.ahead25++;
-    if (size > 100) g.over100++;
-    g.age += Number.isFinite(age) ? age : 0;
-    g.hist[Math.min(Math.floor(size), BINS - 1)]++;
+  const light = [];
+  if (DETAIL.has(model) && codes) {
+    const date = local(time), weekend = date.getUTCDay() === 0 || date.getUTCDay() === 6;
+    const count = codes.length;
+    keys.push(
+      `${model}|date|${date.toISOString().slice(0, 10)} ${WEEKDAYS[date.getUTCDay()]}`,
+      `${model}|dayhour|${weekend ? "weekend" : "weekday"}|${String(torontoHour(time)).padStart(2, "0")}`,
+      `${model}|linephase|${line}|${phase}`,
+      `${model}|part|${next <= 0 ? "at the origin" : next === 1 ? "1 first stretch" : next >= count - 1 ? "5 last stretch" : next === 2 ? "2 second stretch" : next === count - 2 ? "4 second-last stretch" : "3 middle"}`,
+      `${model}|dir|${codes[count - 1] === "UN" ? "to Union" : codes[0] === "UN" ? "from Union" : "not via Union"}`,
+      `${model}|speed|${band(speed * 3.6, [5, 20, 40, 60, 80, 100, 120], ["0-5", "5-20", "20-40", "40-60", "60-80", "80-100", "100-120", "120+"])}`,
+      `${model}|age|${band(age, [5, 10, 15, 20, 30, 60], ["0-5", "5-10", "10-15", "15-20", "20-30", "30-60", "60+"])}`,
+      `${model}|cars|${Number.isInteger(cars) ? cars : "unknown"}`,
+      `${model}|delay|${band(delay == null ? NaN : delay / 60, [-1, 1, 3, 5, 10], ["early", "on time", "1-3 min late", "3-5 min late", "5-10 min late", "10+ min late"])}`,
+    );
+    if (next > 0 && Number.isFinite(sincePrevious) && phase !== "stand") {
+      keys.push(
+        `${model}|since|${band(sincePrevious, ...METRES)}`,
+        `${model}|to|${band(toNext, ...METRES)}`,
+        `${model}|frac|${band(sincePrevious / (sincePrevious + Math.max(toNext, 0)), [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9], ["00-10%", "10-20%", "20-30%", "30-40%", "40-50%", "50-60%", "60-70%", "70-80%", "80-90%", "90-100%"])}`,
+        `${model}|stretchlen|${band(stretch, [1500, 3000, 5000, 8000, 12000], ["0-1.5 km", "1.5-3 km", "3-5 km", "5-8 km", "8-12 km", "12+ km"])}`,
+      );
+      light.push(`${model}|stretch|${line}|${codes[next - 1]}>${codes[next]}`);
+    }
+    const station = phase === "out" ? codes[next - 1] : phase === "in" || phase === "stand" ? codes[Math.max(next, 0)] : null;
+    if (station) light.push(`${model}|station|${station}`, `${model}|stationphase|${station}|${phase}`);
+    light.push(`${model}|trip|${day}|${trip}|${line}|${codes[0]}>${codes[count - 1]}`);
   }
+  for (const key of keys) tally(key, false, error, size, age);
+  for (const key of light) tally(key, true, error, size, age);
 };
 const takePoints = (points) => {
   for (const point of points) {

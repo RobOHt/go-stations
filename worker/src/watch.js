@@ -226,6 +226,8 @@ class Watched {
     this.modelList = models;
     this.profile = profile;
     this.cars = Number.isInteger(train.cars) ? train.cars : null;
+    /** Service at a Glance's delay, in seconds, when it has one (for breaking errors down by it). */
+    this.delay = Number.isFinite(train.delay) ? train.delay : null;
     this.plan = null;
     /** The reports as the app has them, oldest first, each with when the app got it (`got`). */
     this.reports = [];
@@ -265,6 +267,7 @@ class Watched {
       this.cars = train.cars;
       this.plan = null;
     }
+    if (Number.isFinite(train.delay)) this.delay = train.delay;
     // Kept as long as the app or the truth could need them.
     while (this.reports.length && this.reports[0].time < now - HISTORY - 120) this.reports.shift();
     while (this.fixes.length && this.fixes[0].time < now - KEEP_FIXES) {
@@ -467,7 +470,8 @@ class Watched {
       if (!Number.isFinite(value)) continue;
       const error = value - real;
       this.observer?.({ model, error, phase, line: this.line, time: moment.time, trip: this.trip, age: moment.age, real, value,
-        sincePrevious, toNext });
+        sincePrevious, toNext, speed, next, codes: this.codes, cars: this.cars, delay: this.delay, day: this.day,
+        stretch: next > 0 ? starts[next] - starts[next - 1] : null });
       const key = `${minute}|${phase}|${model}`;
       let group = this.groups.get(key);
       if (!group) {

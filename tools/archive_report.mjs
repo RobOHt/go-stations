@@ -98,8 +98,9 @@ if (jsonPath) {
     if (!g.n) continue;
     const perHour = (count) => (g.pointSeconds ? round((count / g.pointSeconds) * 3600) : null);
     figures[key] = {
-      seconds: g.n, mean: round(g.abs / g.n), median: quantile(g.hist, g.n, 0.5), p90: quantile(g.hist, g.n, 0.9),
+      seconds: g.n, mean: round(g.abs / g.n), median: g.hist ? quantile(g.hist, g.n, 0.5) : null, p90: g.hist ? quantile(g.hist, g.n, 0.9) : null,
       signed: round(g.signed / g.n), ahead: round((100 * g.ahead) / g.n), ahead25: round((100 * (g.ahead25 ?? 0)) / g.n),
+      behind25: round((100 * (g.behind25 ?? 0)) / g.n), over50: round((100 * (g.over50 ?? 0)) / g.n), age: round((g.age ?? 0) / g.n),
       over100: round((100 * g.over100) / g.n), backPerHour: perHour(g.back), lurchesPerHour: perHour(g.lurch ?? 0),
     };
   }
