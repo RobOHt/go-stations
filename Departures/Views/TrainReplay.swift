@@ -345,7 +345,8 @@ struct TrainConsist: Equatable, Sendable {
 /// and its reports are placed along the run the same way for both:
 ///
 /// - Between two reports it follows a smooth curve through them along the track
-///   (monotone cubic: it never goes back or overshoots, and stands where it stood).
+///   (monotone cubic: it never goes back for GPS wobble or overshoots, and stands
+///   where it stood; only a train that really went back goes back, see `onward`).
 /// - Past its latest report, while the next isn't in yet, it carries on at the pace
 ///   it last covered the ground at, for no more than `ahead` seconds, slowing for
 ///   the station it's heading for and stopping well short of it (`TrainRun.clear`:
@@ -402,7 +403,8 @@ enum TrainReplay {
     /// report (they come every 5 to 15 seconds; the map draws every second).
     struct Track {
         /// Its reports on the run's track, oldest first, each later than the one
-        /// before and no further back (GPS wobble never takes it back).
+        /// before and no further back (GPS wobble never takes it back), unless it
+        /// really went back (see `onward`).
         let samples: [Sample]
         /// Its speed at each, for a smooth curve through them (see `slopes`).
         let slopes: [Double]
@@ -417,6 +419,9 @@ enum TrainReplay {
     /// over, in metres, is standing: a standing train's GPS wobbles by a few metres
     /// from one report to the next (up to 10 under Union's roof).
     static let stirring = 15.0
+    /// Two reports running this many metres behind the furthest it has been: the
+    /// train really went back (see `onward`).
+    static let back = 50.0
     /// A train's speed is measured over at least this long, in seconds. GO reports
     /// most trains every 15 seconds and some every 5; between two reports 5 seconds
     /// apart, a train coming in at 10 km/h has moved less than a standing one's GPS
@@ -473,7 +478,8 @@ enum TrainReplay {
         var speed: Double?
         if let before = placed.dropLast().last(where: { sample.time - $0.sample.time >= apart })?.sample {
             if sample.time - before.time <= within, sample.off <= TrainRun.onTrack, before.off <= TrainRun.onTrack {
-                let moved = abs(sample.distance - before.distance)
+                // (Going back isn't on its way: nothing to carry it on by.)
+                let moved = sample.distance - before.distance
                 speed = moved < stirring ? 0 : moved / (sample.time - before.time)
             }
         } else if placed.count >= 2, let before = placed.first?.sample, sample.time - before.time >= soonest,
@@ -481,7 +487,7 @@ enum TrainReplay {
             // Its first seconds in view, with no report yet that long before its
             // latest: by the first it has, once it has plainly moved since (less
             // than that could be it standing, or crawling: nothing says yet).
-            let moved = abs(sample.distance - before.distance)
+            let moved = sample.distance - before.distance
             if moved >= stirring { speed = moved / (sample.time - before.time) }
         }
         var position = Position(distance: sample.distance, speed: speed, stop: sample.stop, isAt: sample.isAt)
@@ -489,14 +495,52 @@ enum TrainReplay {
             position.away = TrackGeometry.point(last.report.coordinate)
             position.course = last.report.course
         }
-        // The path it glides along: its reports on the run's track, never going back.
+        // The path it glides along: its reports on the run's track, never going back
+        // unless it really did.
+        let path = onward(placed.map { $0.sample }.filter { $0.off <= TrainRun.onTrack })
+        return Track(samples: path, slopes: slopes(path), latest: position)
+    }
+
+    /// A train's reports as places along its run (oldest first, each later than the
+    /// one before) as the path it glides along: never further back for GPS wobble
+    /// (each is lifted to the furthest so far). But when two reports running are more
+    /// than `back` behind that, the train really went back, or the furthest was a
+    /// stray fix: GO gives a train its next trip while it's still on its way to that
+    /// trip's first stop, from a yard past it or the end of its last trip, so for
+    /// minutes its reports go back along the run. From the first of those two on it's
+    /// where its reports have it, and never further forward while it goes back or
+    /// stands, until one has it more than `stirring` on again.
+    static func onward(_ placed: [Sample]) -> [Sample] {
         var path: [Sample] = []
-        for entry in placed where entry.sample.off <= TrainRun.onTrack {
-            var next = entry.sample
-            if let before = path.last { next.distance = max(next.distance, before.distance) }
+        var raw = 0.0
+        var behind = 0
+        var goingBack = false
+        for sample in placed {
+            var next = sample
+            if let before = path.last, goingBack {
+                if sample.distance > before.distance + stirring { goingBack = false }
+                else { next.distance = min(sample.distance, before.distance) }
+            }
+            if let before = path.last, !goingBack {
+                if sample.distance < before.distance - back {
+                    behind += 1
+                    if behind >= 2 {
+                        // The one held up before this was where it said, too.
+                        path[path.count - 1].distance = raw
+                        goingBack = true
+                        behind = 0
+                    } else {
+                        next.distance = before.distance
+                    }
+                } else {
+                    behind = 0
+                    next.distance = max(sample.distance, before.distance)
+                }
+            }
+            raw = sample.distance
             path.append(next)
         }
-        return Track(samples: path, slopes: slopes(path), latest: position)
+        return path
     }
 
     /// Where the train's latest report has it along `run`, with how fast it has
@@ -558,7 +602,8 @@ enum TrainReplay {
             let u2 = u * u, u3 = u2 * u
             let distance = (2 * u3 - 3 * u2 + 1) * a.distance + (u3 - 2 * u2 + u) * h * slopes[index]
                 + (-2 * u3 + 3 * u2) * b.distance + (u3 - u2) * h * slopes[index + 1]
-            return min(max(distance, a.distance), b.distance)
+            // (Between the two, either way: a train going back goes from a down to b.)
+            return min(max(distance, min(a.distance, b.distance)), max(a.distance, b.distance))
         }
         // Past its latest report: carried on from there, at the pace it has there.
         var speed = max(slopes[count - 1], 0)

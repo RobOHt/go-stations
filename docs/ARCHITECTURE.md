@@ -114,7 +114,9 @@ drawing it 10 s behind (see [WATCHER.md](WATCHER.md)); the Worker's copy,
 Until then, each was drawn where it was 10 seconds ago (`TrainReplay`):
 
 - between two reports, along a smooth curve through them (a monotone cubic: it
-  never goes back or overshoots, and stands where the train stood);
+  never goes back for GPS wobble or overshoots, and stands where the train stood;
+  only two reports running well behind take it back, as when a train is still on
+  its way to its first stop);
 - past its latest report, while the next isn't in yet, carrying on at the pace it
   last covered the ground at, slowing for the station it's heading for and
   stopping 250 m short of it: a train may come to a stand anywhere from there on

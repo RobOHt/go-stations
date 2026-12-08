@@ -37,7 +37,7 @@
 // its pace over 30 s.
 
 import { Run } from "./track.js";
-import { along, drawn, settle, slopes, track } from "./replay.js";
+import { along, drawn, onward, settle, slopes, track } from "./replay.js";
 import { catchUp, rolledAt, SpeedProfile } from "./profile.js";
 
 /** Changes to the scoring that make old numbers incomparable bump this. */
@@ -408,9 +408,14 @@ class Watched {
     this.cursor = last + 1;
   }
 
-  /** The train's path along its run by all its fixes: samples and slopes for the truth. */
+  /**
+   * The train's path along its run by all its fixes: samples and slopes for the
+   * truth. No further back for GPS wobble, but following it back where it really
+   * went back (onward: a train still on its way to its first stop goes back along
+   * the run for minutes).
+   */
   truth() {
-    const samples = [];
+    const placed = [];
     let hint = 0;
     for (const fix of this.fixes) {
       let sample = this.placed.get(fix.time);
@@ -421,11 +426,10 @@ class Watched {
       if (!sample) continue;
       hint = sample.stop;
       if (sample.off > Run.ON_TRACK) continue;
-      if (samples.length && sample.time <= samples[samples.length - 1].time) continue;
-      const next = { time: sample.time, distance: sample.distance };
-      if (samples.length) next.distance = Math.max(next.distance, samples[samples.length - 1].distance);
-      samples.push(next);
+      if (placed.length && sample.time <= placed[placed.length - 1].time) continue;
+      placed.push({ time: sample.time, distance: sample.distance });
     }
+    const samples = onward(placed);
     return { samples, slopes: slopes(samples) };
   }
 

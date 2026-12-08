@@ -23,6 +23,12 @@ model being learned from the archive, are in [explainers/](explainers/README.md)
 - **Where the train really was.** A monotone cubic curve (as the app's own replay
   uses) through all of the train's GPS fixes, in metres along its run. A second is
   scored once two of the train's later fixes are in, and at least 30 seconds after.
+  GPS wobble never takes it back, but a train that really goes back is followed:
+  two fixes running more than 50 m behind the furthest it had been, and it's where
+  they have it. GO gives a train its next trip while it's still on its way to that
+  trip's first stop (from a yard past it, or the end of its last trip), so for
+  minutes its fixes go back along the run; held at the furthest, the truth had
+  such trains kilometres out while they stood at the platform (#30).
 - **Where it was drawn.** Each model is replayed with only the reports the app had
   at that second: what `/v1/live/trains` carried, 2 seconds after the watcher first
   saw it. That's measured: the app asks every 5 seconds, and the answer can be a few

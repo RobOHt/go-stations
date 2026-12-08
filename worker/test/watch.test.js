@@ -203,6 +203,53 @@ test("the scoreboard: braking into a station, today's model never runs ahead", (
   assert.ok(MODELS.every((model) => scored.some((row) => row.model === model)));
 });
 
+test("a train still on its way to its first stop is followed back, not held where GO first had it", () => {
+  // GO gives a train its trip 0.7 of the way from AA to BB, on its way back to AA (from a yard past
+  // it, or the end of its last trip): about 80 m back every 10 s, then standing just past AA.
+  const reports = Array.from({ length: 45 }, (_, i) =>
+    report(Math.max(0.7 - 0.02 * i, 0.04), { time: i * 10, status: "to", stop: "AA" }));
+  const back = track(reports.slice(10, 22), line);
+  const newest = back.samples[back.samples.length - 1].distance;
+  assert.ok(Math.abs(newest - (0.7 - 0.02 * 21) * hop) < 1, `where its newest report has it, not ${newest}`);
+  assert.equal(back.moving, false, "going back: nothing to carry it on by");
+  assert.ok(Math.abs(along(back.samples, back.slopes, back.moving, line, 210 + 30) - newest) < 1, "held at its newest report");
+  const standing = track(reports.slice(-12), line);
+  assert.ok(Math.abs(standing.samples[standing.samples.length - 1].distance - 0.04 * hop) < 1, "standing where it stands");
+  // Its path through them goes back as it did, never further back than its reports.
+  for (let i = 1; i < back.samples.length; i++) assert.ok(back.samples[i].distance <= back.samples[i - 1].distance + 0.5);
+});
+
+test("GPS wobble, and one report that strays back, still never take a train back", () => {
+  // Standing at BB with a few metres of wobble; one report 80 m back on its own.
+  const at = [1, 1.002, 0.998, 1.001, 0.98, 1, 0.999];
+  const t = track(at.map((x, i) => report(x, { time: i * 10, status: "at", stop: "BB" })), line);
+  for (let i = 1; i < t.samples.length; i++) assert.ok(t.samples[i].distance >= t.samples[i - 1].distance, "never back");
+  assert.ok(Math.abs(t.samples[t.samples.length - 1].distance - 1.002 * hop) < 1, "at the furthest it was");
+});
+
+test("a report that strays far ahead holds a train there for two reports at most", () => {
+  // At 20 m/s, reports 10 s apart: the fourth 600 m ahead of the train.
+  const x = (i) => 500 + 200 * i + (i === 3 ? 600 : 0);
+  const reports = Array.from({ length: 8 }, (_, i) => ({ time: i * 10, lat: latitude, lon: west + x(i) / perDegree, status: "to", stop: "BB" }));
+  const last = (count) => {
+    const t = track(reports.slice(0, count), line);
+    return t.samples[t.samples.length - 1].distance;
+  };
+  assert.ok(Math.abs(last(5) - x(3)) < 1, "one report behind it: held there for now");
+  assert.ok(Math.abs(last(6) - x(5)) < 1, "two: where the train is");
+  assert.ok(Math.abs(last(8) - x(7)) < 1, "and on from there");
+});
+
+test("the scoreboard: a train going back to its first stop is scored where it is, not where GO first had it", () => {
+  // Given its trip 2.8 km past AA, on its way back to AA at 8 m/s, then standing 150 m past it.
+  const { scored } = scoreRun({ at: (t) => Math.max(2800 - 8 * t, 150), seconds: 900 });
+  const standing = scored.filter((row) => row.time >= 1_800_000_400);
+  assert.ok(standing.length > 100);
+  assert.ok(standing.every((row) => Math.abs(row.real - 150) < 20), "the truth stands where the train does");
+  const fromFix = standing.filter((row) => row.model === "from_fix");
+  assert.ok(fromFix.length > 50 && fromFix.every((row) => Math.abs(row.error) < 20), "and dead reckoning, drawn there, is right");
+});
+
 // --- The recording ---------------------------------------------------------------
 
 const vehicle = (trip, time, lon) => ({

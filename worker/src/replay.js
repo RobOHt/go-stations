@@ -25,12 +25,15 @@ export const AHEAD = 40;
 export const HARD = 1.0;
 /** The map: a train drawn this many metres ahead of where it's now placed waits there while it moves. */
 export const SLACK = 50;
+/** Two reports running this many metres behind the furthest so far: the train really went back (see onward). */
+export const BACK = 50;
 
 /**
  * A train's reports (oldest first) as places along `run`, with what the latest
  * says: { samples, slopes, latest: { distance, speed, stop, isAt, away } }, or
  * null when none can be placed. `samples` are its reports on the run's track,
- * each later than the one before and never further back.
+ * each later than the one before and no further back unless it really went back
+ * (onward).
  */
 export function track(reports, run) {
   const placed = [];
@@ -52,24 +55,64 @@ export function track(reports, run) {
   }
   if (before) {
     if (sample.time - before.time <= WITHIN && sample.off <= Run.ON_TRACK && before.off <= Run.ON_TRACK) {
-      const moved = Math.abs(sample.distance - before.distance);
+      // (Going back isn't on its way: nothing to carry it on by.)
+      const moved = sample.distance - before.distance;
       speed = moved < STIRRING ? 0 : moved / (sample.time - before.time);
     }
   } else if (placed.length >= 2 && sample.time - placed[0].time >= SOONEST &&
              sample.off <= Run.ON_TRACK && placed[0].off <= Run.ON_TRACK) {
     // Its first seconds in view: by the first report it has, once it has plainly moved since.
-    const moved = Math.abs(sample.distance - placed[0].distance);
+    const moved = sample.distance - placed[0].distance;
     if (moved >= STIRRING) speed = moved / (sample.time - placed[0].time);
   }
   const latest = { distance: sample.distance, speed, stop: sample.stop, isAt: sample.isAt, away: sample.off > Run.ON_TRACK };
+  const samples = onward(placed.filter((entry) => entry.off <= Run.ON_TRACK));
+  return { samples, slopes: slopes(samples), latest, moving: (speed ?? 0) > 0 };
+}
+
+/**
+ * A train's reports as places along its run (oldest first, each later than the
+ * one before) as the path it glides along: never further back for GPS wobble
+ * (each is lifted to the furthest so far). But when two reports running are more
+ * than BACK behind that, the train really went back, or the furthest was a stray
+ * fix: GO gives a train its next trip while it's still on its way to that trip's
+ * first stop, from a yard past it or the end of its last trip, so for minutes its
+ * reports go back along the run. From the first of those two on it's where its
+ * reports have it, and never further forward while it goes back or stands, until
+ * one has it more than STIRRING on again.
+ */
+export function onward(placed) {
   const samples = [];
+  let raw = null;
+  let behind = 0;
+  let back = false;
   for (const entry of placed) {
-    if (entry.off > Run.ON_TRACK) continue;
     const next = { ...entry };
-    if (samples.length) next.distance = Math.max(next.distance, samples[samples.length - 1].distance);
+    const before = samples[samples.length - 1];
+    if (before && back) {
+      if (entry.distance > before.distance + STIRRING) back = false;
+      else next.distance = Math.min(entry.distance, before.distance);
+    }
+    if (before && !back) {
+      if (entry.distance < before.distance - BACK) {
+        behind++;
+        if (behind >= 2) {
+          // The one held up before this was where it said, too.
+          before.distance = raw;
+          back = true;
+          behind = 0;
+        } else {
+          next.distance = before.distance;
+        }
+      } else {
+        behind = 0;
+        next.distance = Math.max(entry.distance, before.distance);
+      }
+    }
+    raw = entry.distance;
     samples.push(next);
   }
-  return { samples, slopes: slopes(samples), latest, moving: (speed ?? 0) > 0 };
+  return samples;
 }
 
 /**
@@ -106,7 +149,8 @@ export function along(samples, m, moving, run, time, clear = Run.CLEAR) {
     const u3 = u2 * u;
     const distance = (2 * u3 - 3 * u2 + 1) * a.distance + (u3 - 2 * u2 + u) * h * m[index] +
       (-2 * u3 + 3 * u2) * b.distance + (u3 - u2) * h * m[index + 1];
-    return Math.min(Math.max(distance, a.distance), b.distance);
+    // (Between the two, either way: a train going back goes from a down to b.)
+    return Math.min(Math.max(distance, Math.min(a.distance, b.distance)), Math.max(a.distance, b.distance));
   }
   // Past its latest report: carried on from there, at the pace it has there.
   let speed = Math.max(m[count - 1], 0);
