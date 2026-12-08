@@ -1,0 +1,53 @@
+# How late GO's GPS reports reach us, and whether that can be predicted: fetches
+# the watcher's whole R2 archive and runs tools/archive_latency.mjs over it (the
+# spread of the delays and of the gaps between fixes, with intervals, what
+# explains them, and how simple predictors learned on the earlier days do on the
+# last two). Commits the figures to the branch as worker/data/latency.json and
+# worker/data/latency.txt. Runs on pushes to analysis/** branches.
+name: Report latency
+
+on:
+  push:
+    branches: ["analysis/**"]
+    paths:
+      - ".github/workflows/archive-latency.yml"
+      - "tools/archive_latency.mjs"
+
+concurrency:
+  group: archive-latency-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  FIRST_HOUR: "2026-11-28T17"
+
+jobs:
+  latency:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Fetch the archive
+        run: node tools/archive_fetch.mjs --from "$FIRST_HOUR" --out hours
+      - name: Measure
+        run: |
+          set -o pipefail
+          node --max-old-space-size=6000 tools/archive_latency.mjs --out latency.json $(ls hours/*.ndjson.gz | sort) | tee latency.txt
+      - name: Keep the figures
+        run: |
+          mkdir -p worker/data
+          cp latency.json worker/data/latency.json
+          cp latency.txt worker/data/latency.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker/data/latency.json worker/data/latency.txt
+          git commit -m "Report latency: how late GO's GPS reports reach us (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref }}"
