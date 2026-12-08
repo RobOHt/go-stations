@@ -64,8 +64,17 @@ const left = { first: 0, longGap: 0, watcherAway: 0, full: 0 };
 // The newest fix's age, second by second, for every train (1-second bins).
 const AGE_BINS = 1200;
 const ageTime = new Float64Array(AGE_BINS + 1);
-function addAge(a0, a1) {
+// And by day and by hour of the day: [seconds, of them 15+ s old, 20+, 30+, the integral of age].
+const ageBy = { day: new Map(), hour: new Map() };
+function addAge(a0, a1, keys) {
   if (!(a1 > a0)) return;
+  for (const [kind, key] of keys) {
+    let e = ageBy[kind].get(key);
+    if (!e) ageBy[kind].set(key, (e = [0, 0, 0, 0, 0]));
+    e[0] += a1 - a0;
+    [15, 20, 30].forEach((over, j) => { e[j + 1] += Math.max(0, a1 - Math.max(a0, over)); });
+    e[4] += (a1 * a1 - a0 * a0) / 2;
+  }
   for (let b = Math.max(0, Math.floor(a0)); b <= Math.min(AGE_BINS, Math.floor(a1)); b++) {
     const lo = Math.max(a0, b), hi = b === AGE_BINS ? a1 : Math.min(a1, b + 1);
     if (hi > lo) ageTime[b] += hi - lo;
@@ -122,8 +131,9 @@ for (const path of positionals) {
     if (gap > 600) { left.longGap++; continue; }
     if (look.away) { left.watcherAway++; continue; }
     if (n >= CAP) { left.full++; continue; }
-    if (Number.isFinite(before.delay)) addAge(before.delay, t - before.f);
     const date = local(t);
+    const dayName = date.toISOString().slice(0, 10);
+    if (Number.isFinite(before.delay)) addAge(before.delay, t - before.f, [["day", dayName], ["hour", date.getUTCHours()]]);
     const speed = metres([before.lat, before.lon], [lat, lon]) / gap;
     C.delay[n] = delay;
     C.proc[n] = look.ts != null ? look.ts - f : NaN;
@@ -141,7 +151,7 @@ for (const path of positionals) {
     K.tno[n] = code("tno", `${m[2]}-${m[3]}`);
     K.hour[n] = date.getUTCHours();
     K.hourKey[n] = Math.floor(t / 3600);
-    K.day[n] = code("day", date.toISOString().slice(0, 10));
+    K.day[n] = code("day", dayName);
     K.flags[n] = (date.getUTCDay() === 0 || date.getUTCDay() === 6 ? 1 : 0) | (metres(UNION, [lat, lon]) < 2000 ? 2 : 0) | (speed >= 2 ? 4 : 0);
     look.delays.push(delay);
     n++;
@@ -353,6 +363,16 @@ function table(a, groupOf, label) {
   return out;
 }
 
+/** The newest fix's age by group: its mean over time, and the share of time it was 15, 20 and 30+ s old. */
+function ageTable(map, label) {
+  const out = {};
+  for (const [key, e] of [...map.entries()].sort((x, y) => (label(x[0]) < label(y[0]) ? -1 : 1))) {
+    if (e[0] < 3600) continue;
+    out[label(key)] = { hours: round(e[0] / 3600, 1), mean: round(e[4] / e[0]), over15: round(e[1] / e[0], 4), over20: round(e[2] / e[0], 4), over30: round(e[3] / e[0], 4) };
+  }
+  return out;
+}
+
 const D = C.delay, G = C.gap;
 spacing.sort((x, y) => x - y);
 const totalAge = ageTime.reduce((s, x) => s + x, 0);
@@ -391,6 +411,11 @@ const result = {
   byPlace: table(D, flag(1), (g) => (g ? "within 2 km of Union" : "elsewhere")),
   byMoving: table(D, flag(2), (g) => (g ? "moving" : "standing")),
   gapByMoving: table(G, flag(2), (g) => (g ? "moving" : "standing")),
+  gapByLine: table(G, (i) => K.line[i], (g) => lineName[g]),
+  gapByDay: table(G, (i) => K.day[i], (g) => dayName[g]),
+  gapByHourOfDay: table(G, (i) => K.hour[i], (g) => `${String(g).padStart(2, "0")}:00`),
+  ageByDay: ageTable(ageBy.day, (k) => k),
+  ageByHourOfDay: ageTable(ageBy.hour, (k) => `${String(k).padStart(2, "0")}:00`),
 };
 
 // Predictors, learned on the earlier days and tried on the last ones.
@@ -492,3 +517,8 @@ console.log("By line:", JSON.stringify(result.byLine));
 console.log("By hour of day:", JSON.stringify(result.byHourOfDay));
 console.log("By day:", JSON.stringify(result.byDay));
 console.log("By place:", JSON.stringify(result.byPlace), "By moving:", JSON.stringify(result.byMoving), "Gap by moving:", JSON.stringify(result.gapByMoving));
+console.log("Gap by line:", JSON.stringify(result.gapByLine));
+console.log("Gap by day:", JSON.stringify(result.gapByDay));
+console.log("Gap by hour of day:", JSON.stringify(result.gapByHourOfDay));
+console.log("Age by day:", JSON.stringify(result.ageByDay));
+console.log("Age by hour of day:", JSON.stringify(result.ageByHourOfDay));
