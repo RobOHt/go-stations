@@ -21,7 +21,7 @@ Everywhere else the profile beats dead reckoning by 4–10 m; on the thinnest st
 | St. Catharines → Niagara Falls (`LW\|SCTH>NI`) | 12 | 4.0 | 17.4 m | +4.4 m | 9.4% | 15.9 m | 6.0% |
 | Niagara Falls → St. Catharines (`LW\|NI>SCTH`) | 12 | 4.6 | 15.7 m | +1.8 m | 10.2% | 15.3 m | 4.1% |
 
-For comparison, across the network the profile is 15.2 m off, signed −8.3 m (it leans behind), and 25 m+ ahead 3.9% of the time. Of the 152 stretches it ran on, these four and one other (Cooksville → Dixie, which has a different cause: a slowdown on one morning, #28) are the only ones where it's on average *ahead*.
+For comparison, across the network the profile is 15.2 m off, signed −8.3 m (it leans behind), and 25 m+ ahead 3.9% of the time (13.8 m and −6.8 m with #30 fixed; the figures for these stretches don't change). Of the 152 stretches it ran on, these four and one other (Cooksville → Dixie, which has a different cause: a slowdown on one morning, #28) are the only ones where it's on average *ahead*.
 
 A few express stretches on the Kitchener line also had 5–7 trips (Union → Etobicoke North, Mount Pleasant ↔ Guelph Central, and three more); the profile still beats dead reckoning on those, because trains there run close to the line's top speed. That's the clue to the cause.
 

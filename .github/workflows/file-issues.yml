@@ -1,8 +1,9 @@
 # Files each draft in .github/issue-drafts/ as a GitHub issue, once. A draft
 # whose title is already an issue (open or closed) updates that issue's body if
 # it has changed instead. A draft's first line is "# Title", its second
-# "labels: a,b", then a blank line and the body. Runs on pushes to review/**
-# branches that touch the drafts.
+# "labels: a,b", then a blank line and the body; or, for one already filed whose
+# title should change too, a third line "issue: N" before the blank line. Runs
+# on pushes to review/** branches that touch the drafts.
 name: File issues
 
 on:
@@ -31,14 +32,21 @@ jobs:
           for draft in $(ls .github/issue-drafts/*.md | sort); do
             title=$(head -n 1 "$draft" | sed 's/^# //')
             labels=$(sed -n '2p' "$draft" | sed 's/^labels: //')
-            tail -n +4 "$draft" > body.md
-            number=$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty' issues.json)
+            third=$(sed -n '3p' "$draft")
+            if [[ "$third" == issue:* ]]; then
+              number=$(echo "${third#issue:}" | tr -d ' ')
+              tail -n +5 "$draft" > body.md
+            else
+              number=$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].number // empty' issues.json)
+              tail -n +4 "$draft" > body.md
+            fi
             if [ -n "$number" ]; then
-              current=$(jq -r --arg t "$title" '[.[] | select(.title == $t)][0].body // ""' issues.json | tr -d '\r')
-              if [ "$current" = "$(tr -d '\r' < body.md)" ]; then
+              was_title=$(jq -r --argjson n "$number" '[.[] | select(.number == $n)][0].title // ""' issues.json)
+              was_body=$(jq -r --argjson n "$number" '[.[] | select(.number == $n)][0].body // ""' issues.json | tr -d '\r')
+              if [ "$was_title" = "$title" ] && [ "$was_body" = "$(tr -d '\r' < body.md)" ]; then
                 echo "Already filed, unchanged: #$number $title"
               else
-                gh issue edit "$number" --body-file body.md
+                gh issue edit "$number" --title "$title" --body-file body.md
                 echo "::notice title=Updated::#$number $title"
               fi
               continue

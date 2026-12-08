@@ -16,6 +16,8 @@ The speed profile rolls trains on at 97% of the speeds it expects (`lean: 0.97` 
 | 100–120 | 60.9 | 24.0 m | **−19.3 m** | 2.5% | 18.2% | **−13.8 m** | 28.3 m |
 | 120+ | 5.8 | 40.6 m | −23.5 m | 7.0% | 29.3% | −15.9 m | 47.8 m |
 
+With #30 fixed, the 0–5 km/h row is 3.7 m off, signed −0.6 m, 25 m+ behind 1.4% (standing trains held at a far fix had inflated it); the rest don't change.
+
 *The lean's part* is a back-of-the-envelope estimate: 3% of the distance rolled since the fix, i.e. 0.03 × the band's middle speed × the fix's age there (14.3–15.3 s on average).
 
 - **At 80–120 km/h** (187 train-hours, 15% of the time), the profile is 25 m+ ahead only 2.5–2.7% of the time but 14–18% of the time 25 m+ behind, and the lean accounts for roughly three quarters of its −15 to −19 m bias. (The few hours above 120 km/h are noisier: 7% ahead, 29% behind.)
@@ -49,7 +51,7 @@ Two things to try alongside it:
 
 - At 80 km/h and up, the signed bias is within about ±6 m (from −15 to −24 m) and the mean error is lower.
 - Time drawn 25 m+ ahead doesn't rise by more than 0.5 points in any speed band, nor overall (3.9% now).
-- The mean error over everything is lower than now (15.2 m).
+- The mean error over everything is lower than now (15.2 m; 13.8 m with #30 fixed).
 
 ## Method and data
 

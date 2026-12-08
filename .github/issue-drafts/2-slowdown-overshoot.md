@@ -66,7 +66,7 @@ Layer 1 options (they combine):
 
 - Cooksville → Dixie on Mon 7 Dec: the profile no worse than dead reckoning, and 25 m+ ahead under 10% of the time.
 - Trips 2712–2720 on Monday drawn 25 m+ ahead under 8% of the time, like Tuesday's.
-- Across the whole window: no worse than now overall (15.2 m) and no more time 25 m+ behind on stretches without a slowdown.
+- Across the whole window: no worse than now overall (15.2 m; 13.8 m with #30 fixed) and no more time 25 m+ behind on stretches without a slowdown.
 
 ## Method and data
 
