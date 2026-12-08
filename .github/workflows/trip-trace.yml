@@ -1,0 +1,63 @@
+# Traces trips fix by fix through the watcher's replay (tools/trip_trace.mjs): to
+# see why the scoring truth and both models part ways at a few stands (#30).
+# Fetches each trace's hours from the watcher's R2 archive, traces its trips and
+# commits the output to the branch as worker/data/trip-trace.txt. Runs on pushes
+# to trace/** branches.
+name: Trip trace
+
+on:
+  push:
+    branches: ["trace/**"]
+    paths:
+      - ".github/workflows/trip-trace.yml"
+      - "tools/trip_trace.mjs"
+
+concurrency:
+  group: trip-trace-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+env:
+  # One trace per line, each one Toronto day: its first UTC hour, the first hour
+  # not fetched, and its trips (DAY/NUMBER).
+  TRACES: |
+    2026-12-06T05 2026-12-07T05 20261206/9330 20261206/9324 20261206/3517
+    2026-12-07T05 2026-12-08T05 20261207/2710
+    2026-12-08T05 2026-12-09T05 20261208/3776 20261208/1960 20261208/3521
+
+jobs:
+  trace:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Trace
+        run: |
+          set -euo pipefail
+          : > trip-trace.txt
+          while read -r from to trips; do
+            [ -z "${from:-}" ] && continue
+            rm -rf hours
+            node tools/archive_fetch.mjs --from "$from" --to "$to" --out hours
+            args=()
+            for trip in $trips; do args+=(--trip "$trip"); done
+            node --max-old-space-size=6000 tools/trip_trace.mjs "${args[@]}" $(ls hours/*.ndjson.gz | sort) >> trip-trace.txt
+          done <<< "$TRACES"
+          grep -A 12 "stretch(es)" trip-trace.txt | head -150
+      - name: Keep the trace
+        run: |
+          mkdir -p worker/data
+          cp trip-trace.txt worker/data/trip-trace.txt
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add worker/data/trip-trace.txt
+          git commit -m "Trip trace: trips fix by fix (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref }}"
