@@ -24,6 +24,8 @@ permissions:
 
 env:
   LIVE_FROM: "2026-12-05T06"
+  # The first hour not scored: the same window as the first review (run 48177921391), to compare like for like.
+  LIVE_TO: "2026-12-08T22"
   MODELS: "profile,from_fix,today"
 
 jobs:
@@ -38,7 +40,7 @@ jobs:
           python3 - <<'EOF' >> "$GITHUB_OUTPUT"
           import datetime, json
           start = datetime.date(2026, 12, 5)
-          today = datetime.datetime.now(datetime.timezone.utc).date()
+          today = datetime.date(2026, 12, 8)
           print("days=" + json.dumps([str(start + datetime.timedelta(days=i)) for i in range((today - start).days + 1)]))
           EOF
           cat "$GITHUB_OUTPUT"
@@ -60,7 +62,7 @@ jobs:
         with:
           node-version: 22
       - name: Fetch the day
-        run: node tools/archive_fetch.mjs --from "$LIVE_FROM" --day "${{ matrix.day }}" --out hours
+        run: node tools/archive_fetch.mjs --from "$LIVE_FROM" --to "$LIVE_TO" --day "${{ matrix.day }}" --out hours
       - name: Score it with the tables the app ships
         run: |
           node --max-old-space-size=6000 tools/archive_scores.mjs --models "$MODELS" --out scores.json $(ls hours/*.ndjson.gz | sort)
