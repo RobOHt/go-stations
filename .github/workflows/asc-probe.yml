@@ -1,0 +1,44 @@
+# Read-only probe of the App Store Connect API (.github/scripts/asc_probe.py):
+# which endpoints the workflow's key may use and exactly how Apple refuses the
+# rest, to find the cause of TestFlight's "A required agreement is missing or
+# has expired" (403). Writes the answers (no names in them) to
+# diag/asc-probe.txt on the branch. Runs on pushes to diag/** branches.
+name: App Store Connect probe
+
+on:
+  push:
+    branches: ["diag/**"]
+    paths:
+      - ".github/workflows/asc-probe.yml"
+      - ".github/scripts/asc_probe.py"
+
+permissions:
+  contents: write
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+    steps:
+      - uses: actions/checkout@v5
+      - name: Probe
+        run: |
+          set -o pipefail
+          KEY_PATH="$RUNNER_TEMP/AuthKey.p8"
+          printf '%s\n' "$ASC_KEY_P8" > "$KEY_PATH"
+          export KEY_PATH
+          python3 -m pip install --quiet --user pyjwt cryptography
+          mkdir -p diag
+          python3 .github/scripts/asc_probe.py com.robinzhong.Departures | tee diag/asc-probe.txt
+          rm -f "$KEY_PATH"
+      - name: Keep the answers
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add diag/asc-probe.txt
+          git commit -m "App Store Connect probe (run ${{ github.run_id }})"
+          git push origin "HEAD:${{ github.ref }}"
