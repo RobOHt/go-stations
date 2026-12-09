@@ -1,4 +1,4 @@
-App Store Connect probe, 2026-12-09 21:54:31 UTC
+App Store Connect probe (again), 2026-12-09 22:11:27 UTC
 
 Developer side (certificates, identifiers, profiles):
 200  bundle ID                                    GET /v1/bundleIds?filter%5Bidentifier%5D=com.robinzhong.Departures&limit=5
@@ -20,7 +20,7 @@ App Store Connect side (apps, builds, TestFlight):
 200  the app itself                               GET /v1/apps/{id}?fields[apps]=bundleId
        1 item(s): com.robinzhong.Departures
 200  its latest builds                            GET /v1/builds?filter[app]={id}&sort=-uploadedDate&limit=3&fields[builds]=version,uploadedDate,processingState,expired
-       137 item(s): 160 VALID uploaded 2026-12-04T22:11 expired=False; 158 VALID uploaded 2026-12-03T19:42 expired=False; 157 VALID uploaded 2026-12-01T20:43 expired=False
+       138 item(s): 161 VALID uploaded 2026-12-09T14:09 expired=False; 160 VALID uploaded 2026-12-04T22:11 expired=False; 158 VALID uploaded 2026-12-03T19:42 expired=False
 200  its TestFlight groups                        GET /v1/apps/{id}/betaGroups?limit=5&fields[betaGroups]=isInternalGroup
        2 item(s): internal=True; internal=False
 200  its pre-release versions                     GET /v1/apps/{id}/preReleaseVersions?limit=1
@@ -34,7 +34,7 @@ App Store Connect side (apps, builds, TestFlight):
 200  its in-app purchases                         GET /v1/apps/{id}/inAppPurchasesV2?limit=1
        0 item(s)
 200  its build uploads                            GET /v1/apps/{id}/buildUploads?limit=1
-       160 item(s): buildUploads
+       161 item(s): buildUploads
 200  its beta app review details                  GET /v1/apps/{id}/betaAppReviewDetail
        1 item(s): betaAppReviewDetails
 200  its beta license agreement                   GET /v1/apps/{id}/betaLicenseAgreement
@@ -42,4 +42,4 @@ App Store Connect side (apps, builds, TestFlight):
 200  users (roles only)                           GET /v1/users?limit=5&fields[users]=roles
        1 item(s): roles=['ACCOUNT_HOLDER', 'ADMIN']
 404  the old agreements endpoint                  GET /v1/agreements
-       {"id": "25e2fc4b-0c16-466d-ace6-0afebfb0bdeb", "status": "404", "code": "NOT_FOUND", "title": "The specified resource does not exist", "detail": "The path provided does not match a defined resource type."}
+       {"id": "fdb8735d-5621-462c-8e10-98a823f29263", "status": "404", "code": "NOT_FOUND", "title": "The specified resource does not exist", "detail": "The path provided does not match a defined resource type."}
