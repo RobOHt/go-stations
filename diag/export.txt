@@ -1,0 +1,230 @@
+Runner image: macos27 20261207.0423.1
+Xcode: /Applications/Xcode_27.1.0.app
+Xcode 27.1
+Build version 27A9275
+ProductName:		macOS
+ProductVersion:		27.2.1
+BuildVersion:		26B131
+
+=== Destination: export
+** EXPORT SUCCEEDED **
+--- Requests in Xcode's distribution logs:
+
+== ContentDelivery.log
+    12  https://api.appstoreconnect.apple.com/v1/builds
+    33  status 200
+    58  https://api.appstoreconnect.apple.com/v1/builds
+    72  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+    93  status 200
+   117  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+   131  https://api.appstoreconnect.apple.com/v1/buildUploads
+   155  status 201
+   160  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   197  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadFiles
+   198  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   203  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadBundles
+   204  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadBundles
+   209  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/deliveryNotifications
+   214  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   218  https://api.appstoreconnect.apple.com/v1/buildUploads
+
+== DVTITunesSoftwareService.log
+
+== IDEDistribution.critical.log
+
+== IDEDistribution.standard.log
+
+== IDEDistribution.verbose.log
+
+== IDEDistributionAppStoreConnect.log
+     2  GET https://api.appstoreconnect.apple.com/v1/apps
+    26  https://api.appstoreconnect.apple.com/v1/apps/6830213760 | https://api.appstoreconnect.apple.com/v1/apps/6830213760/appStoreVersions | https://api.appstoreconnect.apple.com/v1/apps/6830213760/relationships/appStoreVersions | https://api.appstoreconnect.apple.com/v1/apps | https://api.appstoreconnect.apple.com/v1/appStoreVersions/335f26fc-42a0-4725-a7c9-fcda608b7d68 | (mentions an agreement)
+
+== IDEDistributionPipeline.log
+   175  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+   214  https://developerservices2.apple.com
+   228  https://appstoreconnect.apple.com/xcbuild/v1/batch
+   271  https://developerservices2.apple.com
+   469  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+   508  https://developerservices2.apple.com
+   522  https://appstoreconnect.apple.com/xcbuild/v1/batch
+   565  https://developerservices2.apple.com
+
+== IDEDistributionProvisioning.log
+    24  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+    65  https://developerservices2.apple.com
+    95  https://appstoreconnect.apple.com/xcbuild/v1/bundleIds
+   141  https://developerservices2.apple.com
+   175  https://appstoreconnect.apple.com/xcbuild/v1/bundleIds/KZPJ9X2H37
+   225  https://developerservices2.apple.com
+   384  https://developer.apple.com/in-app-purchase
+   406  https://developerservices2.apple.com
+   416  https://appstoreconnect.apple.com/xcbuild/v1/profiles
+   460  https://developerservices2.apple.com
+   553  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+   594  https://developerservices2.apple.com
+   624  https://appstoreconnect.apple.com/xcbuild/v1/bundleIds
+   670  https://developerservices2.apple.com
+   749  https://appstoreconnect.apple.com/xcbuild/v1/bundleIds/97HG3Y3AA3
+   805  https://developerservices2.apple.com
+  1357  https://developer.apple.com/in-app-purchase
+  1379  https://developerservices2.apple.com
+  1477  https://developer.apple.com/documentation/usernotifications/registering-your-app-with-apns
+  1499  https://developerservices2.apple.com
+  1519  https://developer.apple.com/documentation/xcode/configuring-icloud-services
+  1573  https://developerservices2.apple.com
+  1583  https://appstoreconnect.apple.com/xcbuild/v1/profiles
+  1627  https://developerservices2.apple.com
+
+=== Destination: upload
+2026-12-09 22:09:14.496 xcodebuild[7416:24727] Progress 0%: Uploading to App Store Connect…
+2026-12-09 22:09:14.497 xcodebuild[7416:24727] Progress 0%: Uploading to App Store Connect…
+2026-12-09 22:09:14.497 xcodebuild[7416:24727] Progress 0%: Uploading to App Store Connect…
+2026-12-09 22:09:16.427 xcodebuild[7416:24727] Progress 0%: Uploading “Departures.ipa” is complete.
+2026-12-09 22:09:16.428 xcodebuild[7416:24727] Progress 0%: Uploading “Departures.ipa” is complete.
+2026-12-09 22:09:16.428 xcodebuild[7416:24727] Progress 100%: Uploading “Departures.ipa” is complete.
+2026-12-09 22:09:16.429 xcodebuild[7416:24727] Progress 100%: Uploading “Departures.ipa” is complete.
+2026-12-09 22:09:16.539 xcodebuild[7416:24727] Progress 100%: Uploaded package is processing.
+2026-12-09 22:09:16.543 xcodebuild[7416:24727] Progress 100%: Upload succeeded.
+Uploaded Departures
+** EXPORT SUCCEEDED **
+--- Requests in Xcode's distribution logs:
+
+== ContentDelivery.log
+    12  https://api.appstoreconnect.apple.com/v1/builds
+    33  status 200
+    58  https://api.appstoreconnect.apple.com/v1/builds
+    72  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+    93  status 200
+   134  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadFiles
+   135  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   140  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadBundles
+   141  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadBundles
+   146  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/deliveryNotifications
+   151  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   155  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+   170  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   190  status 200
+   214  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   235  https://api.appstoreconnect.apple.com/v1/builds
+   256  status 200
+   281  https://api.appstoreconnect.apple.com/v1/builds
+   295  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+   316  status 200
+   357  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadFiles
+   358  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   363  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadBundles
+   364  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadBundles
+   369  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/deliveryNotifications
+   374  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   378  https://api.appstoreconnect.apple.com/v1/apps/6830213760/buildUploads
+   393  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   413  status 200
+   437  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   470  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   491  status 200
+   532  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadFiles
+   533  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   538  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadBundles
+   539  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadBundles
+   544  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/deliveryNotifications
+   549  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+   562  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   582  status 200
+   606  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+   636  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+   660  status 201
+   665  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+   702  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/ZCvf3tei-Is9QzkypoDPEyL0UjzKLr7IVTkO6BB_Jvw_U003d-1796854101439
+   716  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+   720  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+   765  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+   785  status 200
+   826  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/ZCvf3tei-Is9QzkypoDPEyL0UjzKLr7IVTkO6BB_Jvw_U003d-1796854101439
+   840  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+   879  status 200
+   925  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+   963  status 200
+  1009  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1045  status 200
+  1094  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1130  status 200
+  1179  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1215  status 200
+  1264  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1300  status 200
+  1349  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1385  status 200
+  1434  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/d61d2ad3-03cc-4ecb-8c21-7d9c332d3761
+  1449  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+  1471  status 201
+  1476  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1513  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/q8ASW0LeFa4Ncqy1QBSKqPbQZ-J2-vNJDE3UGEaGDiQ_U003d-1796854130196
+  1527  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1531  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+  1576  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1596  status 200
+  1637  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/q8ASW0LeFa4Ncqy1QBSKqPbQZ-J2-vNJDE3UGEaGDiQ_U003d-1796854130196
+  1651  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1690  status 200
+  1736  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1774  status 200
+  1820  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1856  status 200
+  1902  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  1938  status 200
+  1987  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  2023  status 200
+  2072  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  2108  status 200
+  2157  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/e104adcd-a1a8-4d74-998f-e546983b447a
+  2176  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+  2198  status 201
+  2203  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2240  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/U-C4HfzbAyYFEgNCLAPC9yD-uT14XkK5hx3M4Q5P8jg_U003d-1796854153902
+  2254  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2258  https://api.appstoreconnect.apple.com/v1/buildUploadFiles
+  2266  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2287  status 200
+  2334  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/U-C4HfzbAyYFEgNCLAPC9yD-uT14XkK5hx3M4Q5P8jg_U003d-1796854153902
+  2348  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2397  status 200
+  2444  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/U-C4HfzbAyYFEgNCLAPC9yD-uT14XkK5hx3M4Q5P8jg_U003d-1796854153902
+  2458  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2532  status 200
+  2579  https://northamerica-1.object-storage.apple.com/itms-assets-prod-200001/PurpleSource211/v4/a3/43/1d/a3431d15-055e-ac46-a8c0-e442819568bf/U-C4HfzbAyYFEgNCLAPC9yD-uT14XkK5hx3M4Q5P8jg_U003d-1796854153902
+  2593  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2632  status 200
+  2681  https://api.appstoreconnect.apple.com/v1/buildUploadFiles/842ebb87-bf68-4e72-8478-9c67d52c7c74
+  2708  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+  2728  status 200
+  2769  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadFiles
+  2770  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadFiles
+  2775  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/buildUploadBundles
+  2776  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/buildUploadBundles
+  2781  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505/relationships/deliveryNotifications
+  2786  https://api.appstoreconnect.apple.com/v1/buildUploads/92f164ba-8e79-46b8-af37-8d246b396505
+
+== DVTITunesSoftwareService.log
+
+== IDEDistribution.critical.log
+
+== IDEDistribution.standard.log
+
+== IDEDistribution.verbose.log
+
+== IDEDistributionAppStoreConnect.log
+     2  GET https://api.appstoreconnect.apple.com/v1/apps
+    26  https://api.appstoreconnect.apple.com/v1/apps/6830213760 | https://api.appstoreconnect.apple.com/v1/apps/6830213760/appStoreVersions | https://api.appstoreconnect.apple.com/v1/apps/6830213760/relationships/appStoreVersions | https://api.appstoreconnect.apple.com/v1/apps | https://api.appstoreconnect.apple.com/v1/appStoreVersions/335f26fc-42a0-4725-a7c9-fcda608b7d68 | (mentions an agreement)
+
+== IDEDistributionPipeline.log
+   175  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+   214  https://developerservices2.apple.com
+   228  https://appstoreconnect.apple.com/xcbuild/v1/batch
+   271  https://developerservices2.apple.com
+   469  https://appstoreconnect.apple.com/xcbuild/v1/certificates
+   508  https://developerservices2.apple.com
+   522  https://appstoreconnect.apple.com/xcbuild/v1/batch
+   565  https://developerservices2.apple.com
+
+== IDEDistributionProvisioning.log
