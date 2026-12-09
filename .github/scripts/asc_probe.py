@@ -101,7 +101,7 @@ def probe(label: str, path: str):
 
 def main() -> int:
     bundle = sys.argv[1]
-    print(f"App Store Connect probe, {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}\n")
+    print(f"App Store Connect probe (again), {time.strftime('%Y-%m-%d %H:%M:%S UTC', time.gmtime())}\n")
     print("Developer side (certificates, identifiers, profiles):")
     probe("bundle ID", f"/v1/bundleIds?{urllib.parse.urlencode({'filter[identifier]': bundle, 'limit': 5})}")
     probe("certificates", "/v1/certificates?limit=20&fields[certificates]=certificateType,expirationDate")
