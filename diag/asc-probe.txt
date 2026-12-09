@@ -1,0 +1,45 @@
+App Store Connect probe, 2026-12-09 21:54:31 UTC
+
+Developer side (certificates, identifiers, profiles):
+200  bundle ID                                    GET /v1/bundleIds?filter%5Bidentifier%5D=com.robinzhong.Departures&limit=5
+       2 item(s): com.robinzhong.Departures; com.robinzhong.Departures.Widgets
+200  certificates                                 GET /v1/certificates?limit=20&fields[certificates]=certificateType,expirationDate
+       1 item(s): DEVELOPMENT until 2027-10-31
+200  profiles                                     GET /v1/profiles?limit=20&fields[profiles]=profileType,profileState,expirationDate
+       0 item(s)
+200  devices                                      GET /v1/devices?limit=1&fields[devices]=platform
+       0 item(s)
+
+App Store Connect side (apps, builds, TestFlight):
+200  territories (nothing of ours)                GET /v1/territories?limit=1
+       175 item(s): territories
+200  the app, by bundle ID                        GET /v1/apps?filter%5BbundleId%5D=com.robinzhong.Departures&fields%5Bapps%5D=bundleId
+       1 item(s): com.robinzhong.Departures
+200  any app                                      GET /v1/apps?limit=1&fields[apps]=bundleId
+       1 item(s): com.robinzhong.Departures
+200  the app itself                               GET /v1/apps/{id}?fields[apps]=bundleId
+       1 item(s): com.robinzhong.Departures
+200  its latest builds                            GET /v1/builds?filter[app]={id}&sort=-uploadedDate&limit=3&fields[builds]=version,uploadedDate,processingState,expired
+       137 item(s): 160 VALID uploaded 2026-12-04T22:11 expired=False; 158 VALID uploaded 2026-12-03T19:42 expired=False; 157 VALID uploaded 2026-12-01T20:43 expired=False
+200  its TestFlight groups                        GET /v1/apps/{id}/betaGroups?limit=5&fields[betaGroups]=isInternalGroup
+       2 item(s): internal=True; internal=False
+200  its pre-release versions                     GET /v1/apps/{id}/preReleaseVersions?limit=1
+       1 item(s): preReleaseVersions
+200  its App Store versions                       GET /v1/apps/{id}/appStoreVersions?limit=1
+       1 item(s): appStoreVersions
+200  its app infos                                GET /v1/apps/{id}/appInfos?limit=1
+       1 item(s): appInfos
+200  its price schedule                           GET /v1/apps/{id}/appPriceSchedule
+       1 item(s): appPriceSchedules
+200  its in-app purchases                         GET /v1/apps/{id}/inAppPurchasesV2?limit=1
+       0 item(s)
+200  its build uploads                            GET /v1/apps/{id}/buildUploads?limit=1
+       160 item(s): buildUploads
+200  its beta app review details                  GET /v1/apps/{id}/betaAppReviewDetail
+       1 item(s): betaAppReviewDetails
+200  its beta license agreement                   GET /v1/apps/{id}/betaLicenseAgreement
+       1 item(s): betaLicenseAgreements
+200  users (roles only)                           GET /v1/users?limit=5&fields[users]=roles
+       1 item(s): roles=['ACCOUNT_HOLDER', 'ADMIN']
+404  the old agreements endpoint                  GET /v1/agreements
+       {"id": "25e2fc4b-0c16-466d-ace6-0afebfb0bdeb", "status": "404", "code": "NOT_FOUND", "title": "The specified resource does not exist", "detail": "The path provided does not match a defined resource type."}
