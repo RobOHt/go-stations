@@ -22,6 +22,8 @@ permissions:
 
 env:
   FIRST_HOUR: "2026-11-28T17"
+  # The first hour not used: the same window as the first run (to 2026-12-08), for the report.
+  LAST_HOUR: "2026-12-08T23"
 
 jobs:
   latency:
@@ -36,7 +38,7 @@ jobs:
         with:
           node-version: 22
       - name: Fetch the archive
-        run: node tools/archive_fetch.mjs --from "$FIRST_HOUR" --out hours
+        run: node tools/archive_fetch.mjs --from "$FIRST_HOUR" --to "$LAST_HOUR" --out hours
       - name: Measure
         run: |
           set -o pipefail

@@ -65,7 +65,7 @@ const left = { first: 0, longGap: 0, watcherAway: 0, full: 0 };
 const AGE_BINS = 1200;
 const ageTime = new Float64Array(AGE_BINS + 1);
 // And by day and by hour of the day: [seconds, of them 15+ s old, 20+, 30+, the integral of age].
-const ageBy = { day: new Map(), hour: new Map() };
+const ageBy = { day: new Map(), hour: new Map(), clock: new Map() };
 function addAge(a0, a1, keys) {
   if (!(a1 > a0)) return;
   for (const [kind, key] of keys) {
@@ -133,7 +133,7 @@ for (const path of positionals) {
     if (n >= CAP) { left.full++; continue; }
     const date = local(t);
     const dayName = date.toISOString().slice(0, 10);
-    if (Number.isFinite(before.delay)) addAge(before.delay, t - before.f, [["day", dayName], ["hour", date.getUTCHours()]]);
+    if (Number.isFinite(before.delay)) addAge(before.delay, t - before.f, [["day", dayName], ["hour", date.getUTCHours()], ["clock", Math.floor(t / 3600)]]);
     const speed = metres([before.lat, before.lon], [lat, lon]) / gap;
     C.delay[n] = delay;
     C.proc[n] = look.ts != null ? look.ts - f : NaN;
@@ -487,6 +487,104 @@ for (const a of [10, 15, 20, 30, 45, 60, 90]) {
     within10: round(rest.filter((x) => x <= 10).length / rest.length, 4),
   };
 }
+
+// For the report's charts: distributions, means by a predictor's value, the best
+// predictor's calibration and errors, how fast a train's delays forget, and the
+// archive hour by hour.
+function histogram(a, which, from, to, width) {
+  const bins = Math.round((to - from) / width);
+  const counts = new Array(bins).fill(0);
+  let below = 0, above = 0;
+  for (const i of which) {
+    const x = a[i];
+    if (!Number.isFinite(x)) continue;
+    if (x < from) below++;
+    else if (x >= to) above++;
+    else counts[Math.floor((x - from) / width)]++;
+  }
+  return { from, to, width, below, above, counts };
+}
+/** The mean of `a` (with its standard deviation and count) in bins of `b`, `edges` ascending. */
+function conditional(a, b, which, edges) {
+  const bins = edges.slice(0, -1).map((from, j) => ({ from, to: edges[j + 1], n: 0, sum: 0, squares: 0, at: 0, over20: 0 }));
+  for (const i of which) {
+    const x = a[i], y = b[i];
+    if (!Number.isFinite(x) || !Number.isFinite(y) || y < edges[0] || y >= edges[edges.length - 1]) continue;
+    let j = 0;
+    while (edges[j + 1] <= y) j++;
+    const bin = bins[j];
+    bin.n++; bin.sum += x; bin.squares += x * x; bin.at += y;
+    if (x > 20) bin.over20++;
+  }
+  return bins.filter((bin) => bin.n >= 30).map((bin) => {
+    const mean = bin.sum / bin.n;
+    return { from: bin.from, to: bin.to, n: bin.n, at: round(bin.at / bin.n), mean: round(mean, 3),
+      sd: round(Math.sqrt(Math.max(0, bin.squares / bin.n - mean * mean)), 3), over20: round(bin.over20 / bin.n, 4) };
+  });
+}
+/** Correlation of a column with itself `lag` fixes earlier on the same run of a train. */
+const runs = new Map();
+for (const i of idx) {
+  let list = runs.get(K.run[i]);
+  if (!list) runs.set(K.run[i], (list = []));
+  list.push(i);
+}
+function autocorrelation(a, lags) {
+  return lags.map((lag) => {
+    let k = 0, sx = 0, sy = 0, sxx = 0, syy = 0, sxy = 0;
+    for (const list of runs.values()) {
+      for (let j = lag; j < list.length; j++) {
+        const x = a[list[j - lag]], y = a[list[j]];
+        if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+        k++; sx += x; sy += y; sxx += x * x; syy += y * y; sxy += x * y;
+      }
+    }
+    const r = (sxy - (sx * sy) / k) / Math.sqrt((sxx - (sx * sx) / k) * (syy - (sy * sy) / k));
+    return { lag, n: k, r: round(r, 4) };
+  });
+}
+const ones = (from, to, step) => Array.from({ length: Math.round((to - from) / step) + 1 }, (_, j) => round(from + j * step, 2));
+const testPredicted = test.map((i) => [i, allFit(i)]).filter(([, p]) => Number.isFinite(p)).sort((x, y) => x[1] - y[1]);
+const calibration = [];
+for (let q = 0; q < 10; q++) {
+  const part = testPredicted.slice(Math.floor((q * testPredicted.length) / 10), Math.floor(((q + 1) * testPredicted.length) / 10));
+  calibration.push({ decile: q + 1, n: part.length, predicted: round(part.reduce((s, [, p]) => s + p, 0) / part.length),
+    actual: round(part.reduce((s, [i]) => s + D[i], 0) / part.length) });
+}
+const residual = (predict) => {
+  const errors = new Float32Array(test.length);
+  test.forEach((i, j) => { errors[j] = D[i] - predict(i); });
+  return histogram(errors, Array.from(errors.keys()), -12, 18, 0.5);
+};
+const clock = new Map();
+for (const i of idx) {
+  let e = clock.get(K.hourKey[i]);
+  if (!e) clock.set(K.hourKey[i], (e = [0, 0, 0, 0]));
+  if (Number.isFinite(D[i])) { e[0]++; e[1] += D[i]; }
+  if (Number.isFinite(G[i])) { e[2]++; e[3] += G[i]; }
+}
+result.plots = {
+  delayHist: histogram(D, idx, -2, 40, 0.5),
+  goPartHist: histogram(C.proc, idx, -2, 20, 0.5),
+  feedHist: histogram(C.hdr, idx, -2, 30, 0.5),
+  gapHist: histogram(G, idx, 0, 90, 1),
+  // Train-hours the newest fix spent at each age (1-second bins), up to 120 s, and what's older.
+  ageHours: Array.from(ageTime.slice(0, 120), (x) => round(x / 3600, 3)),
+  ageHoursOver120: round(ageTime.slice(120).reduce((s, x) => s + x, 0) / 3600, 3),
+  delayGivenPrevious: conditional(D, C.prev, idx, [...ones(0, 30, 1), 40, 60, 120]),
+  delayGivenFeed: conditional(D, C.lookPrev, idx, [...ones(0, 20, 0.5), 30, 60]),
+  gapGivenPreviousGap: conditional(G, C.prevGap, idx, [0, 3, 6, 8, 9, 11, 13, 14, 16, 18, 21, 25, 31, 46, 61, 121, 601]),
+  prediction: { weightsPrevious: prevFit.weights, weightsAll: allFit.weights, trainMean: round(trainMean, 3) },
+  calibration,
+  residualsMean: residual(() => trainMean),
+  residualsBest: residual(allFit),
+  autocorrelationDelay: autocorrelation(D, [1, 2, 3, 4, 5, 6, 8, 10, 15, 20]),
+  autocorrelationGap: autocorrelation(G, [1, 2, 3, 4, 5, 6, 8, 10, 15, 20]),
+  byClockHour: [...clock.entries()].sort((x, y) => x[0] - y[0]).filter(([, e]) => e[0] >= 100)
+    .map(([hour, e]) => ({ hour, n: e[0], delay: round(e[1] / e[0], 3), gap: round(e[3] / Math.max(e[2], 1), 3) })),
+  ageByClockHour: [...ageBy.clock.entries()].sort((x, y) => x[0] - y[0]).filter(([, e]) => e[0] >= 1800)
+    .map(([hour, e]) => ({ hour, hours: round(e[0] / 3600, 2), mean: round(e[4] / e[0]), over20: round(e[2] / e[0], 4) })),
+};
 
 writeFileSync(values.out, JSON.stringify(result, null, 1));
 
