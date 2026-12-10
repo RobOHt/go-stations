@@ -38,13 +38,26 @@ function add(into, from) {
   for (const field of FIELDS) into[field] += from[field] ?? 0;
   if (from.hist && into.hist) from.hist.forEach((count, i) => (into.hist[i] += count));
 }
+// The same totals trip by trip, for the breakdowns of the models looked into: a
+// train's seconds are alike, so the trips, not the seconds, are what's resampled
+// for confidence intervals (tools/archive_report.mjs). Each: seconds, metres off,
+// metres signed, seconds 25 m+ ahead, seconds 25 m+ behind, seconds 100 m+ off.
+const clusters = {};
+const TRIPWISE = 6;
+function addTrip(key, trip, values) {
+  const into = ((clusters[key] ??= {})[trip] ??= new Array(TRIPWISE).fill(0));
+  for (let i = 0; i < TRIPWISE; i++) into[i] += values[i];
+}
+const rounded = () => Object.fromEntries(Object.entries(clusters).map(([key, trips]) =>
+  [key, Object.fromEntries(Object.entries(trips).map(([trip, v]) => [trip, v.map((x) => Math.round(x * 10) / 10)]))]));
 
 if (values.merge) {
   for (const path of positionals) {
     const day = JSON.parse(readFileSync(path, "utf8"));
     for (const [key, g] of Object.entries(day.groups)) add(group(key, !g.hist), g);
+    for (const [key, trips] of Object.entries(day.clusters ?? {})) for (const [trip, v] of Object.entries(trips)) addTrip(key, trip, v);
   }
-  writeFileSync(values.out, JSON.stringify({ groups }));
+  writeFileSync(values.out, JSON.stringify({ groups, clusters: rounded() }));
   process.exit(0);
 }
 
@@ -154,6 +167,12 @@ const observer = ({ model, error, phase, line, time, age, sincePrevious, toNext,
   }
   for (const key of keys) tally(key, false, error, size, age);
   for (const key of light) tally(key, true, error, size, age);
+  if (DETAIL.has(model) && codes) {
+    const each = [1, size, error, error > 25 ? 1 : 0, error < -25 ? 1 : 0, size > 100 ? 1 : 0];
+    const tripKey = `${day}|${trip}`;
+    for (const key of keys) addTrip(key, tripKey, each);
+    for (const key of light) if (!key.includes("|trip|")) addTrip(key, tripKey, each);
+  }
 };
 const takePoints = (points) => {
   for (const point of points) {
@@ -208,5 +227,5 @@ if (replay) {
   }
   takePoints(replay.board.points());
 }
-writeFileSync(values.out, JSON.stringify({ files: positionals.length, lines: lineCount, looks, first, last, groups }));
+writeFileSync(values.out, JSON.stringify({ files: positionals.length, lines: lineCount, looks, first, last, groups, clusters: rounded() }));
 console.log(`${positionals.length} files, ${looks} looks, ${lineCount} lines -> ${values.out}`);
