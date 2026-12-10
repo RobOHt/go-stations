@@ -78,6 +78,18 @@ export function wayAt(run, k) {
 }
 
 /** The learned tables, and plans for runs from them. */
+/**
+ * The share of the usual speed `u` (m/s) a train is rolled on at: `lean`, or, with
+ * `leanTo` above `leanFrom` (both m/s), `lean` up to `leanFrom`, easing in a
+ * straight line to `leanHigh` at `leanTo` and over. A function of the usual speed
+ * at the point, not the measured one, so the roll stays a function of place and pace.
+ */
+export function leanAt(u, { lean = 1, leanFrom = 0, leanTo = 0, leanHigh = 1 } = {}) {
+  if (!(leanTo > leanFrom) || u <= leanFrom) return lean;
+  if (u >= leanTo) return leanHigh;
+  return lean + ((u - leanFrom) / (leanTo - leanFrom)) * (leanHigh - lean);
+}
+
 export class SpeedProfile {
   constructor(tables = null) {
     this.tables = tables && typeof tables === "object" ? tables : {};
@@ -203,18 +215,20 @@ export class Plan {
    * off, at its pace since (setOffPace), trusted half at that many metres of it
    * (0: at the usual speeds).
    */
-  start(samples, slopes, moving, { pace: usePace = true, lean = 1, instant = 0, setPace = 0 } = {}) {
+  start(samples, slopes, moving, { pace: usePace = true, lean = 1, leanFrom = 0, leanTo = 0, leanHigh = 1, instant = 0, setPace = 0 } = {}) {
+    const shape = { lean, leanFrom, leanTo, leanHigh };
     const last = samples[samples.length - 1];
     const s = last.distance;
     const next = this.heading(s, samples);
-    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, lean, now: 1, instant: 0, moving: false };
+    if (!moving || next <= 0 || next >= this.stops.length) return { s, v: 0, next, pace: 1, ...shape, now: 1, instant: 0, moving: false };
     const k = next - 1;
     const usual = this.usual(k, s);
+    const l = leanAt(usual, shape);
     // Just set off from the stop before: going the speed trains have this far out (its reports, from a
     // standstill, would make it a crawl), at its pace since it set off.
     if (s - this.stops[k] < SET_OFF && stoodAt(samples, this.stops[k])) {
       const r = setPace > 0 ? this.setOffPace(samples, k, setPace) : 1;
-      return { s, v: lean * r * usual, next, pace: r, lean, now: r, instant: 0, moving: true, setOff: true };
+      return { s, v: l * r * usual, next, pace: r, ...shape, now: r, instant: 0, moving: true, setOff: true };
     }
     const pace = usePace ? this.pace(samples) : 1;
     const before = samples[samples.length - 2];
@@ -225,11 +239,11 @@ export class Plan {
       const steady = earlier && before.distance - earlier.distance >= WOBBLE && last.distance - before.distance >= WOBBLE;
       const measured = steady ? Math.max(slopes[slopes.length - 1] ?? 0, 0) : lastStretch;
       const now = usual >= NOW_FROM ? clamp(measured / usual, NOW_MIN, NOW_MAX) : pace;
-      return { s, v: Math.max(lean * now * usual, 0), next, pace, lean, now, instant, moving: true };
+      return { s, v: Math.max(l * now * usual, 0), next, pace, ...shape, now, instant, moving: true };
     }
     const measured = Math.max(slopes[slopes.length - 1] ?? 0, lastStretch);
-    const v = lean * Math.min(pace * usual, MEASURED * measured);
-    return { s, v: Math.max(v, 0), next, pace, lean, now: pace, instant: 0, moving: true };
+    const v = l * Math.min(pace * usual, MEASURED * measured);
+    return { s, v: Math.max(v, 0), next, pace, ...shape, now: pace, instant: 0, moving: true };
   }
 
   /**
@@ -305,7 +319,7 @@ export class Plan {
     const k = from.next - 1;
     const stop = this.stops[from.next];
     const r0 = from.pace ?? 1;
-    const lean = from.lean ?? 1;
+    const shape = { lean: from.lean ?? 1, leanFrom: from.leanFrom ?? 0, leanTo: from.leanTo ?? 0, leanHigh: from.leanHigh ?? 1 };
     for (let i = 1; i < out.length; i++) {
       const room = stop - s;
       if (room <= 0.05) {
@@ -316,7 +330,8 @@ export class Plan {
       const r = from.instant > 0
         ? r0 + ((from.now ?? r0) - r0) * Math.exp(-(i * STEP) / from.instant)
         : 1 + (r0 - 1) * Math.exp(-(i * STEP) / PACE_FADE);
-      const usual = Math.max(lean * r * this.usual(k, s), CREEP);
+      const u = this.usual(k, s);
+      const usual = Math.max(leanAt(u, shape) * r * u, CREEP);
       const next = Math.max(0, Math.min(usual, v + this.accel * STEP, Math.sqrt(2 * this.brake * room)));
       s = Math.min(stop, s + ((v + next) / 2) * STEP);
       v = next;

@@ -32,7 +32,9 @@
 //   profile_nopace  the speed profile at the usual speeds, whatever the train's pace.
 // And for trying the speed profile other ways, "profile:" and its options, say
 // "profile:lean=0.9+delay=1": `lean`, the share of the usual speeds it rolls on
-// at; `delay`, seconds it's drawn behind its roll; `pace=0`, without pace;
+// at; `leanfrom=40+leanto=80+leanhigh=1`, that share up to 40 km/h of the usual
+// speed, easing to 1 at 80 km/h and over; `delay`, seconds it's drawn behind its
+// roll; `pace=0`, without pace;
 // `instant=30`, from the share of the usual speed it's doing now, drifting to
 // its pace over 30 s.
 
@@ -69,6 +71,8 @@ export function profileOptions(model) {
     const number = Number(value);
     if (name === "pace") options.pace = number !== 0;
     else if ((name === "lean" || name === "delay" || name === "instant") && Number.isFinite(number)) options[name] = number;
+    else if ((name === "leanfrom" || name === "leanto") && Number.isFinite(number)) options[name === "leanfrom" ? "leanFrom" : "leanTo"] = number / 3.6;
+    else if (name === "leanhigh" && Number.isFinite(number)) options.leanHigh = number;
     else if (name === "setpace" && Number.isFinite(number)) options.setPace = number;
     else return null;
   }

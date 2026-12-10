@@ -109,8 +109,9 @@ const upstream = async (path) => {
 };
 /** How far past the station before a train leaving one is: the bands its errors are also totalled by. */
 const outBand = (metres) => (metres < 250 ? "0-250" : metres < 500 ? "250-500" : metres < 1000 ? "500-1000" : "1000-1500");
-// The breakdowns of the models whose errors are looked into (the speed profile, and dead reckoning to compare).
-const DETAIL = new Set(["profile", "from_fix"]);
+// The breakdowns of the models whose errors are looked into (the speed profile, dead reckoning to compare, and
+// the speed profile tried other ways).
+const DETAIL = { has: (model) => model === "profile" || model === "from_fix" || model.startsWith("profile:") };
 const local = (t) => new Date((t - 5 * 3600) * 1000);
 const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /** The label of the band `value` falls in: `edges` ascending, `labels` one more than them. */

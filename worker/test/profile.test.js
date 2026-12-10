@@ -22,8 +22,8 @@ register("data:text/javascript," + encodeURIComponent(`
   }`));
 const { Run, Path, point } = await import("../src/track.js");
 const { slopes } = await import("../src/replay.js");
-const { SpeedProfile, wayAt, rolledAt, HORIZON, STEP } = await import("../src/profile.js");
-const { Scoreboard } = await import("../src/watch.js");
+const { SpeedProfile, wayAt, rolledAt, leanAt, HORIZON, STEP } = await import("../src/profile.js");
+const { Scoreboard, PROFILE, profileOptions } = await import("../src/watch.js");
 const { network } = await import("../src/watcher.js");
 
 // --- A made-up line: due east from AA through BB to CC, 0.05° of longitude apart ---
@@ -141,6 +141,31 @@ test("the speed profile: a train running 10% fast is rolled on faster", () => {
   assert.ok(pace > 1.04 && pace < 1.1, `pace ${pace}`);
   const slow = plan.pace(samplesOf((t) => 600 + 20 * t, range(0, 60, 10)));
   assert.ok(slow < 0.95, `pace ${slow}`);
+});
+
+test("the speed profile: a lean that depends on speed leans where trains are slow, not where they're fast", () => {
+  // Without a range it's flat, as the app's PROFILE is.
+  assert.equal(leanAt(5, PROFILE), 0.97);
+  assert.equal(leanAt(30, PROFILE), 0.97);
+  const shape = profileOptions("profile:leanfrom=40+leanto=80+leanhigh=1");
+  assert.ok(Math.abs(shape.leanFrom - 40 / 3.6) < 1e-9 && Math.abs(shape.leanTo - 80 / 3.6) < 1e-9 && shape.leanHigh === 1);
+  assert.equal(profileOptions("profile:leanfrom=x"), null, "a bad number is no model");
+  assert.equal(leanAt(30 / 3.6, shape), 0.97);
+  assert.ok(Math.abs(leanAt(60 / 3.6, shape) - 0.985) < 1e-9, "halfway, half the lean");
+  assert.equal(leanAt(100 / 3.6, shape), 1);
+  // Mid-stretch at the usual top speed, 25 m/s (90 km/h): rolled on further without the lean there, as far
+  // as with no lean at all; and the same as the flat lean where the usual speed is slow, setting off.
+  const plan = profile.plan(line, "LW", 12);
+  const samples = samplesOf((t) => 600 + 25 * t, range(0, 60, 10));
+  const roll = (options) => plan.roll(plan.start(samples, slopes(samples), true, options));
+  const flat = roll(PROFILE);
+  const shaped = roll(shape);
+  const none = roll({ ...PROFILE, lean: 1 });
+  const end = flat.length - 1;
+  assert.ok(shaped[end] > flat[end] + 10, `shaped ${shaped[end]} against flat ${flat[end]}`);
+  assert.ok(Math.abs(shaped[end] - none[end]) < 1e-6, "no lean at all at speed");
+  for (let i = 1; i < shaped.length; i++) assert.ok(shaped[i] >= shaped[i - 1], "never back");
+  assert.ok(Math.max(...shaped) <= plan.stops[1] + 1e-9, "never past where trains stand");
 });
 
 // --- In the scoreboard ---------------------------------------------------------------

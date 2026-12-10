@@ -26,7 +26,8 @@ env:
   LIVE_FROM: "2026-12-05T06"
   # The first hour not scored: the same window as the first review (run 48177921391), to compare like for like.
   LIVE_TO: "2026-12-08T22"
-  MODELS: "profile,from_fix,today"
+  # #29: the flat 3% lean against leaning less, or none, where the usual speed is high.
+  MODELS: "profile,from_fix,profile:lean=0.985,profile:lean=1,profile:leanfrom=40+leanto=80+leanhigh=1,profile:leanfrom=20+leanto=60+leanhigh=1,profile:lean=0.95+leanfrom=40+leanto=80+leanhigh=1,profile:leanfrom=40+leanto=80+leanhigh=0.99"
 
 jobs:
   days:
