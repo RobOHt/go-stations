@@ -20,22 +20,23 @@ def get(path):
         return {"error": str(e)}
 st = sys.argv[1] if len(sys.argv) > 1 else "UN"
 print("== NextService", st)
-b = get(f"/Stop/NextService/{st}")
+if os.environ.get("SKIPLIVE"): st = None
+b = get(f"/Stop/NextService/{st}") if st else {}
 for l in ((b.get("NextService") or {}).get("Lines") or []):
     print(l.get("TripNumber"), l.get("LineCode"), l.get("ScheduledDepartureTime"), "sched=", repr(l.get("ScheduledPlatform")), "actual=", repr(l.get("ActualPlatform")))
 print("== UnionDepartures")
-b = get("/ServiceUpdate/UnionDepartures/All")
+b = get("/ServiceUpdate/UnionDepartures/All") if st else {}
 for t in ((b.get("AllDepartures") or {}).get("Trip") or []):
     print(t.get("TripNumber"), t.get("Time"), t.get("Service"), "plat=", repr(t.get("Platform")))
 today = datetime.now(TOR)
 for back in [0, 1, 7, 14, 30]:
     day = (today - timedelta(days=back)).strftime("%Y%m%d")
-    for n in ["1925", "1013", "907", "2109", "4609"]:
+    for n in ["9004", "9008", "9310", "1015", "9316", "1021", "1323"]:
         b = get(f"/Schedule/Trip/{day}/{n}")
         if "error" in b: print(day, n, b); continue
-        trips = (b.get("Trips") or {}).get("Trip") or b.get("Trips") or []
+        tt = b.get("Trips"); trips = tt if isinstance(tt, list) else ((tt or {}).get("Trip") or [])
         if isinstance(trips, dict): trips = [trips]
         for t in trips[:1]:
             stops = t.get("Stops") or []
             print(day, n, [(s.get("Code"), (s.get("Track") or {}).get("Scheduled"), (s.get("Track") or {}).get("Actual")) for s in stops][:20])
-        if not trips: print(day, n, "keys", list(b.keys()), str(b)[:300])
+        if not trips: print(day, n, "none", (b.get("Metadata") or {}).get("ErrorCode"))
