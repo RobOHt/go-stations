@@ -1,0 +1,15 @@
+name: Platform probe
+on:
+  workflow_dispatch:
+    inputs:
+      station:
+        default: UN
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      METROLINX_API_KEY: ${{ secrets.METROLINX_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tools/platform_probe.py "${{ inputs.station }}"
