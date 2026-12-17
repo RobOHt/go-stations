@@ -39,6 +39,7 @@
 // Trigger keeps it running; /health?check=watch says how it's doing.
 
 import { DurableObject } from "cloudflare:workers";
+import { platformsKey, recordPlatforms } from "./platforms.js";
 import {
   alertFor, alertTime, cancelAlert, cancellationFor, cancellations, cancelledContent, cancelledUntil, connectionAlert,
   connectionFor, follow, mergeTrains, missedCheck, nextLeg, shownState, watchWindow,
@@ -80,6 +81,15 @@ export default {
 
     if (url.pathname === "/v1/live/trains") return trainsNow(request, env);
     if (url.pathname === "/v1/live/cancelled") return cancelledNow(request, env);
+
+    // A day of Union's platforms as GO posted them (src/platforms.js).
+    const platformsDay = /^\/v1\/platforms\/UN\/(\d{8})$/.exec(url.pathname);
+    if (platformsDay) {
+      const object = env.POSITIONS ? await env.POSITIONS.get(platformsKey(platformsDay[1])) : null;
+      return new Response(object ? object.body : "{}", {
+        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=60" },
+      });
+    }
 
     if (url.pathname === "/health") {
       const body = { ok: true, configured: Boolean(env.METROLINX_API_KEY), push: pushConfigured(env) };
@@ -159,6 +169,11 @@ export default {
   // Every minute (wrangler.toml): the watcher is running.
   async scheduled(controller, env, ctx) {
     if (env.WATCHER) ctx.waitUntil(watcher(env).start());
+    // And Union's platforms, as GO posts them (src/platforms.js).
+    if (env.METROLINX_API_KEY && env.POSITIONS) {
+      ctx.waitUntil(recordPlatforms(env.POSITIONS, (path) => upstreamJSON(env, path))
+        .catch((e) => console.log("platforms:", String(e?.message ?? e))));
+    }
   },
 };
 
