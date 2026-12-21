@@ -59,6 +59,7 @@ actor BoardService {
         var rows: [BoardRow]
         if !unionTrips.isEmpty {
             rows = Self.unionRows(unionTrips, next: try? nextResult.get(), network: network, now: now)
+            rows = await PredictedPlatforms.shared.filled(rows)
         } else {
             let next = try nextResult.get()
             rows = await stationRows(next, station: station, client: client, network: network, now: now)
@@ -635,5 +636,63 @@ actor BoardService {
             ))
         }
         return Array(result.prefix(6))
+    }
+}
+
+/// Union's predicted platforms (the worker's /platforms/UN/predicted): for each
+/// train, the platform it has used every time lately on the same timetable, when
+/// its own history plainly says so. GO posts Union's platforms only about 10
+/// minutes before a train leaves; until then the board shows this one, marked as
+/// likely. The worker gives none for a train whose history is mixed, and none at
+/// all on a day whose trains have strayed from their pattern. Looked up at most
+/// every 10 minutes per day.
+actor PredictedPlatforms {
+    static let shared = PredictedPlatforms()
+
+    struct Prediction: Decodable, Sendable {
+        /// The departure ("17:51") it was seen at: a train leaving at another time isn't this one.
+        let time: String
+        let platform: String
+    }
+
+    private struct Response: Decodable {
+        let trips: [String: Prediction]?
+    }
+
+    private var days: [String: (trips: [String: Prediction], fetchedAt: Date)] = [:]
+
+    /// The rows, those without a posted platform given their predicted one.
+    func filled(_ board: [BoardRow]) async -> [BoardRow] {
+        var rows = board
+        let wanted = Set(rows.filter { $0.platform == nil }.map { TorontoTime.dateWire($0.scheduled) })
+        guard !wanted.isEmpty else { return rows }
+        var found: [String: [String: Prediction]] = [:]
+        for day in wanted { found[day] = await trips(on: day) }
+        for index in rows.indices where rows[index].platform == nil && !rows[index].isCancelled {
+            let row = rows[index]
+            guard let prediction = found[TorontoTime.dateWire(row.scheduled)]?[row.tripNumber],
+                  prediction.time == TorontoTime.hourMinute(row.scheduled)
+            else { continue }
+            rows[index].predictedPlatform = formatPlatform(prediction.platform)
+        }
+        return rows
+    }
+
+    private func trips(on day: String) async -> [String: Prediction] {
+        if let known = days[day], Date().timeIntervalSince(known.fetchedAt) < 600 { return known.trips }
+        guard let url = URL(string: ProxyConfig.baseURL + "/platforms/UN/predicted?day=\(day)") else { return [:] }
+        var request = URLRequest(url: url, cachePolicy: .reloadIgnoringLocalCacheData, timeoutInterval: 8)
+        request.setValue("application/json", forHTTPHeaderField: "Accept")
+        guard let result = try? await URLSession.shared.data(for: request),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200,
+              let decoded = try? JSONDecoder().decode(Response.self, from: result.0)
+        else {
+            // No answer: the last one, while it's still worth going by; else none.
+            if let known = days[day], Date().timeIntervalSince(known.fetchedAt) < 1800 { return known.trips }
+            return [:]
+        }
+        let trips = decoded.trips ?? [:]
+        days[day] = (trips, Date())
+        return trips
     }
 }

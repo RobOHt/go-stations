@@ -41,3 +41,60 @@ test("writes each changed day to R2, merged with what's there", async () => {
   assert.deepEqual(Object.keys(saved).sort(), ["3777", "9626"]);
   assert.deepEqual(await recordPlatforms(null, upstream), []);
 });
+
+import { daysBefore, eraOf, predictPlatforms, standingPredictions, timetableAt, timetableOf } from "../src/platforms.js";
+
+const seen = (time, platform, service = "Kitchener") => ({ time, service, platform, first: 0, last: 0 });
+
+test("tells which timetable a day runs", () => {
+  assert.equal(timetableOf("20270105"), "weekday");
+  assert.equal(timetableOf("20270109"), "saturday");
+  assert.equal(timetableOf("20270110"), "sunday");
+  assert.equal(timetableOf("20261225"), "saturday"); // Christmas runs Saturday's
+  assert.equal(timetableAt("20270109", "00:20"), "weekday"); // Friday night's last trains
+  assert.deepEqual(daysBefore("20270101", 2), ["20261231", "20261230"]);
+  assert.equal(eraOf("20261218"), "");
+  assert.equal(eraOf("20261221"), "20261219");
+  assert.equal(eraOf("20270104"), "20270104");
+});
+
+test("predicts only what the train's own history plainly says", () => {
+  const history = {
+    20270105: { 3877: seen("17:51", "9 & 10"), 3779: seen("18:21", "4"), 1977: seen("16:59", "7 & 8") },
+    20270106: { 3877: seen("17:51", "9 & 10"), 3779: seen("18:21", "13"), 1977: seen("16:59", "7 & 8") },
+    20270107: { 3877: seen("17:51", "9 & 10"), 3779: seen("18:21", "13"), 1977: seen("17:07", "7 & 8") },
+    20270109: { 3877: seen("17:51", "5 & 6") }, // a Saturday: another timetable
+  };
+  const predicted = predictPlatforms(history, "20270111");
+  assert.deepEqual(predicted["3877"], { time: "17:51", platform: "9 & 10", seen: 3, agreed: 3 });
+  // 13, 13, 4: the last two agree but only 2 of 3 (under 80%).
+  assert.equal(predicted["3779"], undefined);
+  // Moved to 17:07: seen once at that time.
+  assert.equal(predicted["1977"], undefined);
+  // On a Saturday, the Saturday seen once isn't enough.
+  assert.equal(predictPlatforms(history, "20270116")["3877"], undefined);
+});
+
+test("doesn't carry history across a timetable change", () => {
+  const history = {
+    20261216: { 3207: seen("07:34", "5 & 6") },
+    20261217: { 3207: seen("07:34", "5 & 6") },
+    20261218: { 3207: seen("07:34", "5 & 6") },
+  };
+  assert.ok(predictPlatforms(history, "20261218")["3207"]);
+  assert.equal(predictPlatforms(history, "20261221")["3207"], undefined);
+});
+
+test("stops predicting a day that's strayed from its pattern", () => {
+  const predicted = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [`9${i}`, { time: `0${i % 10}:00`, platform: "13" }]));
+  const today = Object.fromEntries(Array.from({ length: 8 }, (_, i) => [`9${i}`, seen(`0${i % 10}:00`, i < 6 ? "13" : "4")]));
+  const strayed = standingPredictions(predicted, today);
+  assert.equal(strayed.paused, true);
+  assert.deepEqual(strayed.trips, {});
+  // A late switch counts by where GO first sent it.
+  today["96"].changes = [["13", 0]];
+  today["97"].changes = [["13", 0]];
+  const fine = standingPredictions(predicted, today);
+  assert.equal(fine.paused, false);
+  assert.deepEqual(Object.keys(fine.trips).sort(), ["98", "99", "910", "911"].sort());
+});

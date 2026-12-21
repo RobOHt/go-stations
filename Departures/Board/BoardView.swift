@@ -449,6 +449,23 @@ struct PlatformCell: View {
                     AccessibleBadge()
                 }
             }
+        } else if isUnion, let predicted = row.predictedPlatform {
+            // Not posted yet, but the train has used this one every time lately:
+            // shown fainter, and marked as likely, until GO posts the real one.
+            VStack(alignment: .trailing, spacing: 0) {
+                Text(predicted)
+                    .font(.system(size: 18, weight: .semibold).monospacedDigit())
+                    .foregroundStyle(BoardTheme.platform.opacity(0.6))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.7)
+                Text("likely")
+                    .font(.system(size: 9.5, weight: .bold))
+                    .foregroundStyle(BoardTheme.white.opacity(0.6))
+                    .textCase(.uppercase)
+            }
+            .fixedSize()
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("Platform likely \(predicted), not posted yet")
         } else if isUnion {
             // Union posts platforms about 10 minutes before departure. Until then, how
             // long till it does, short, as GO's own departures page has it: "29m", and

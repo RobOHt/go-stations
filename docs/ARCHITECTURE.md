@@ -193,6 +193,7 @@ One Worker (`worker/src/index.js`, `worker/src/live.js`), no dependencies:
 | `GET /v1/{Metrolinx path}` | Forwards the five read-only Metrolinx endpoints the app uses, with the key. Only GO's data goes back, never its error pages; good answers are cached at the edge for 20 s to 10 min |
 | `GET /v1/live/trains` | Every train running now: GTFS vehicle positions merged with Service at a Glance (delays, motion, heading, and its GPS fix of the train when that's another one), cached 5 s |
 | `GET /v1/live/cancelled` | Cancelled trains and skipped stations from GO's two cancellation feeds together, cached 30 s |
+| `GET /v1/platforms/UN/predicted` | Union's likely platforms for a day's trains (`?day=YYYYMMDD`), from the platforms the Worker has recorded (`worker/src/platforms.js`; every minute it notes each platform Union posts, in R2), cached 10 min. `GET /v1/platforms/UN/YYYYMMDD` gives a recorded day |
 | `POST /v1/activity` | Starts following a tracked trip for its Live Activity (and `/v1/activity/end` stops) |
 
 Requests that reach Metrolinx are rate-limited per IP. The Metrolinx and Apple push

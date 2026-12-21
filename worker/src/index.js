@@ -39,7 +39,7 @@
 // Trigger keeps it running; /health?check=watch says how it's doing.
 
 import { DurableObject } from "cloudflare:workers";
-import { platformsKey, recordPlatforms } from "./platforms.js";
+import { platformsKey, predictedFromBucket, recordPlatforms, torontoDay } from "./platforms.js";
 import {
   alertFor, alertTime, cancelAlert, cancellationFor, cancellations, cancelledContent, cancelledUntil, connectionAlert,
   connectionFor, follow, mergeTrains, missedCheck, nextLeg, shownState, watchWindow,
@@ -81,6 +81,17 @@ export default {
 
     if (url.pathname === "/v1/live/trains") return trainsNow(request, env);
     if (url.pathname === "/v1/live/cancelled") return cancelledNow(request, env);
+
+    // Union's predicted platforms for a calendar day (?day=YYYYMMDD, default today
+    // in Toronto), from what was recorded (src/platforms.js).
+    if (url.pathname === "/v1/platforms/UN/predicted") {
+      const asked = url.searchParams.get("day") ?? "";
+      const day = /^\d{8}$/.test(asked) ? asked : torontoDay();
+      const body = await predictedFromBucket(env.POSITIONS, day);
+      return new Response(JSON.stringify(body), {
+        headers: { "Content-Type": "application/json", "Cache-Control": "public, max-age=600" },
+      });
+    }
 
     // A day of Union's platforms as GO posted them (src/platforms.js).
     const platformsDay = /^\/v1\/platforms\/UN\/(\d{8})$/.exec(url.pathname);

@@ -326,5 +326,30 @@ extension GOFeeds {
             )))
             #expect(try await load(union).rows.first?.tripNumber == "2211")
         }
+
+        @Test("Union's trains without a platform yet get their likely one, when it's the same train at the same time")
+        func unionPredicted() async throws {
+            let soon = Toronto.inMinutes(40)
+            let later = Toronto.inMinutes(50)
+            FakeNetwork.set("/Stop/NextService/UN", .json(GO.nextService([Any]())))
+            FakeNetwork.set("/ServiceUpdate/UnionDepartures/All", .json(GO.union([
+                GO.unionTrip("3877", at: soon, platform: "-"),
+                GO.unionTrip("3879", at: later, platform: "-"),
+                GO.unionTrip("3881", at: Toronto.inMinutes(5)),
+            ])))
+            FakeNetwork.set("/platforms/UN/predicted", .json(["day": TorontoTime.dateWire(soon), "trips": [
+                "3877": ["time": TorontoTime.hourMinute(soon), "platform": "9 & 10", "seen": 3, "agreed": 3],
+                // Seen at another time: not this train.
+                "3879": ["time": "04:01", "platform": "4", "seen": 3, "agreed": 3],
+                "3881": ["time": TorontoTime.hourMinute(Toronto.inMinutes(5)), "platform": "13", "seen": 2, "agreed": 2],
+            ]]))
+            let board = try await load(union)
+            #expect(try row("3877", in: board).predictedPlatform == "9, 10")
+            #expect(try row("3877", in: board).platform == nil)
+            #expect(try row("3879", in: board).predictedPlatform == nil)
+            // Posted: GO's own, no prediction.
+            #expect(try row("3881", in: board).platform == "5, 6")
+            #expect(try row("3881", in: board).predictedPlatform == nil)
+        }
     }
 }

@@ -13,6 +13,10 @@ struct BoardRow: Identifiable, Equatable, Codable, Sendable {
     let platform: String?
     let isExpress: Bool
     var isCancelled: Bool
+    /// At Union, before GO posts the platform: the one this train has used every
+    /// time lately on this timetable (the worker's /platforms/UN/predicted), when
+    /// its history plainly says so.
+    var predictedPlatform: String? = nil
     var reasonEnglish: String?
     var reasonFrench: String?
     /// GTFS service day (yyyyMMdd) when known; trips after midnight belong to the day before.

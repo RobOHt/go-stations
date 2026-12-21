@@ -65,6 +65,15 @@ departures page, colours, line badges, ⚡ express marker, platform numbers with
 red cancellations, and Union's countdown to each train's platform, short as on
 GO's own departures page ("29m", "-" for a train over an hour away).
 
+Union posts a train's platform only about 10 minutes before it leaves, and then
+everyone heads for the same stairs and elevators at once. Until it does, a train
+that has used the same platform every time lately (on the same timetable, leaving
+at the same time) shows that one, fainter and marked "likely", so you can be at
+the right platform early. A train whose platform has varied gets no guess; GO's
+posted platform always replaces it. The Worker writes down every platform Union
+posts (GO keeps no history of them), predicts from that, and stops predicting for
+the rest of a day once that day's trains stop following their pattern.
+
 It's adapted for portrait so nothing scrolls sideways: each train's stops go on one
 line under where it's going, in a quieter grey so the time, line and platform stand
 out, and the board starts right under the station's name, so the next few trains
