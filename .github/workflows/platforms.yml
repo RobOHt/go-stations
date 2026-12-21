@@ -1,14 +1,19 @@
 name: Union platforms
 
-# Prints what the Worker has recorded of Union's platforms (src/platforms.js) for
-# a service day: each train, the platform GO posted, and any switch. Run by hand.
+# Prints what the Worker has recorded of Union's platforms (src/platforms.js):
+# each train, the platform GO posted, and any switch. Run by hand. With `days`,
+# every service day from `day` back that many days, and the raw files too (an
+# artifact, for working on the prediction).
 
 on:
   workflow_dispatch:
     inputs:
       day:
-        description: "Service day, YYYYMMDD (default: today in Toronto)"
+        description: "Last service day, YYYYMMDD (default: today in Toronto)"
         default: ""
+      days:
+        description: "How many days back from it"
+        default: "1"
 
 jobs:
   show:
@@ -18,14 +23,24 @@ jobs:
       - name: Show
         env:
           DAY: ${{ inputs.day }}
+          DAYS: ${{ inputs.days }}
         run: |
-          day="${DAY:-$(TZ=America/Toronto date +%Y%m%d)}"
-          curl -sf "https://go-stations.robinzhongsh2.workers.dev/v1/platforms/UN/$day" > day.json
-          python3 - "$day" <<'PY'
-          import json, sys
-          trips = json.load(open("day.json"))
-          print(f"{sys.argv[1]}: {len(trips)} trains with a platform")
-          for number, t in sorted(trips.items(), key=lambda kv: kv[1].get("time", "")):
-              moved = " (was " + ", ".join(p for p, _ in t["changes"]) + ")" if t.get("changes") else ""
-              print(f'{t.get("time")}  {number:>6}  {t.get("service", ""):<16} {t["platform"]}{moved}')
+          last="${DAY:-$(TZ=America/Toronto date +%Y%m%d)}"
+          mkdir -p platforms
+          for back in $(seq 0 $(( ${DAYS:-1} - 1 ))); do
+            day=$(date -d "$last - $back days" +%Y%m%d)
+            curl -sf "https://go-stations.robinzhongsh2.workers.dev/v1/platforms/UN/$day" > "platforms/$day.json" || echo "{}" > "platforms/$day.json"
+          done
+          python3 - <<'PY'
+          import json, glob
+          for path in sorted(glob.glob("platforms/*.json")):
+              trips = json.load(open(path))
+              print(f"{path[10:18]}: {len(trips)} trains with a platform")
+              for number, t in sorted(trips.items(), key=lambda kv: kv[1].get("time", "")):
+                  moved = " (was " + ", ".join(p for p, _ in t["changes"]) + ")" if t.get("changes") else ""
+                  print(f'{t.get("time")}  {number:>6}  {t.get("service", ""):<16} {t["platform"]}{moved}')
           PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: platforms
+          path: platforms/
